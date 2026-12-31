@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS Pro: an open source GIS for desktop and the web</title>
+<meta name="description" content="GIS Pro is a free, open source desktop GIS with an AI agent, 130 geoprocessing tools, editing and COGO, 2D, 3D and layouts, and GIS Pro Enterprise for web maps, stories, dashboards and field apps.">
+<meta property="og:title" content="GIS Pro: Map the World You Want">
+<meta property="og:description" content="A free, open source GIS for desktop and the web. Earth, the Moon, Mars and a dozen more worlds.">
+<meta property="og:image" content="https://brandonjgeo.github.io/GIS-Pro/assets/desktop.jpg">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0b0d11;--bg2:#0f1218;--card:#12161d;--card2:#161b24;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --ink:#eef1f6;--mute:#9aa3b2;--dim:#6b7484;
+  --blue:#0052ff;--blue2:#3b82ff;--green:#16a34a;--green2:#34d399;
+  --grad:linear-gradient(90deg,#3b82ff 0%,#22c3a6 55%,#34d399 100%);
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;margin:0}
+a{color:var(--blue2);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+code,kbd{font-family:var(--mono);font-size:.86em;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:.1em .4em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,13,17,.78);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:650;font-size:17px}
+.brand img{width:28px;height:28px}
+.brand:hover{text-decoration:none}
+nav{margin-left:auto}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;align-items:center}
+nav a{color:var(--mute);font-size:14.5px}nav a:hover{color:var(--ink);text-decoration:none}
+nav .gh{display:flex;align-items:center;gap:6px}
+
+/* hero */
+.hero{position:relative;text-align:center;padding:84px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(0,82,255,.28),transparent 70%),radial-gradient(closest-side at 70% 60%,rgba(22,163,74,.18),transparent 70%);filter:blur(10px);z-index:-1}
+.tile{width:104px;height:104px;margin:0 auto 26px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(180deg,#1a1f29,#11151c);border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,82,255,.25),inset 0 1px 0 rgba(255,255,255,.06)}
+.tile img{width:72px;height:72px}
+.pills{display:inline-flex;gap:0;border:1px solid var(--line2);border-radius:999px;padding:4px 6px;font-family:var(--mono);font-size:12.5px;color:var(--mute);margin-bottom:26px;background:rgba(255,255,255,.02)}
+.pills span{padding:2px 10px}.pills span+span{border-left:1px solid var(--line)}
+.hero h1{font-size:clamp(40px,7vw,72px);line-height:1.04;font-weight:750;max-width:900px;margin:0 auto}
+.hero p.lead{max-width:680px;margin:22px auto 0;color:var(--mute);font-size:18px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line2);color:var(--ink);background:rgba(255,255,255,.04);transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{text-decoration:none;background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(180deg,#2f6bff,#0052ff);border-color:#2f6bff;box-shadow:0 8px 28px rgba(0,82,255,.38),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.pri:hover{background:linear-gradient(180deg,#3d76ff,#0a5cff)}
+.btn svg{width:18px;height:18px}
+.note{color:var(--dim);font-size:13.5px;margin-top:16px}
+
+/* video */
+.video{margin:56px auto 0;max-width:980px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#000;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(0,82,255,.08)}
+.video .ratio{position:relative;aspect-ratio:16/9}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cap{text-align:center;color:var(--dim);font-size:13px;margin-top:12px}
+
+/* sections */
+section{padding:96px 0;border-top:1px solid var(--line)}
+section.alt{background:var(--bg2)}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);margin-bottom:12px}
+.eyebrow.g{color:var(--green2)}
+h2{font-size:clamp(30px,4.4vw,46px);line-height:1.1;font-weight:720}
+.sub{color:var(--mute);font-size:17.5px;max-width:640px;margin-top:14px}
+
+/* desktop showcase */
+.show{margin-top:40px;display:grid;grid-template-columns:1fr;gap:18px}
+.screen{border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:#000;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.screen .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;background:#151922;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.screen .bar i{width:11px;height:11px;border-radius:50%;background:#2a2f3a}
+.screen .bar b{margin-left:8px;font-weight:600;color:var(--ink)}
+.screen img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:opacity .25s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.grid .f{padding:24px 24px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);text-align:left;color:inherit;font:inherit;cursor:default}
+.grid .f:nth-child(3n){border-right:0}
+.grid .f:nth-last-child(-n+3){border-bottom:0}
+.grid button.f{cursor:pointer;transition:background .15s}
+.grid button.f:hover{background:var(--card2)}
+.grid button.f[aria-pressed=true]{background:linear-gradient(180deg,rgba(0,82,255,.14),rgba(0,82,255,.04));box-shadow:inset 0 2px 0 var(--blue2)}
+.f h3{font-size:17px;font-weight:650;margin:12px 0 6px;display:flex;align-items:center;gap:10px}
+.f p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.55}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(59,130,255,.12);color:var(--blue2);border:1px solid rgba(59,130,255,.22)}
+.ic.g{background:rgba(52,211,153,.1);color:var(--green2);border-color:rgba(52,211,153,.22)}
+.ic svg{width:18px;height:18px}
+
+/* worlds */
+.worlds{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2.4vw,28px);margin-top:44px;flex-wrap:wrap}
+.worlds figure{margin:0;text-align:center}
+.worlds img{width:clamp(64px,9vw,104px);height:auto;border-radius:50%;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6));transition:transform .3s}
+.worlds figure:hover img{transform:scale(1.08) rotate(-4deg)}
+.worlds figure.big img{width:clamp(96px,14vw,150px);filter:drop-shadow(0 0 40px rgba(59,130,255,.45))}
+.worlds figcaption{font-size:12.5px;color:var(--mute);margin-top:10px;font-family:var(--mono)}
+
+/* enterprise */
+.ent{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.card .t{padding:18px 20px 20px}
+.card h3{font-size:18px;font-weight:650;display:flex;align-items:center;gap:10px}
+.card p{margin:6px 0 0;color:var(--mute);font-size:14.5px}
+.strip{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mini{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.mini h3{font-size:16px;font-weight:650;margin:10px 0 4px}
+.mini p{margin:0;color:var(--mute);font-size:14px}
+
+/* split */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
+.split>*,.ent>*,.strip>*,.timeline>*,.show>*,.grid>*,.steps>*,.step>div{min-width:0}
+.list{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+.list li{display:flex;gap:14px}
+.list li .ic{flex:none}
+.list b{display:block;font-weight:650;margin-bottom:2px}
+.list span{color:var(--mute);font-size:14.5px}
+.diagram{border:1px solid var(--line2);border-radius:16px;padding:18px;background:var(--card);font-family:var(--mono);font-size:13px}
+.diagram .lbl{color:var(--dim);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px 4px}
+.box{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;background:#0d1016;margin-bottom:10px}
+.box b{color:var(--ink);font-weight:600;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;display:block}
+.box span{color:var(--mute)}
+.arrow{text-align:center;color:var(--dim);margin:-2px 0 8px}
+.box.blue{border-color:rgba(59,130,255,.4);box-shadow:inset 3px 0 0 var(--blue2)}
+.box.green{border-color:rgba(52,211,153,.35);box-shadow:inset 3px 0 0 var(--green2)}
+.zone{border:1px dashed var(--line2);border-radius:12px;padding:12px 12px 2px;margin-bottom:12px}
+
+/* install */
+.steps{display:grid;gap:14px;margin-top:30px}
+.step{display:flex;gap:16px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
+.step .n{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--blue2);background:rgba(59,130,255,.12);border:1px solid rgba(59,130,255,.25)}
+.step b{display:block;font-weight:650;margin-bottom:3px}
+.step p{margin:0;color:var(--mute);font-size:14.5px}
+.cmd{display:flex;align-items:center;gap:8px;margin-top:10px;background:#0a0c10;border:1px solid var(--line2);border-radius:10px;padding:8px 8px 8px 12px;font-family:var(--mono);font-size:12.5px;color:#cfe0ff;overflow:auto}
+.cmd code{background:none;border:0;padding:0;white-space:nowrap;flex:1;color:inherit}
+.copy{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);border-radius:8px;padding:5px 10px;font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.1)}
+.req{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card)}
+.req h3{font-size:17px;font-weight:650;margin-bottom:10px}
+.req ul{margin:0 0 16px;padding-left:20px;color:var(--mute);font-size:14.5px}
+.req li{margin:6px 0}
+.req p{margin:10px 0 0;font-size:14.5px;color:var(--mute)}
+.req p b{color:var(--ink)}
+.hash{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--dim)}
+
+/* history */
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;position:relative}
+.tl{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.tl .when{font-family:var(--mono);font-size:12.5px;color:var(--green2)}
+.tl h3{font-size:17px;margin:6px 0 6px;font-weight:650}
+.tl p{margin:0;color:var(--mute);font-size:14.5px}
+
+/* cta + footer */
+.cta{text-align:center;padding:110px 0;border-top:1px solid var(--line);position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;left:50%;top:60%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,82,255,.2),transparent 70%),radial-gradient(closest-side at 65% 50%,rgba(22,163,74,.14),transparent 70%);z-index:-1}
+.cta h2{font-size:clamp(34px,5.4vw,58px)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .r{margin-left:auto;display:flex;gap:18px}
+footer a{color:var(--mute)}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr 1fr}.grid .f:nth-child(3n){border-right:1px solid var(--line)}.grid .f:nth-child(2n){border-right:0}.grid .f:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.grid .f:nth-last-child(-n+2){border-bottom:0}
+  .split{grid-template-columns:1fr}.ent{grid-template-columns:1fr}.strip,.timeline{grid-template-columns:1fr}
+}
+@media (max-width:640px){nav ul li:not(.keep){display:none}.grid{grid-template-columns:1fr}.grid .f{border-right:0!important;border-bottom:1px solid var(--line)!important}.grid .f:last-child{border-bottom:0!important}section{padding:72px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></g></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.3L3 18l3 3 6.4-6.3a4 4 0 0 0 5.3-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.5-2.7Z"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Zm6.5 11.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20l4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3"/></symbol>
+    <symbol id="i-3d" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3l8-4.5Zm0 0v9.2m0 0 8-4.7M12 12 4 7.3M12 12v9.2"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h4a2 2 0 0 1 2 2v6.5"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></symbol>
+    <symbol id="i-story" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15ZM4 20.5A2.5 2.5 0 0 0 6.5 21H20M8 8h8M8 12h5"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-field" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7.2a2.6 2.6 0 0 1 2.6 2.6c0 1.9-2.6 4.2-2.6 4.2s-2.6-2.3-2.6-4.2A2.6 2.6 0 0 1 12 7.2Z"/></g></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 5.5 4.8"/></g></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></g></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></g></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="GIS Pro home"><img src="assets/logo.svg" alt="">GIS Pro</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#desktop">Desktop</a></li>
+        <li><a href="#enterprise">Enterprise</a></li>
+        <li><a href="#private">Privacy</a></li>
+        <li><a href="#install">Install</a></li>
+        <li class="keep"><a class="gh" href="https://github.com/brandonjgeo/GIS-Pro"><svg width="17" height="17"><use href="#i-gh"/></svg>GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="tile"><img src="assets/logo.svg" alt="GIS Pro logo" width="72" height="72"></div>
+      <div class="pills"><span>v0.1.0</span><span>Windows 10 &amp; 11</span><span>Apache 2.0</span></div>
+      <h1>Map the <span class="grad">World</span> You Want.</h1>
+      <p class="lead">GIS Pro is a free, open source GIS for your desktop and the web. Analyse, edit and design maps with an AI agent beside you, then share web maps, stories, dashboards and field apps with GIS Pro Enterprise. On Earth, the Moon, Mars and a dozen more worlds.</p>
+      <div class="ctas">
+        <a class="btn pri" href="https://github.com/brandonjgeo/GIS-Pro/releases/latest/download/GIS.Pro_0.1.0_x64-setup.exe"><svg><use href="#i-dl"/></svg>Download for Windows</a>
+        <a class="btn" href="https://github.com/brandonjgeo/GIS-Pro"><svg><use href="#i-gh"/></svg>View on GitHub</a>
+      </div>
+      <div class="note">The installer is 3.7 MB. It needs <a href="#install">pixi</a>, which sets up the mapping engine on first start.</div>
+
+      <div class="video">
+        <div class="ratio">
+          <iframe src="https://www.youtube-nocookie.com/embed/i4nx0WQwNMk?rel=0" title="GIS Pro launch video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="cap">The launch video. <a href="https://www.youtube.com/watch?v=i4nx0WQwNMk">Watch it on YouTube</a></div>
+    </div>
+  </div>
+
+  <section id="desktop">
+    <div class="wrap">
+      <div class="eyebrow">GIS Pro Desktop</div>
+      <h2>A fully featured GIS,<br><span class="grad">built for this era.</span></h2>
+      <p class="sub">Everything you expect from a desktop GIS, in a fast, modern window. Pick a feature to see it.</p>
+      <div class="show">
+        <div class="screen">
+          <div class="bar"><i></i><i></i><i></i><b id="shotname">Toolbox</b></div>
+          <img id="shot" src="assets/desktop.jpg" alt="GIS Pro Desktop with the Toolbox open over imagery of downtown Sacramento" width="1600" height="900">
+        </div>
+      </div>
+      <div class="grid" role="group" aria-label="Desktop features">
+        <button class="f" type="button" aria-pressed="true" data-shot="desktop" data-name="Toolbox" data-alt="GIS Pro Desktop with the Toolbox open over imagery of downtown Sacramento">
+          <h3><span class="ic"><svg><use href="#i-tools"/></svg></span>130 tools</h3>
+          <p>Buffer, clip, overlay, spatial joins, rasters, networks, lidar, statistics and GRASS, all in one searchable toolbox.</p>
+        </button>
+        <button class="f" type="button" aria-pressed="false" data-shot="agent" data-name="Agent" data-alt="The GIS Pro agent panel beside the map">
+          <h3><span class="ic"><svg><use href="#i-ai"/></svg></span>An AI agent</h3>
+          <p>Ask in plain words and the agent plans the steps and runs the tools. Use Claude, OpenAI, Gemini, Bedrock or a model on your own machine.</p>
+        </button>
+        <button class="f" type="button" aria-pressed="false" data-shot="cogo" data-name="Edit and COGO" data-alt="Editing with COGO: bearings, distances and traverses">
+          <h3><span class="ic"><svg><use href="#i-edit"/></svg></span>Editing and COGO</h3>
+          <p>Draw, reshape, split and snap features. Enter bearings and distances, run traverses and close them like a surveyor.</p>
+        </button>
+        <div class="f">
+          <h3><span class="ic"><svg><use href="#i-data"/></svg></span>Any data</h3>
+          <p>GeoPackage, shapefile, file geodatabase, GeoTIFF, lidar, GeoParquet, CSV, PostGIS, OGC services and cloud storage.</p>
+        </div>
+        <button class="f" type="button" aria-pressed="false" data-shot="3d" data-name="3D" data-alt="A 3D view of downtown Sacramento with terrain">
+          <h3><span class="ic"><svg><use href="#i-3d"/></svg></span>2D, 3D and globe</h3>
+          <p>Flip any map into 3D with terrain, or out to a globe. The same layers and styles, no separate scene to build.</p>
+        </button>
+        <button class="f" type="button" aria-pressed="false" data-shot="layout" data-name="Layout" data-alt="A print layout with a map, legend, scale bar and north arrow">
+          <h3><span class="ic"><svg><use href="#i-map"/></svg></span>Print layouts</h3>
+          <p>Titles, legends, scale bars, north arrows and map series, exported to PDF, PNG or SVG at print resolution.</p>
+        </button>
+        <div class="f">
+          <h3><span class="ic g"><svg><use href="#i-flow"/></svg></span>Pipelines</h3>
+          <p>Chain tools into a pipeline and run it on demand, when the project opens, or on a schedule.</p>
+        </div>
+        <div class="f">
+          <h3><span class="ic g"><svg><use href="#i-team"/></svg></span>Team projects</h3>
+          <p>Share a project with your team in a shared folder or on Enterprise. One person edits at a time, and every share is a version.</p>
+        </div>
+        <div class="f">
+          <h3><span class="ic g"><svg><use href="#i-folder"/></svg></span>Projects that travel</h3>
+          <p>Each project keeps its data in a folder of its own. Package it, or download it from Enterprise, and work offline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="worlds">
+    <div class="wrap" style="text-align:center">
+      <div class="eyebrow g">Many worlds</div>
+      <h2>Not just Earth.</h2>
+      <p class="sub" style="margin:14px auto 0">GIS Pro knows the coordinate systems and basemaps of 15 worlds: Earth, the Moon, Mars, Mercury, Venus, Ceres, Vesta, Io, Europa, Ganymede, Callisto, Titan, Enceladus, Pluto and Charon.</p>
+      <div class="worlds">
+        <figure><img src="assets/w-moon.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Moon</figcaption></figure>
+        <figure><img src="assets/w-mars.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Mars</figcaption></figure>
+        <figure><img src="assets/w-venus.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Venus</figcaption></figure>
+        <figure class="big"><img src="assets/w-earth.webp" alt="" width="150" height="150" loading="lazy"><figcaption>Earth</figcaption></figure>
+        <figure><img src="assets/w-io.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Io</figcaption></figure>
+        <figure><img src="assets/w-europa.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Europa</figcaption></figure>
+        <figure><img src="assets/w-titan.webp" alt="" width="104" height="104" loading="lazy"><figcaption>Titan</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="enterprise">
+    <div class="wrap">
+      <div class="eyebrow g">GIS Pro Enterprise</div>
+      <h2>Wait, there's more.<br><span class="grad">Share it with everyone.</span></h2>
+      <p class="sub">Publish from the desktop to your own portal, or to a free GitHub Pages site. Build apps in the browser, no code needed.</p>
+      <div class="ent">
+        <div class="card"><img src="assets/webmap.jpg" alt="A web map of downtown Sacramento landmarks with a legend and chart" width="1600" height="900" loading="lazy">
+          <div class="t"><h3><span class="ic"><svg><use href="#i-map"/></svg></span>Web maps</h3><p>Styled layers, pop-ups, legends, search, bookmarks and charts, on imagery or street maps.</p></div></div>
+        <div class="card"><img src="assets/story.jpg" alt="A story with text, a quote and an embedded map" width="1600" height="900" loading="lazy">
+          <div class="t"><h3><span class="ic"><svg><use href="#i-story"/></svg></span>Stories</h3><p>Words, photos, maps and swipes in a scrolling story. Sidecars, galleries, quotes and video.</p></div></div>
+        <div class="card"><img src="assets/dashboard.jpg" alt="A dashboard with indicators, a gauge, a map, a donut chart and a list" width="1600" height="900" loading="lazy">
+          <div class="t"><h3><span class="ic g"><svg><use href="#i-dash"/></svg></span>Dashboards</h3><p>Indicators, gauges, charts, lists, tables and live maps, all filtered together.</p></div></div>
+        <div class="card"><img src="assets/field.jpg" alt="A field survey form beside an imagery map at the State Capitol" width="1600" height="900" loading="lazy">
+          <div class="t"><h3><span class="ic g"><svg><use href="#i-field"/></svg></span>Field apps</h3><p>Forms with choices, ratings, photos and signatures, located by GPS on a phone or tablet.</p></div></div>
+      </div>
+      <div class="strip">
+        <div class="mini"><span class="ic"><svg><use href="#i-team"/></svg></span><h3>Your org, your rules</h3><p>Viewer, Creator and Administrator accounts, teams, sharing and your own branding.</p></div>
+        <div class="mini"><span class="ic"><svg><use href="#i-ai"/></svg></span><h3>AI for the whole org</h3><p>Draft descriptions, suggest summaries and tags, and ask questions about a layer's data. Keys stay on the server.</p></div>
+        <div class="mini"><span class="ic g"><svg><use href="#i-globe"/></svg></span><h3>Host it anywhere</h3><p>A Node server on Windows or Linux, Docker, or a static site on GitHub Pages, Amazon S3 or Azure.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="private">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Open and private</div>
+        <h2>Your data stays<br><span class="grad">on your machine.</span></h2>
+        <p class="sub">GIS Pro runs on your computer. Nothing is sent anywhere unless you publish it or ask the agent, and you choose what the agent sees.</p>
+        <ul class="list">
+          <li><span class="ic"><svg><use href="#i-open"/></svg></span><div><b>Open source, Apache 2.0</b><span>Free to use, change and share, at work too. No licences, no seats, no sign-in.</span></div></li>
+          <li><span class="ic"><svg><use href="#i-key"/></svg></span><div><b>Keys in the system keychain</b><span>AI and cloud keys go in Windows Credential Manager or memory, never in project files.</span></div></li>
+          <li><span class="ic"><svg><use href="#i-lock"/></svg></span><div><b>You decide what the agent can do</b><span>Choose which tools it may use, ask before it changes data, and keep an audit log.</span></div></li>
+          <li><span class="ic g"><svg><use href="#i-ai"/></svg></span><div><b>Any AI provider, or none</b><span>Claude, OpenAI, Azure, Gemini, Bedrock, Mistral, or a local model with LM Studio or Ollama.</span></div></li>
+        </ul>
+      </div>
+      <div class="diagram" aria-label="How GIS Pro is put together">
+        <div class="zone">
+          <div class="lbl">Your computer</div>
+          <div class="box blue"><b>GIS Pro Desktop</b><span>Tauri window · React · MapLibre</span></div>
+          <div class="arrow">↕ JSON-RPC</div>
+          <div class="box"><b>Engine</b><span>Python · GDAL · GeoPandas · rasterio</span></div>
+          <div class="box"><b>Your projects and data</b><span>.gispro (a GeoPackage) in its own folder</span></div>
+        </div>
+        <div class="arrow">↓ only when you publish</div>
+        <div class="zone">
+          <div class="lbl">Your organization</div>
+          <div class="box green"><b>GIS Pro Enterprise</b><span>Your server, or a GitHub Pages site</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Install</div>
+        <h2>Three steps to your first map.</h2>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><b>Install pixi</b><p>pixi sets up GIS Pro's mapping engine. Open PowerShell and run:</p>
+            <div class="cmd"><code id="pixi">powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"</code><button class="copy" type="button" data-copy="pixi">Copy</button></div></div></div>
+          <div class="step"><span class="n">2</span><div><b>Download and run the installer</b><p><a href="https://github.com/brandonjgeo/GIS-Pro/releases/latest/download/GIS.Pro_0.1.0_x64-setup.exe">GIS Pro_0.1.0_x64-setup.exe</a> from the <a href="https://github.com/brandonjgeo/GIS-Pro/releases/latest">latest release</a>. If Windows says it protected your PC, choose <i>More info</i> and <i>Run anyway</i>: the installer isn't code-signed yet.</p></div></div>
+          <div class="step"><span class="n">3</span><div><b>Open GIS Pro</b><p>The first start downloads the engine (Python, GDAL and the rest), which takes a few minutes. After that it opens straight away.</p></div></div>
+        </div>
+      </div>
+      <div class="req">
+        <h3>What you need</h3>
+        <ul>
+          <li>Windows 10 or 11, 64-bit</li>
+          <li>A few GB of free space for the engine</li>
+          <li>An internet connection for the first start</li>
+          <li>Optional: an AI provider key, or a local model</li>
+        </ul>
+        <p><b>macOS:</b> an Apple Silicon build is in preview and untested. Build it on a Mac with <code>bash app/scripts/build-macos.sh</code>.</p>
+        <p><b>For IT:</b> the <a href="https://github.com/brandonjgeo/GIS-Pro/releases/latest">release</a> also has an <code>.msi</code> for managed installs.</p>
+        <p><b>Uninstall:</b> Settings › Apps, or the <i>Uninstall GIS Pro</i> Start menu shortcut.</p>
+        <p><b>Check your download:</b> the SHA-256 of the setup file is</p>
+        <p class="hash">D06553A2EA432BCE5E43E31F1CE4CD42AAC68618500402F34685FD66414AB831</p>
+        <p><a href="https://github.com/brandonjgeo/GIS-Pro/blob/main/release/RELEASE_NOTES.md">Release notes →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="history">
+    <div class="wrap">
+      <div class="eyebrow g">Where it started</div>
+      <h2>From a chat assistant to a full GIS.</h2>
+      <div class="timeline">
+        <div class="tl"><div class="when">January 2024</div><h3>A custom GPT</h3><p>GIS Pro began as a GIS expert assistant for ArcGIS, QGIS, Python, GDAL and PostGIS. It's still in the <a href="https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro">GPT Store</a>.</p></div>
+        <div class="tl"><div class="when">December 2026</div><h3>An open Agent Skill</h3><p>The same expertise as a <code>SKILL.md</code> for Claude, Claude Code, Gemini and other tools, and a plan for a desktop app.</p></div>
+        <div class="tl"><div class="when">Now</div><h3>Desktop and Enterprise</h3><p>A full GIS and a web portal. The original skill lives on as the desktop agent's GIS know-how.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div class="wrap">
+      <h2>Map the <span class="grad">World</span> You Want.</h2>
+      <p class="sub" style="margin:16px auto 0">Free and open source. Download it, or read the code.</p>
+      <div class="ctas">
+        <a class="btn pri" href="https://github.com/brandonjgeo/GIS-Pro/releases/latest/download/GIS.Pro_0.1.0_x64-setup.exe"><svg><use href="#i-dl"/></svg>Download for Windows</a>
+        <a class="btn" href="https://github.com/brandonjgeo/GIS-Pro"><svg><use href="#i-gh"/></svg>View on GitHub</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© GIS Pro contributors · Apache License 2.0</span>
+    <div class="r">
+      <a href="https://github.com/brandonjgeo/GIS-Pro">GitHub</a>
+      <a href="https://github.com/brandonjgeo/GIS-Pro/releases">Releases</a>
+      <a href="https://github.com/sponsors/brandonjgeo">Sponsor</a>
+      <a href="https://www.youtube.com/watch?v=i4nx0WQwNMk">Launch video</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // feature cards swap the screenshot
+  const shot = document.getElementById("shot"), name = document.getElementById("shotname");
+  document.querySelectorAll(".grid button.f").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".grid button.f").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    shot.style.opacity = 0;
+    const img = new Image();
+    img.onload = () => { shot.src = img.src; shot.alt = b.dataset.alt; name.textContent = b.dataset.name; shot.style.opacity = 1; };
+    img.src = "assets/" + b.dataset.shot + ".jpg";
+  }));
+  // preload the other screenshots once the page is idle
+  addEventListener("load", () => setTimeout(() => ["agent", "cogo", "3d", "layout"].forEach((n) => { new Image().src = "assets/" + n + ".jpg"; }), 800));
+  // copy buttons
+  document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1600); } catch { b.textContent = "Select it"; }
+  }));
+</script>
+</body>
+</html>
