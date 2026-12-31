@@ -93,10 +93,8 @@ fn data_dir() -> PathBuf {
     if let Ok(c) = std::env::var("MAGIS_CONFIG") {
         return PathBuf::from(c).join("enterprise");
     }
-    let home = PathBuf::from(std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into()));
-    // an earlier version (called GIS Pro) kept its settings and portal in ~/.gispro: keep using them
-    let (new, old) = (home.join(".magis"), home.join(".gispro"));
-    (if old.is_dir() && !new.exists() { old } else { new }).join("enterprise")
+    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
+    PathBuf::from(home).join(".magis").join("enterprise")
 }
 
 /// Is a Magis Enterprise portal answering on this port?

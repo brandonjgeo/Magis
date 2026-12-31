@@ -124,8 +124,8 @@ function PackageContents({ c }: { c: NonNullable<NonNullable<Item["project"]>["c
       <p className="mute">The whole project folder: {c.files} file{c.files === 1 ? "" : "s"}, {mb(c.unpacked)} unpacked. Open the .magisx in Magis desktop and it unpacks into a folder you can use offline.</p>
       <table className="list compact">
         <tbody>{c.top.map((t) => (
-          <tr key={t.name}><td><I n={t.folder ? "folder" : /\.(magis|gispro)$/i.test(t.name) ? "map" : "file"} size={14} /> {t.name}</td>
-            <td className="mute">{t.folder ? `${t.files} file${t.files === 1 ? "" : "s"}` : /\.(magis|gispro)$/i.test(t.name) ? "the project" : ""}</td><td className="mute">{mb(t.size)}</td></tr>
+          <tr key={t.name}><td><I n={t.folder ? "folder" : t.name.endsWith(".magis") ? "map" : "file"} size={14} /> {t.name}</td>
+            <td className="mute">{t.folder ? `${t.files} file${t.files === 1 ? "" : "s"}` : t.name.endsWith(".magis") ? "the project" : ""}</td><td className="mute">{mb(t.size)}</td></tr>
         ))}</tbody>
       </table>
     </>

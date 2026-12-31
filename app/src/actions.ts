@@ -3,7 +3,7 @@ import { mapViewState, zoomToLayer } from "./mapctl";
 import { applyState, bump, get, openRight, refreshHistory, refreshState, set, toast, type ToolDef } from "./store";
 
 export const DATA_FILTERS = [
-  { name: "GIS data", extensions: ["gpkg", "shp", "geojson", "json", "csv", "gdb", "tif", "tiff", "jp2", "img", "vrt", "las", "laz", "parquet", "kml", "fgb", "magis", "magisx", "gispro", "gisprox", "dem", "asc", "hgt", "nc", "sqlite", "gpx", "dxf", "tab", "gml", "png", "jpg", "jpeg", "pdf", "bil", "flt", "dt0", "dt1", "dt2", "ecw", "sid", "kmz", "geoparquet"] },
+  { name: "GIS data", extensions: ["gpkg", "shp", "geojson", "json", "csv", "gdb", "tif", "tiff", "jp2", "img", "vrt", "las", "laz", "parquet", "kml", "fgb", "magis", "magisx", "dem", "asc", "hgt", "nc", "sqlite", "gpx", "dxf", "tab", "gml", "png", "jpg", "jpeg", "pdf", "bil", "flt", "dt0", "dt1", "dt2", "ecw", "sid", "kmz", "geoparquet"] },
   { name: "All files", extensions: ["*"] },
 ];
 
@@ -29,7 +29,7 @@ export async function saveProject(as = false) {
 }
 
 export async function openProject(path?: string | null) {
-  path = path || (await pickFile({ title: "Open project", filters: [{ name: "Magis project", extensions: ["magis", "magisx", "gispro", "gisprox"] }] }));
+  path = path || (await pickFile({ title: "Open project", filters: [{ name: "Magis project", extensions: ["magis", "magisx"] }] }));
   if (!path) return;
   try {
     const st = await call<any>("project.open", { path });
@@ -100,7 +100,7 @@ export async function dataFilters() {
 export async function addData(path?: string | null, layer?: string | null, name?: string) {
   if (!path) path = await pickFile({ title: "Add data", filters: await dataFilters() });
   if (!path) return;
-  if (/\.(magis|gispro)x?$/i.test(path)) return openProject(path);
+  if (/\.magisx?$/i.test(path)) return openProject(path);
   try {
     const r = await call<any>("layer.add", { path, layer: layer || undefined, name });
     applyState(r.state);

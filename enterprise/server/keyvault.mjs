@@ -14,7 +14,6 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const SERVICE = "Magis Enterprise AI";
-const LEGACY = "GIS Pro Enterprise AI"; // what earlier versions, before the rename, called it: still read
 
 function dpapi(op, text) {
   const ps = op === "protect"
@@ -42,10 +41,7 @@ export class KeyVault {
     this.dir = dir;
     this.env = env;
     this.store = store || env.MAGIS_KEY_STORE || (process.platform === "win32" ? "dpapi" : process.platform === "darwin" ? "keychain" : "file");
-    const conf = env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
-    // earlier versions (called GIS Pro) kept the master key in gispro-enterprise: keep using it, or their kept keys can't be read
-    const old = path.join(conf, "gispro-enterprise"), mine = path.join(conf, "magis-enterprise");
-    this.secretDir = secretDir || env.MAGIS_SECRET_DIR || env.GISPRO_SECRET_DIR || (fs.existsSync(old) && !fs.existsSync(mine) ? old : mine);
+    this.secretDir = secretDir || env.MAGIS_SECRET_DIR || path.join(env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "magis-enterprise");
   }
   /** How a kept key is protected here, in words, for the settings page. */
   describe() {
@@ -91,14 +87,14 @@ export class KeyVault {
     const b = this.base(p);
     try {
       if (fs.existsSync(b + ".dpapi") && process.platform === "win32") return dpapi("unprotect", fs.readFileSync(b + ".dpapi", "utf8"));
-      if (fs.existsSync(b + ".keychain") && process.platform === "darwin") { try { return keychain("get", p); } catch { return keychain("get", p, null, LEGACY); } }
+      if (fs.existsSync(b + ".keychain") && process.platform === "darwin") return keychain("get", p);
       if (fs.existsSync(b + ".enc")) return this.decrypt(fs.readFileSync(b + ".enc", "utf8"));
     } catch { /* enter it again */ }
     return "";
   }
   remove(p) {
     const b = this.base(p);
-    if (fs.existsSync(b + ".keychain") && process.platform === "darwin") { for (const s of [SERVICE, LEGACY]) { try { keychain("delete", p, null, s); } catch { /* already gone */ } } }
+    if (fs.existsSync(b + ".keychain") && process.platform === "darwin") { try { keychain("delete", p); } catch { /* already gone */ } }
     for (const ext of [".dpapi", ".keychain", ".enc"]) fs.rmSync(b + ext, { force: true });
   }
 }

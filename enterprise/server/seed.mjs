@@ -1,7 +1,6 @@
 // Demo content for a new portal: Cedar Creek layers, a web map, a story, a dashboard and a portfolio.
 // npm run seed [-- --data ./data --owner <username> --access public|org|private]
 // Run it after the first administrator is set up. It creates no accounts and no passwords.
-import "./legacy-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

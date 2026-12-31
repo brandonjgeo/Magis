@@ -626,7 +626,7 @@ export class Store {
         t.files++; t.size += size;
         top.set(key, t);
       }
-      const list = [...top.values()].sort((a, b) => (/\.(magis|gispro)$/i.test(a.name) ? -1 : 0) - (/\.(magis|gispro)$/i.test(b.name) ? -1 : 0) || Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name));
+      const list = [...top.values()].sort((a, b) => (a.name.endsWith(".magis") ? -1 : 0) - (b.name.endsWith(".magis") ? -1 : 0) || Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name));
       return { files, unpacked: list.reduce((s, t) => s + t.size, 0), top: list.slice(0, 60) };
     } catch { return null; }
   }

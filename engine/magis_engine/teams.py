@@ -497,7 +497,7 @@ def _team_meta(folder: Path) -> dict | None:
     try:
         con = sqlite3.connect(hit)
         try:
-            row = con.execute("SELECT value FROM gispro_project WHERE key = 'team'").fetchone()
+            row = con.execute("SELECT value FROM magis_project WHERE key = 'team'").fetchone()
         finally:
             con.close()
         return json.loads(row[0]) if row else None

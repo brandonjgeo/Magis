@@ -79,7 +79,7 @@ def test_old_projects_open_with_one_map(tmp_path, scratch):
     import json, sqlite3
     con = sqlite3.connect(path)
     for k in ("maps", "map_id", "map_store", "layouts", "layout_id", "layout_store"):
-        con.execute("DELETE FROM gispro_project WHERE key = ?", (k,))
+        con.execute("DELETE FROM magis_project WHERE key = ?", (k,))
     con.commit(); con.close()
     ws2 = Workspace(tmp_path / "p")
     project.open_project(ws2, path)

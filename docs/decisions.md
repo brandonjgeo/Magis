@@ -8,7 +8,7 @@ Each item has a recommended default so work can start. Change any of them here, 
 | 2 | Desktop stack | Tauri 2, TypeScript and React, MapLibre and deck.gl, Python engine | See [architecture.md](architecture.md#proposed-stack). | Open |
 | 3 | Default AI provider | Anthropic API (Claude) behind an adapter, plus local models | Strong tool use for multi-step GIS work, with a local option for offline networks. | Open |
 | 4 | Project file format | `.magis` file that is a GeoPackage | Open standard, one file, readable by other GIS. | Open |
-| 5 | Product name | Renamed from "GIS Pro" to **Magis Desktop** and **Magis Enterprise** (December 2026) | "GIS Pro" was too close to Esri's ArcGIS Pro and to an existing mobile app called GIS Pro. A search found no GIS product called Magis; a formal trademark search (US classes 9 and 42) is still worth doing before a public launch. Old `.gispro` projects, `.gisprox` packages, the `~/.gispro` settings folder, `GISPRO_*` environment variables and keys saved under the old name keep working. | Done |
+| 5 | Product name | Renamed from "GIS Pro" to **Magis Desktop** and **Magis Enterprise** (December 2026) | "GIS Pro" was too close to Esri's ArcGIS Pro and to an existing mobile app called GIS Pro. A search found no GIS product called Magis; a formal trademark search (US classes 9 and 42) is still worth doing before a public launch. | Done |
 | 6 | Open source or open core | Apache-2.0 open source engine and app, with paid support, training or hosting | Builds trust and contributors, which matters against two established tools. | Open |
 
 ## Contributions under Apache-2.0

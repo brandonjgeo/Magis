@@ -257,18 +257,9 @@ fn engine_restart(app: AppHandle, engine: State<'_, Arc<Engine>>) -> Result<(), 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // settings from before the rename: GISPRO_* environment variables still work, as their MAGIS_* names
-    for (k, v) in std::env::vars() {
-        if let Some(rest) = k.strip_prefix("GISPRO_") {
-            let n = format!("MAGIS_{rest}");
-            if std::env::var_os(&n).is_none() {
-                std::env::set_var(n, v);
-            }
-        }
-    }
     widen_path();
     // A .magis path on the command line (file association or `magis path.magis`) opens at start.
-    let project = std::env::args().skip(1).find(|a| { let a = a.to_lowercase(); a.ends_with(".magis") || a.ends_with(".gispro") });
+    let project = std::env::args().skip(1).find(|a| a.to_lowercase().ends_with(".magis"));
     // `magis --enterprise`: the Magis Enterprise window, with the portal running on this computer
     let enterprise_mode = std::env::args().any(|a| a == "--enterprise");
     if enterprise_mode {

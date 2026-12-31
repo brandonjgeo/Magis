@@ -82,7 +82,7 @@ def test_collect_package_and_save_as(tmp_path):
     assert Path(rpc.WS.layers[0].source) == nb / "data" / "landmarks.gpkg"
     assert Path(rpc.WS.folders[0]) == nb and home not in [Path(f) for f in rpc.WS.folders]
     con = sqlite3.connect(nb / "Downtown v2.magis")
-    src = json.loads(con.execute("SELECT json FROM gispro_layers").fetchone()[0])["source"]
+    src = json.loads(con.execute("SELECT json FROM magis_layers").fetchone()[0])["source"]
     con.close()
     assert src == "data/landmarks.gpkg"
 

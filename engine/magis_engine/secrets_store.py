@@ -13,7 +13,6 @@ import subprocess
 import sys
 
 SERVICE = "Magis"
-LEGACY = "GIS Pro"  # keys remembered by earlier versions, before the app was renamed: still read, and forgotten with the rest
 _SESSION: dict[str, str] = {}
 
 
@@ -67,7 +66,7 @@ def _os_set(name: str, value: str) -> bool:
 
 
 def _os_get(name: str) -> str:
-    return _os_get_from(name, SERVICE) or _os_get_from(name, LEGACY)
+    return _os_get_from(name, SERVICE)
 
 
 def _os_get_from(name: str, service: str) -> str:
@@ -94,8 +93,7 @@ def _os_get_from(name: str, service: str) -> str:
 
 
 def _os_delete(name: str) -> None:
-    for service in (SERVICE, LEGACY):
-        _os_delete_from(name, service)
+    _os_delete_from(name, SERVICE)
 
 
 def _os_delete_from(name: str, service: str) -> None:

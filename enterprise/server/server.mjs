@@ -2,7 +2,6 @@
 // Magis Enterprise portal server. Node 20+, no packages to install.
 //   node server/server.mjs [--port 8790] [--data ./data] [--dist ./dist] [--host 127.0.0.1]
 // Serves the built web app from dist/ and the REST API under /api.
-import "./legacy-env.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";

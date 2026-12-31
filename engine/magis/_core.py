@@ -183,7 +183,7 @@ class Project:
             raise GproError(f"There's no project at {path}.")
         if os.path.isdir(path):
             ws = Workspace(path)
-            hits = sorted(f for f in os.listdir(path) if f.lower().endswith((".magis", ".gispro")))
+            hits = sorted(f for f in os.listdir(path) if f.lower().endswith(".magis"))
             if hits:
                 _project.open_project(ws, os.path.join(path, hits[0]))
         else:

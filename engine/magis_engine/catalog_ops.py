@@ -106,7 +106,7 @@ def _file_types() -> dict:
     vec -= junk
     ras -= junk | {"json"}
     return {"vector": sorted(vec), "raster": sorted(ras - vec) + sorted(ras & vec), "pointcloud": ["las", "laz", "copc.laz"],
-            "project": ["magis", "magisx", "gispro", "gisprox"]}
+            "project": ["magis", "magisx"]}
 
 
 def _gdal_mod():

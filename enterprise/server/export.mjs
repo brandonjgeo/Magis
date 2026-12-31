@@ -4,7 +4,6 @@
 //   exportSite      writes it to a folder, for any static host            node server/export.mjs --out pages
 //   publishToGitHub commits it to a GitHub repository served by Pages     node server/export.mjs --github owner/name
 //                   (the token comes from the GITHUB_TOKEN environment variable and is never saved)
-import "./legacy-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

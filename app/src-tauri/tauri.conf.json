@@ -55,8 +55,7 @@
     "fileAssociations": [
       {
         "ext": [
-          "magis",
-          "gispro"
+          "magis"
         ],
         "name": "Magis project",
         "description": "Magis project",

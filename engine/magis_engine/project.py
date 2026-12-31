@@ -1,7 +1,7 @@
 """The .magis project file: a GeoPackage holding layers, styles, layouts and history.
 
 Any GIS can open the file; the project lives in three attribute tables
-(gispro_project, gispro_layers, gispro_history) registered in gpkg_contents.
+(magis_project, magis_layers, magis_history) registered in gpkg_contents.
 """
 from __future__ import annotations
 
@@ -19,27 +19,15 @@ from . import maps
 from .registry import ToolError
 from .workspace import Layer, Workspace
 
-def _config_dir() -> Path:
-    """~/.magis, or ~/.gispro where an earlier version (called GIS Pro) already keeps its settings."""
-    own = os.environ.get("MAGIS_CONFIG") or os.environ.get("GISPRO_CONFIG")
-    if own:
-        return Path(own)
-    new, old = Path.home() / ".magis", Path.home() / ".gispro"
-    return old if old.is_dir() and not new.exists() else new
-
-
-CONFIG_DIR = _config_dir()
-# project files: .magis (and .gispro, from versions called GIS Pro); packages: .magisx (and .gisprox)
-PROJECT_EXTS = (".magis", ".gispro")
-PACKAGE_EXTS = (".magisx", ".gisprox")
+CONFIG_DIR = Path(os.environ.get("MAGIS_CONFIG", Path.home() / ".magis"))
 
 
 def is_project(path) -> bool:
-    return str(path).lower().endswith(PROJECT_EXTS)
+    return str(path).lower().endswith(".magis")
 
 
 def is_package(path) -> bool:
-    return str(path).lower().endswith(PACKAGE_EXTS)
+    return str(path).lower().endswith(".magisx")
 FORMAT_VERSION = 1
 
 
@@ -70,12 +58,12 @@ def save(ws: Workspace, path: str | None = None) -> str:
     try:
         cur = con.cursor()
         cur.executescript("""
-        CREATE TABLE IF NOT EXISTS gispro_project (key TEXT PRIMARY KEY, value TEXT);
-        CREATE TABLE IF NOT EXISTS gispro_layers (fid INTEGER PRIMARY KEY, ord INTEGER, layer_id TEXT, json TEXT);
-        CREATE TABLE IF NOT EXISTS gispro_history (fid INTEGER PRIMARY KEY, ord INTEGER, json TEXT);
+        CREATE TABLE IF NOT EXISTS magis_project (key TEXT PRIMARY KEY, value TEXT);
+        CREATE TABLE IF NOT EXISTS magis_layers (fid INTEGER PRIMARY KEY, ord INTEGER, layer_id TEXT, json TEXT);
+        CREATE TABLE IF NOT EXISTS magis_history (fid INTEGER PRIMARY KEY, ord INTEGER, json TEXT);
         """)
-        for t, d in (("gispro_project", "Magis project settings"), ("gispro_layers", "Magis map layers"),
-                     ("gispro_history", "Magis history as Python")):
+        for t, d in (("magis_project", "Magis project settings"), ("magis_layers", "Magis map layers"),
+                     ("magis_history", "Magis history as Python")):
             cur.execute("INSERT OR IGNORE INTO gpkg_contents (table_name, data_type, identifier, description, last_change) "
                         "VALUES (?, 'attributes', ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))", (t, t, d))
         meta = {
@@ -87,17 +75,17 @@ def save(ws: Workspace, path: str | None = None) -> str:
             "saved": time.strftime("%Y-%m-%dT%H:%M:%S"),
             **maps.to_meta(ws, lambda p: _rel(p, base)),
         }
-        cur.execute("DELETE FROM gispro_project")
-        cur.executemany("INSERT INTO gispro_project VALUES (?, ?)", [(k, json.dumps(v)) for k, v in meta.items()])
-        cur.execute("DELETE FROM gispro_layers")
+        cur.execute("DELETE FROM magis_project")
+        cur.executemany("INSERT INTO magis_project VALUES (?, ?)", [(k, json.dumps(v)) for k, v in meta.items()])
+        cur.execute("DELETE FROM magis_layers")
         for i, l in enumerate(ws.layers):
             d = l.to_dict()
             d["source"] = _rel(l.source, base)
             d["is_new"] = False
-            cur.execute("INSERT INTO gispro_layers (ord, layer_id, json) VALUES (?, ?, ?)", (i, l.id, json.dumps(d)))
-        cur.execute("DELETE FROM gispro_history")
+            cur.execute("INSERT INTO magis_layers (ord, layer_id, json) VALUES (?, ?, ?)", (i, l.id, json.dumps(d)))
+        cur.execute("DELETE FROM magis_history")
         for i, h in enumerate(ws.history):
-            cur.execute("INSERT INTO gispro_history (ord, json) VALUES (?, ?)", (i, json.dumps(h, default=str)))
+            cur.execute("INSERT INTO magis_history (ord, json) VALUES (?, ?)", (i, json.dumps(h, default=str)))
         con.commit()
     finally:
         con.close()
@@ -126,9 +114,9 @@ def open_project(ws: Workspace, path: str) -> None:
     base = Path(path).parent
     con = sqlite3.connect(path)
     try:
-        meta = {k: json.loads(v) for k, v in con.execute("SELECT key, value FROM gispro_project")}
-        layers = [json.loads(r[0]) for r in con.execute("SELECT json FROM gispro_layers ORDER BY ord")]
-        hist = [json.loads(r[0]) for r in con.execute("SELECT json FROM gispro_history ORDER BY ord")]
+        meta = {k: json.loads(v) for k, v in con.execute("SELECT key, value FROM magis_project")}
+        layers = [json.loads(r[0]) for r in con.execute("SELECT json FROM magis_layers ORDER BY ord")]
+        hist = [json.loads(r[0]) for r in con.execute("SELECT json FROM magis_history ORDER BY ord")]
     except sqlite3.Error as e:
         raise ToolError(f"{Path(path).name} is not a Magis project: {e}")
     finally:
@@ -231,7 +219,7 @@ def container_files(base: Path) -> list[Path]:
         dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__"]
         for n in names:
             low = n.lower()
-            if (low in _SKIP_FILES or low.endswith((".magisx", ".magisx.json", ".gisprox", ".gisprox.json", "-journal", ".tmp", ".lock")) or n.startswith(("~$", "."))):
+            if (low in _SKIP_FILES or low.endswith((".magisx", ".magisx.json", "-journal", ".tmp", ".lock")) or n.startswith(("~$", "."))):
                 continue
             out.append(Path(root) / n)
     return out
@@ -389,7 +377,7 @@ def package(ws: Workspace, out: str) -> dict:
         shutil.copyfile(proj, tmp_proj)
         con = sqlite3.connect(tmp_proj)
         try:
-            for fid, js in con.execute("SELECT fid, json FROM gispro_layers").fetchall():
+            for fid, js in con.execute("SELECT fid, json FROM magis_layers").fetchall():
                 d = json.loads(js)
                 src = Path(d.get("source", ""))
                 full = (src if src.is_absolute() else base / src).resolve()
@@ -402,9 +390,9 @@ def package(ws: Workspace, out: str) -> dict:
                     hit = moved.get(full.with_suffix(".shp"))
                 if hit:
                     d["source"] = hit
-                    con.execute("UPDATE gispro_layers SET json = ? WHERE fid = ?", (json.dumps(d), fid))
+                    con.execute("UPDATE magis_layers SET json = ? WHERE fid = ?", (json.dumps(d), fid))
             # the other maps' layers point into external/ too
-            row = con.execute("SELECT value FROM gispro_project WHERE key = 'map_store'").fetchone()
+            row = con.execute("SELECT value FROM magis_project WHERE key = 'map_store'").fetchone()
             if row:
                 store = json.loads(row[0])
                 for s in store.values():
@@ -414,7 +402,7 @@ def package(ws: Workspace, out: str) -> dict:
                         hit = moved.get(full) or (moved.get(full.with_suffix(".shp")) if full.suffix.lower() == ".shp" else None)
                         if hit:
                             d["source"] = hit
-                con.execute("UPDATE gispro_project SET value = ? WHERE key = 'map_store'", (json.dumps(store),))
+                con.execute("UPDATE magis_project SET value = ? WHERE key = 'map_store'", (json.dumps(store),))
             con.commit()
         finally:
             con.close()

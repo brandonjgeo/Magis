@@ -633,7 +633,7 @@ def _node_for_file(p: Path, size: int) -> dict | None:
         return {"id": str(p), "name": p.name, "type": "sqlite", "children": True}
     if ext == ".pdf":  # a map as a PDF: added as an image to georeference
         return {"id": str(p), "name": p.name, "type": "raster", "pdf": True}
-    if ext in (".gpkg", ".magis", ".gispro"):
+    if ext in (".gpkg", ".magis"):
         return {"id": str(p), "name": p.name, "type": "gpkg" if ext == ".gpkg" else "project", "children": ext == ".gpkg"}
     if ext == ".shp":
         try:
