@@ -509,7 +509,7 @@ function Catalog() {
       <div className="tree" role="tree">{tree(roots, 0)}</div>
       <div className="acts" style={{ padding: "0 4px" }}>
         <button className="btn sm" onClick={async () => { const { pickFile } = await import("../engine"); const f = await pickFile({ title: "Add a folder to the catalog", directory: true }); if (f) { try { setRoots(await call("catalog.add_folder", { path: f })); } catch (e: any) { toast(e.message); } } }}>Add folder</button>
-        <button className="btn sm" onClick={() => set({ modal: { kind: "add" } })}>Add connection</button>
+        <button className="btn sm" onClick={() => set({ modal: { kind: "add" } })}>Add data</button>
         <button className="btn sm" onClick={() => catalogRef.reload()}>Refresh</button>
       </div>
       {sel ? <CatalogDetail n={sel} activate={activate} gen={gen} /> : <p className="note" style={{ padding: "0 8px" }}>Select an item to see its properties. Folders, GeoPackages, file geodatabases, shapefiles, rasters, databases and services all show here. Right-click any item for everything you can do with it: new geodatabases and feature classes, connections, import, export and more.</p>}
@@ -528,7 +528,7 @@ function CatalogDetail({ n, activate, gen = 0 }: { n: Node; activate: (n: Node) 
   const [path, layer] = n.id.split("|");
   useEffect(() => {
     setD(null);
-    if (["folder", "gpkg", "gdb", "polygon", "line", "point", "table", "raster"].includes(n.type) && !n.id.startsWith("connections:") && !n.id.includes("#"))
+    if (["folder", "gpkg", "gdb", "polygon", "line", "point", "table", "raster"].includes(n.type) && !/^(connections|project):/.test(n.id) && !n.id.includes("#"))
       call("catalog.describe", { ref: n.id }).then(setD).catch(() => setD(null));
   }, [n.id, gen]);
   const onMap = get().project?.layers.find((x) => x.source === path && (x.layer || null) === (layer || null));
@@ -549,10 +549,23 @@ function CatalogDetail({ n, activate, gen = 0 }: { n: Node; activate: (n: Node) 
     acts.push(["New feature table", () => openToolByName("create_feature_class", { workspace: path }), true]);
     acts.push(["Import", () => openToolByName("import_to_geodatabase", { workspace: path })]);
     acts.push(["Domains", () => openToolByName("add_attribute_domain", { workspace: path })]);
-  } else if (t === "folder" && !n.id.startsWith("connections:")) {
-    acts.push(["New GeoPackage", () => openToolByName("create_geopackage", { path: `${n.id}\\new.gpkg` })]);
-    acts.push(["New file geodatabase", () => openToolByName("create_file_geodatabase", { path: `${n.id}\\new.gdb` })]);
-    if (n.root === "toolboxes") acts.push(["Load toolbox", async () => { const { pickFile } = await import("../engine"); const f = await pickFile({ title: "Load a Python toolbox", filters: [{ name: "Python toolbox", extensions: ["py"] }], defaultPath: n.id }); if (f) loadToolbox(f); }]);
+  } else if (n.id === "project:maps") acts.push(["New map", async () => (await import("../projmaps")).newMap(), true]);
+  else if (n.id === "project:layouts") acts.push(["New layout", async () => (await import("../projmaps")).newLayout(), true]);
+  else if (n.id === "project:pipelines") acts.push(["New pipeline", async () => (await import("./PipelinesPane")).openPipeline({ name: "", steps: [], schedule: { kind: "off" }, enabled: true, replace: true }), true],
+    ["Open the Pipelines pane", async () => (await import("./PipelinesPane")).openPipeline()]);
+  else if (n.id === "connections:folders") acts.push(["Add folder", async () => { const { pickFile } = await import("../engine"); const f = await pickFile({ title: "Add a folder to the catalog", directory: true }); if (f) { try { await call("catalog.add_folder", { path: f }); catalogRef.reload(); } catch (e: any) { toast(e.message); } } }, true]);
+  else if (n.id === "connections:databases") {
+    acts.push(["New GeoPackage", async () => (await import("./CatalogMenus")).newFileDb("gpkg"), true]);
+    acts.push(["New file geodatabase", async () => (await import("./CatalogMenus")).newFileDb("gdb")]);
+    acts.push(["Add existing", async () => (await import("./CatalogMenus")).addFileDb()]);
+    acts.push(["Add database connection", async () => (await import("./CatalogMenus")).openDbConnection()]);
+  } else if (n.id === "connections:servers") acts.push(["Add server connection", () => set({ modal: { kind: "add", data: { tab: "server" } } }), true]);
+  else if (t === "folder" && n.root === "toolboxes") {
+    acts.push(["Load toolbox", async () => { const { pickFile } = await import("../engine"); const f = await pickFile({ title: "Load a Python toolbox", filters: [{ name: "Python toolbox", extensions: ["py"] }], defaultPath: n.id }); if (f) loadToolbox(f); }, true]);
+  } else if (t === "folder" && n.root === "locators") acts.push(["Geocode addresses", () => openToolByName("geocode", {}), true]);
+  else if (t === "folder" && n.root !== "styles") {
+    acts.push(["New GeoPackage", async () => (await import("./CatalogMenus")).newFileDb("gpkg", n.id)]);
+    acts.push(["New file geodatabase", async () => (await import("./CatalogMenus")).newFileDb("gdb", n.id)]);
   } else if (t === "py" && n.id.includes("toolboxes")) {
     acts.push(["Load toolbox", () => loadToolbox(n.id), true]);
   } else if (t === "project") acts.push(["Open project", () => openProject(n.id), true]);

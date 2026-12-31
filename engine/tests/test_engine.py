@@ -1021,3 +1021,30 @@ def test_results_inherit_data_credits(ws, tmp_path):
     again = Workspace(str(tmp_path / "Credits"))
     project.open_project(again, path)
     assert again.find("credited").attribution == "© OpenStreetMap contributors (ODbL)"
+
+
+def test_databases_list_file_databases(ws, tmp_path):
+    """GeoPackages and geodatabases you make or add show under Databases, and leave it without being deleted."""
+    rpc.WS = ws
+    before = {k["id"] for k in rpc.catalog_children("connections:databases")}
+    gpkg = rpc.catalog_create("gpkg", str(tmp_path), "survey")["path"]
+    gdb = rpc.catalog_create("gdb", str(tmp_path), "county")["path"]
+    rpc.catalog_create("folder", str(tmp_path), "Work")  # a folder is not a database
+    other = tmp_path / "old.gpkg"
+    rpc.cops.create_item("gpkg", str(tmp_path), "old.gpkg")
+    rpc.catalog_add_file_database(str(other))
+    rpc.catalog_add_file_database(str(other))  # adding twice lists it once
+    kids = [k for k in rpc.catalog_children("connections:databases") if k["id"] not in before]
+    assert [(k["name"], k["type"], k["listed"]) for k in kids] == [("survey.gpkg", "gpkg", True), ("county.gdb", "gdb", True), ("old.gpkg", "gpkg", True)]
+    # the list is saved with the project, as paths relative to it where they can be
+    assert all(c["kind"] == "filedb" and "\\" not in c["path"] for c in ws.connections if c.get("kind") == "filedb")
+    # removing it from Databases leaves the file alone
+    rpc.catalog_remove_connection(gpkg)
+    assert Path(gpkg).exists() and gpkg not in {k["id"] for k in rpc.catalog_children("connections:databases")}
+    with pytest.raises(ToolError):
+        rpc.catalog_add_file_database(str(tmp_path / "missing.gpkg"))
+    with pytest.raises(ToolError):
+        rpc.catalog_add_file_database(str(tmp_path / "Work"))
+    Path(gdb).rename(tmp_path / "moved.gdb")  # a database that went missing says so instead of failing to open
+    gone = next(k for k in rpc.catalog_children("connections:databases") if k["id"] == gdb)
+    assert not gone["children"] and "Not found" in gone["info"]

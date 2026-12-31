@@ -11,7 +11,7 @@ import { Dlg } from "./Modals";
 import { CrsSelect } from "./CrsPicker";
 
 export type Item = { label: string; fn?: () => void; sub?: Item[]; danger?: boolean; sep?: boolean; disabled?: boolean; hint?: string };
-export type CatNode = { id: string; name: string; type: string; root?: string; children?: boolean; service?: string };
+export type CatNode = { id: string; name: string; type: string; root?: string; children?: boolean; service?: string; listed?: boolean };
 
 const close = () => set({ modal: null });
 const layerName = (id: string) => get().project?.layers.find((l) => l.id === id)?.name || id;
@@ -53,6 +53,34 @@ const dbMenu = (): Item[] => [
   { label: "SQL Server…", fn: () => set({ modal: { kind: "dbconn", data: { engine: "mssql" } } }) },
   { label: "SpatiaLite or SQLite…", fn: () => set({ modal: { kind: "dbconn", data: { engine: "sqlite" } } }) },
   { label: "Other GDAL connection…", fn: () => set({ modal: { kind: "dbconn", data: { engine: "other" } } }) },
+];
+// ---------------------------------------------------------------- file databases (listed under Databases)
+const FILE_DB: Record<"gpkg" | "gdb" | "sqlite", { label: string; ext: string; dflt: string }> = {
+  gpkg: { label: "GeoPackage", ext: "gpkg", dflt: "new.gpkg" },
+  gdb: { label: "File geodatabase", ext: "gdb", dflt: "New.gdb" },
+  sqlite: { label: "SpatiaLite database", ext: "sqlite", dflt: "new.sqlite" },
+};
+/** Make a GeoPackage, file geodatabase or SpatiaLite database where the user chooses (the project folder to start). */
+export async function newFileDb(kind: "gpkg" | "gdb" | "sqlite", dir?: string) {
+  const k = FILE_DB[kind], home = dir || get().project?.home || "";
+  const f = await pickFile({ title: `New ${k.label.toLowerCase()}`, save: true, defaultPath: home ? join(home, k.dflt) : k.dflt, filters: [{ name: k.label, extensions: [k.ext] }] });
+  if (!f) return;
+  const parts = f.replace(/[\\/]+$/, "").split(/[\\/]/), name = parts.pop() || k.dflt;
+  act(`Created ${name}. It's under Databases.`, () => call("catalog.create", { kind, parent: parts.join("\\"), name }));
+}
+/** List an existing GeoPackage, file geodatabase or SpatiaLite database under Databases. */
+export async function addFileDb() {
+  const f = await pickFile({ title: "Add a GeoPackage, file geodatabase or SpatiaLite database", filters: [{ name: "File databases", extensions: ["gpkg", "sqlite", "db", "gdbtable", "gdb"] }] });
+  if (!f) return;
+  // a file geodatabase is a folder: picking any file inside it (or its .gdb folder) adds the geodatabase
+  const gdb = f.match(/^(.*?\.gdb)(?:[\\/]|$)/i);
+  act("Added to Databases", () => call("catalog.add_file_database", { path: gdb ? gdb[1] : f }));
+}
+export const openDbConnection = (engine = "postgis") => set({ modal: { kind: "dbconn", data: { engine } } });
+const fileDbMenu = (): Item[] => [
+  { label: "GeoPackage…", fn: () => newFileDb("gpkg") },
+  { label: "File geodatabase…", fn: () => newFileDb("gdb") },
+  { label: "SpatiaLite database…", fn: () => newFileDb("sqlite") },
 ];
 const serverMenu = (): Item[] => [
   { label: "ArcGIS REST service…", fn: () => set({ modal: { kind: "add", data: { tab: "rest" } } }) },
@@ -108,7 +136,7 @@ export function catalogMenu(n: CatNode, activate: (n: CatNode) => void): Item[] 
     return [
       { label: "Open", fn: async () => (await pp()).openPipeline(null, id) },
       { label: "Run now", fn: async () => { try { const r = await call<any>("pipelines.run", { id }); if (r.state) applyState(r.state); toast(r.log.ok ? `${n.name} finished in ${r.log.seconds} s` : r.log.error); } catch (e: any) { toast(e.message); } } },
-      { label: "Delete", fn: async () => { if (!confirm(`Delete the pipeline ${n.name}? Its layers stay on the map.`)) return; try { await call("pipelines.delete", { id }); const st = await call<any>("project.state"); applyState(st); } catch (e: any) { toast(e.message); } } },
+      { label: "Delete", danger: true, fn: async () => { if (!confirm(`Delete the pipeline ${n.name}? Its layers stay on the map.`)) return; try { await call("pipelines.delete", { id }); const st = await call<any>("project.state"); applyState(st); } catch (e: any) { toast(e.message); } } },
     ];
   }
   if (n.id.startsWith("map:")) {
@@ -120,7 +148,7 @@ export function catalogMenu(n: CatNode, activate: (n: CatNode) => void): Item[] 
       sep,
       { label: "Rename…", fn: async () => (await pm()).renameMap(id) },
       { label: "Duplicate…", fn: async () => (await pm()).newMap(id) },
-      { label: "Delete", fn: async () => (await pm()).removeMap(id) },
+      { label: "Delete", danger: true, fn: async () => (await pm()).removeMap(id) },
     ];
   }
   if (n.id.startsWith("layout:")) {
@@ -131,24 +159,30 @@ export function catalogMenu(n: CatNode, activate: (n: CatNode) => void): Item[] 
       sep,
       { label: "Rename…", fn: async () => (await pm()).renameLayout(id) },
       { label: "Duplicate…", fn: async () => (await pm()).newLayout(id) },
-      { label: "Delete", fn: async () => (await pm()).removeLayout(id) },
+      { label: "Delete", danger: true, fn: async () => (await pm()).removeLayout(id) },
     ];
   }
   if (n.id === "connections:folders") return [{ label: "Add folder connection…", fn: async () => { const f = await pickFile({ title: "Add a folder to the catalog", directory: true }); if (f) act("Folder added", () => call("catalog.add_folder", { path: f })); } }, refresh];
-  if (n.id === "connections:databases") return [{ label: "New database connection", sub: dbMenu() }, refresh];
-  if (n.id === "connections:servers") return [{ label: "New server connection", sub: serverMenu() }, refresh];
+  if (n.id === "connections:databases") return [
+    { label: "New", sub: fileDbMenu() },
+    { label: "Add existing…", hint: "A GeoPackage, file geodatabase or SpatiaLite database already on disk", fn: addFileDb },
+    { label: "Add database connection", sub: dbMenu() },
+    refresh,
+  ];
+  if (n.id === "connections:servers") return [{ label: "Add server connection", sub: serverMenu() }, refresh];
+  if (t === "folder" && (n.root === "toolboxes" || n.root === "styles" || n.root === "locators")) return [
+    ...(n.root === "toolboxes" ? [{ label: "Load toolbox…", fn: () => openToolbox(n.id) }] : []),
+    ...(n.root === "locators" ? [{ label: "Geocode addresses…", fn: () => openToolByName("geocode", {}) }] : []),
+    refresh, sep, ...pathItems(n, true),
+  ];
   if (t === "folder") {
     const root = !!n.root;
     const isFolderRoot = n.root === "folder";
     return [
       { label: "New", sub: [
         { label: "Folder", fn: newIn(n.id, "folder", "folder") },
-        { label: "File geodatabase", fn: newIn(n.id, "gdb", "file geodatabase") },
-        { label: "Default GeoPackage…", hint: "A new GeoPackage that tool results and new layers go to", fn: async () => {
-          const name = ask("Name of the new default GeoPackage", (get().project?.name || "Project").replace(/[^\w ]+/g, "").trim().replace(/\s+/g, "_") + ".gpkg");
-          if (name) act(`${name} is the default GeoPackage`, () => call("project.set_default_gdb", { path: join(n.id, /\.(gpkg|gdb)$/i.test(name) ? name : name + ".gpkg") }));
-        } },
         { label: "GeoPackage", fn: newIn(n.id, "gpkg", "GeoPackage") },
+        { label: "File geodatabase", fn: newIn(n.id, "gdb", "file geodatabase") },
         { label: "SpatiaLite database", fn: newIn(n.id, "sqlite", "SpatiaLite database") },
         sep,
         { label: "Shapefile…", fn: newFc(n.id, { driver: "ESRI Shapefile" }) },
@@ -156,13 +190,6 @@ export function catalogMenu(n: CatNode, activate: (n: CatNode) => void): Item[] 
         { label: "FlatGeobuf…", fn: newFc(n.id, { driver: "FlatGeobuf" }) },
         { label: "Other format…", fn: newFc(n.id, { driver: "" }), hint: "Any format GDAL/OGR can write" },
       ] },
-      { label: "Add", sub: [
-        { label: "Folder connection…", fn: async () => { const f = await pickFile({ title: "Add a folder to the catalog", directory: true }); if (f) act("Folder added", () => call("catalog.add_folder", { path: f })); } },
-        { label: "Database connection", sub: dbMenu() },
-        { label: "Server connection", sub: serverMenu() },
-        { label: "Data to the map…", fn: () => set({ modal: { kind: "add" } }) },
-      ] },
-      ...(n.root === "toolboxes" ? [{ label: "Load toolbox…", fn: () => openToolbox(n.id) }] : []),
       refresh, sep,
       ...pathItems(n, root),
       ...(isFolderRoot && n.id !== home ? [sep, { label: "Remove folder connection", fn: () => act("Removed the folder connection", () => call("catalog.remove_connection", { id: n.id })) }] : []),
@@ -180,7 +207,9 @@ export function catalogMenu(n: CatNode, activate: (n: CatNode) => void): Item[] 
     ...(t !== "sqlite" ? [isDefault(n.id)
       ? { label: "Default for results ✓", hint: "Tool results and new layers go here. Choose to go back to the project's results.gpkg", fn: () => act("Tool results go to results.gpkg again", () => call("project.set_default_gdb", { path: null })) }
       : { label: "Make default for results", hint: "Tool results and new layers go here", fn: () => act(`${n.name} is where results go now`, () => call("project.set_default_gdb", { path: n.id })) }] : []),
-    refresh, sep, ...pathItems(n, false), sep, props,
+    refresh, sep, ...pathItems(n, false),
+    ...(n.listed ? [{ label: "Remove from Databases", hint: "The file stays where it is", fn: () => act("Removed from Databases", () => call("catalog.remove_connection", { id: n.id })) }] : []),
+    sep, props,
   ];
   if (t === "fds") {
     const [gdb, ds] = n.id.split("#");
@@ -254,6 +283,7 @@ async function grassOn(path: string, tool: string) {
 async function openToolbox(dir: string) {
   const f = dir.endsWith(".py") ? dir : await pickFile({ title: "Load a Python toolbox", filters: [{ name: "Python toolbox", extensions: ["py"] }], defaultPath: dir });
   if (!f) return;
+  if (!window.confirm(`Load the Python toolbox ${f.split(/[\\/]/).pop()}? It runs code on this computer. Load only toolboxes you trust.`)) return;
   try { await call("toolbox.load", { path: f }); const tools = await call("tools.list"); set({ tools } as any); toast("Toolbox loaded"); } catch (e: any) { toast(e.message); }
 }
 

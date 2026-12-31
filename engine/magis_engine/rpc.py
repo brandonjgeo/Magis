@@ -1430,8 +1430,8 @@ def catalog_children(path):
     if path in ("connections:folders", "project:maps", "project:layouts", "project:pipelines"):
         return next(r["kids"] for r in catalog_roots() if r["id"] == path)
     if path == "connections:databases":
-        return [{"id": c["connection"], "name": c["name"], "type": "db", "children": True, "info": c.get("info", "")}
-                for c in WS.connections if c.get("kind") == "database"]
+        return _file_databases() + [{"id": c["connection"], "name": c["name"], "type": "db", "children": True, "info": c.get("info", "")}
+                                    for c in WS.connections if c.get("kind") == "database"]
     if path == "connections:servers":
         return [{"id": c["url"], "name": c["name"], "type": "srv", "info": c.get("info", ""), "service": c.get("service")}
                 for c in WS.connections if c.get("kind") == "server"]
@@ -1441,6 +1441,51 @@ def catalog_children(path):
     if not p.exists():
         return []
     return da.catalog_children(path)
+
+
+FILE_DB_TYPES = {".gpkg": "gpkg", ".gdb": "gdb", ".sqlite": "sqlite", ".db": "sqlite"}
+
+
+def _file_databases() -> list[dict]:
+    """The project's file databases for the Catalog's Databases: where results go, then the ones added or made."""
+    out, seen = [], set()
+
+    def add(path: str, info: str, listed: bool):
+        p = Path(WS.abspath(path))
+        key = str(p).lower()
+        if key in seen:
+            return
+        seen.add(key)
+        there = p.is_dir() if p.suffix.lower() == ".gdb" else p.is_file()
+        out.append({"id": str(p), "name": p.name, "type": FILE_DB_TYPES.get(p.suffix.lower(), "gpkg"), "children": there,
+                    "info": info if there else "Not found: it was moved or deleted", "listed": listed})
+    res = WS.results_gpkg
+    if WS.default_gdb or Path(res).exists():
+        add(res, "Tool results and new layers go here", any(c.get("kind") == "filedb" and Path(WS.abspath(c["path"])) == Path(res)
+                                                            for c in WS.connections))
+    for c in WS.connections:
+        if c.get("kind") == "filedb":
+            add(c["path"], "", True)
+    return out
+
+
+def _list_file_db(path: str) -> None:
+    p = Path(WS.abspath(path))
+    if p.suffix.lower() not in FILE_DB_TYPES:
+        raise ToolError("Pick a GeoPackage (.gpkg), file geodatabase (.gdb) or SpatiaLite/SQLite database")
+    if not any(c.get("kind") == "filedb" and Path(WS.abspath(c["path"])) == p for c in WS.connections):
+        WS.connections.append({"kind": "filedb", "name": p.name, "path": WS.rel(str(p))})
+        WS.dirty = True
+
+
+@method("catalog.add_file_database")
+def catalog_add_file_database(path):
+    """List an existing GeoPackage, file geodatabase or SpatiaLite database under Databases."""
+    p = Path(WS.abspath(path))
+    if not (p.is_dir() if p.suffix.lower() == ".gdb" else p.is_file()):
+        raise ToolError(f"{p.name} was not found")
+    _list_file_db(str(p))
+    return catalog_roots()
 
 
 @method("catalog.describe")
@@ -1489,8 +1534,11 @@ def catalog_drivers():
 
 @method("catalog.create")
 def catalog_create(kind, parent, name):
-    """New folder, file geodatabase, GeoPackage or SpatiaLite database."""
-    return cops.create_item(kind, WS.abspath(parent), name)
+    """New folder, file geodatabase, GeoPackage or SpatiaLite database. A new database is listed under Databases too."""
+    out = cops.create_item(kind, WS.abspath(parent), name)
+    if kind != "folder":
+        _list_file_db(out["path"])
+    return out
 
 
 @method("catalog.new_feature_class")
@@ -1595,7 +1643,9 @@ def catalog_remove_connection(id):
         WS.folders.remove(id)
     else:
         before = len(WS.connections)
-        WS.connections[:] = [c for c in WS.connections if c.get("connection") != id and c.get("url") != id]
+        gone = lambda c: (c.get("connection") == id or c.get("url") == id  # noqa: E731
+                          or (c.get("kind") == "filedb" and Path(WS.abspath(c["path"])) == Path(WS.abspath(id))))
+        WS.connections[:] = [c for c in WS.connections if not gone(c)]
         if len(WS.connections) == before:
             raise ToolError("That connection was not found")
     WS.dirty = True
