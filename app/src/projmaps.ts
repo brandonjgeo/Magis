@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Several maps and layouts in one project: open, add, rename, copy and delete them.
 import { call } from "./engine";
 import { applyState, bump, get, refreshHistory, set, toast } from "./store";

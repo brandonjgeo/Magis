@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The COGO tab of the Edit pane: build lines, curves, traverses and points from bearings and distances, see them on the
 // map as you type, check the closure, and write them into a feature layer (undo takes them back).
 import { useEffect, useMemo, useRef, useState } from "react";

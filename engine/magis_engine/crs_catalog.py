@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Coordinate systems: search PROJ's catalog (EPSG, ESRI, IAU and others), describe a system,
 list datum transformations between two, and combine a horizontal system with a vertical datum.
 

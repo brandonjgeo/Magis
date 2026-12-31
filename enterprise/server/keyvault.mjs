@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Where the portal keeps a model provider's API key when an administrator asks it to (Organization → AI, "Keep it").
 // Never in plain text and never in what browsers get:
 //   Windows: DPAPI, encrypted for the Windows account the portal runs as.

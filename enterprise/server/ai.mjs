@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Light AI for the portal: suggest an item's summary and tags, help with writing, answer questions about a web map
 // or dashboard, draft a field survey and tidy field notes. It works with any model provider: Claude, OpenAI, Azure
 // OpenAI, Google Gemini, Amazon Bedrock, GitHub Models, Mistral, Groq, OpenRouter, xAI, DeepSeek, Together, and models

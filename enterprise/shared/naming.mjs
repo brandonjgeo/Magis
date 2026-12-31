@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The organization's username convention, shared by the portal server and the web app.
 // A pattern is text with tokens:
 //   {first} {last}  the first and last name      {f} {l}  their first letters

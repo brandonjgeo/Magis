@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """A last check before anything is published to GitHub Pages: no file may carry a token, key or password.
 
 The same rules as the Enterprise portal's shared/secrets.mjs. Publishing stops and names the file and the kind of

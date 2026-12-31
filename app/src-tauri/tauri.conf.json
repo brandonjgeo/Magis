@@ -67,8 +67,8 @@
         "installerHooks": "windows/hooks.nsh"
       }
     },
-    "license": "Apache-2.0",
+    "license": "MIT",
     "licenseFile": "../../LICENSE",
-    "copyright": "Copyright (C) 2026 Magis contributors. Apache-2.0."
+    "copyright": "Copyright (C) 2026 Magis contributors. MIT License."
   }
 }

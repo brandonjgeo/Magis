@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """API keys for model connections.
 
 A pasted key lives in this engine process's memory for the session. If the user ticks "Remember the key

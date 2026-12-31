@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Segment construction while sketching a line or polygon, like a CAD or survey sketch toolbar:
 // straight lines, right-angle lines, three-point arcs, tangent curves, and lines typed by direction and distance.
 // Curves are stored as dense vertices; each segment remembers how many it added, so undo takes back a whole curve,

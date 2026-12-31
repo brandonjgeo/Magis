@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Basemaps for other worlds.
 
 Mars and the Moon have Web Mercator tiles (OpenPlanetaryMap) the map draws directly. NASA Trek and

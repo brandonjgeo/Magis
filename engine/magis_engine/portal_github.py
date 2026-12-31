@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Publish from Magis desktop to a Magis site in a GitHub repository, served by GitHub Pages.
 
 Writes the same files as the portal's static export and the web app's GitHub mode

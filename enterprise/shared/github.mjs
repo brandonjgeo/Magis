@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // A small GitHub client for publishing a Magis site to a repository served by GitHub Pages.
 // Runs in the browser and in Node 18+ (both have fetch). Every change is one commit, made with the
 // Git Data API so a web map and its layers land together. The token is only ever held in memory

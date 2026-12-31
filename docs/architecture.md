@@ -101,4 +101,4 @@ In practice the app loads the Skill as the assistant's GIS instructions, and the
 
 ## Licensing of dependencies
 
-Magis is licensed under Apache-2.0. The libraries above use permissive or weak copyleft licenses (MIT, BSD, Apache 2.0, and LGPL for GEOS through Shapely), which an Apache-2.0 application can use. QGIS code is GPL and can't be copied into Magis, so Magis reads QGIS project files instead. GRASS GIS (GPL) runs as a separate program. See [decisions.md](decisions.md#contributions-under-apache-20).
+Magis is licensed under the MIT License. The libraries above use permissive or weak copyleft licenses (MIT, BSD, Apache 2.0, and LGPL for GEOS through Shapely), which an MIT application can use. QGIS code is GPL and can't be copied into Magis, so Magis reads QGIS project files instead. GRASS GIS (GPL) runs as a separate program. See [decisions.md](decisions.md#contributions-under-mit).

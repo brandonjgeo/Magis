@@ -95,6 +95,6 @@ That plan is what's here now: **Magis Desktop** and **Magis Enterprise**. The or
 
 ## License
 
-Magis is open source under the [Apache License 2.0](LICENSE). You can use, change and share it, including commercially, as long as you keep the license and [NOTICE](NOTICE). It's built on open source components such as GDAL, PROJ, MapLibre, React and Tauri, each under its own license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [developer guide](docs/developer-guide.md#third-party-licenses).
+Magis is open source under the [MIT License](LICENSE). You can use, change and share it, including commercially, as long as you keep the copyright and license notice. See [NOTICE](NOTICE) for the one GPL file. It's built on open source components such as GDAL, PROJ, MapLibre, React and Tauri, each under its own license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [developer guide](docs/developer-guide.md#third-party-licenses).
 
 If Magis helps you, you can [sponsor its development](https://github.com/sponsors/brandonjgeo).

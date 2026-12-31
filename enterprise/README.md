@@ -237,4 +237,4 @@ The tests run against a local stand-in for the GitHub API (`server/test/mock-git
 
 ## License
 
-Apache-2.0, like the rest of Magis. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
+MIT License, like the rest of Magis. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).

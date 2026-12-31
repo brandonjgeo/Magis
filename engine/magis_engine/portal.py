@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Magis Enterprise client: sign in to a portal, publish layers and maps, add portal content.
 
 The sign-in token lives only in this engine process's memory; it is never written to disk.

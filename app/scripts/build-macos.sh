@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Build Magis for Apple Silicon Macs (M1 and later): Magis Desktop.app and a .dmg to install it.
 # Run on an Apple Silicon Mac with macOS 11 or later:  bash app/scripts/build-macos.sh
 #
 # Needs: the Xcode command line tools (xcode-select --install), Rust (https://rustup.rs) and Node.js 20+.
 # The engine's Python and GDAL are not built into the app (they're installed by pixi on first run, like on
-# Windows), so the app stays Apache-2.0 and small.
+# Windows), so the app stays MIT-licensed and small.
 #
 # Signing (optional, for sharing the .dmg): set these before running, from your Apple Developer account.
 #   APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)"

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Analytics pipelines: a saved chain of tool steps, run on demand or on a schedule.
 
 A pipeline is part of the project (saved in the .magis file). Each step is one Magis tool call; a step can use

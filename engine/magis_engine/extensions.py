@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Extensions: turn parts of Magis on and off, and add toolboxes other people wrote.
 
 Built-in extensions ship with Magis and can be switched off to keep the app simple.

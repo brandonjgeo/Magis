@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Data management: check data against standards and conventions, then clean and standardize it.
 
 The checks only read. The fixes write a cleaned copy as a new layer and leave the original as it was, so nothing is lost

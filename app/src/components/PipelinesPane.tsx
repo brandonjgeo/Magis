@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Pipelines: saved chains of toolbox steps (a spatial analytics workflow), made here or proposed by the agent,
 // run now or on a schedule. Each run replaces the layers the last run made and keeps a log.
 import { useEffect, useState } from "react";

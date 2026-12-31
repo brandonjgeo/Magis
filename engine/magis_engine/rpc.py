@@ -1613,7 +1613,7 @@ def app_about():
                 files[name] = str(d / name)
                 break
     import osgeo
-    return {"version": __version__, "license": "Apache-2.0", "files": files, "gdal": osgeo.__version__}
+    return {"version": __version__, "license": "MIT", "files": files, "gdal": osgeo.__version__}
 
 
 @method("catalog.export")

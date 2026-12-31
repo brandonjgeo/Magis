@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Teams: work on Magis projects together.
 
 A team works in a *space*: a shared folder (OneDrive, SharePoint, Dropbox, a network drive) or

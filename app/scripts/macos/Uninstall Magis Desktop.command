@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Uninstall Magis from this Mac. Double-click it in the Finder (or run it in Terminal).
 # Everything is moved to the Trash, so it can be put back. Your projects, and Magis's settings and
 # Enterprise accounts in ~/.magis, are kept unless you choose to remove them.

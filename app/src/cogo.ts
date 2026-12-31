@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Coordinate geometry (COGO): lines by direction and distance, circular curves and traverses, computed in the project's
 // coordinate system (grid bearings and distances), with the closure report and a compass-rule adjustment.
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The portal's AI helpers, shown only when an administrator has turned AI on (Organization → AI),
 // a key is set up and that part is on. The server makes every call; the browser never sees the key.
 import { useEffect, useRef, useState } from "react";

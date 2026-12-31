@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The plane COGO and segment construction work in: the project's projected coordinate system, or a local
 // plane in metres around a point where the project has none.
 import { crsUnit, lonLat, projectXY } from "./geo";

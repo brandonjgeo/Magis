@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The published-site format, shared by the portal server's export, the web app's GitHub mode and
 // the Node publishing command. Magis desktop writes the same files from Python (portal_github.py).
 //

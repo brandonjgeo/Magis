@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Web data: open catalogs and services Magis can search and add to the map without a sign-in.
 
   STAC imagery     Earth Search (Element 84, on AWS) and Microsoft Planetary Computer

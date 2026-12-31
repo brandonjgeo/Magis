@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // The public site: everything shared with Everyone, with the layers and images it uses.
 //   exportSite      writes it to a folder, for any static host            node server/export.mjs --out pages
 //   publishToGitHub commits it to a GitHub repository served by Pages     node server/export.mjs --github owner/name

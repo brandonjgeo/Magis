@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // While COGO is drawn by hand, the map hands its clicks, pointer moves and right-clicks to the COGO tab.
 export type CogoHand = {
   click: (lonlat: number[]) => void;

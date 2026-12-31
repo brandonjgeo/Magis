@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // A last check before anything is published (GitHub Pages, Amazon S3, Azure Storage, a folder or a server): no file may
 // carry a token, key or password. Publishing stops and names the file and the kind of secret, never the secret itself.
 // Used by the portal's server and by the browser app (GitHub Pages mode), so it has no Node imports.

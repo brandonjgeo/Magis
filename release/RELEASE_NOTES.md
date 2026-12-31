@@ -1,7 +1,7 @@
 # Magis 0.1.0: release notes
 
 Magis is an open source desktop GIS for making maps and doing spatial analysis, with Magis Enterprise for sharing
-with your team or publishing to the web. Apache-2.0: free to use, with no licences or seats.
+with your team or publishing to the web. MIT License: free to use, with no licences or seats.
 
 ## Download and install
 
@@ -12,7 +12,7 @@ with your team or publishing to the web. Apache-2.0: free to use, with no licenc
 
 Both need [pixi](https://pixi.sh) on the computer. The first start installs the engine (Python, GDAL and the rest, from
 conda-forge), which takes a few minutes. That environment isn't in the installer, so the installer stays small and
-Apache-2.0.
+MIT-licensed.
 
 * Windows: `powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"`
 * macOS: `curl -fsSL https://pixi.sh/install.sh | sh`
@@ -64,7 +64,7 @@ Please report what works and what doesn't. Until it has been tested, use Windows
   token or anything shaped like a key, nothing is published, and the message names the file, never the secret.
 
 **License**
-* Magis is now Apache-2.0. GRASS GIS is optional, downloaded only if you install it from the Toolbox, and runs as a
+* Magis is now MIT-licensed. GRASS GIS is optional, downloaded only if you install it from the Toolbox, and runs as a
   separate program; Magis's small GRASS session script stays GPL-2.0-or-later, like GRASS.
 
 ## Known limitations

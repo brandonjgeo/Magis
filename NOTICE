@@ -1,7 +1,7 @@
 Magis
 Copyright 2026 Magis contributors
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product is licensed under the MIT License (see LICENSE).
 
 Exception: engine/magis_engine/grass_session.py runs inside GRASS GIS and imports
 GRASS's own Python library (grass.script), so that one file is licensed under the

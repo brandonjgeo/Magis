@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Several maps and layouts in one project.
 
 A project holds a list of maps (a utility map, a planning map, a web map...) and a list of layouts. One map is open at a

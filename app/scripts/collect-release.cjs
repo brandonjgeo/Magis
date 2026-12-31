@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Copies the installers and uninstallers just built into the top-level release/ folder, so they are in one
 // place: release/windows (setup program, MSI, uninstaller) or release/macos (.dmg, uninstaller), with the
 // release notes beside them. Run by `npm run release` and `npm run release:mac` after the build.

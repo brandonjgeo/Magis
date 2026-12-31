@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """More analysis: overlay, geometry conversions, surfaces, tessellations, tables and spatial statistics."""
 from __future__ import annotations
 

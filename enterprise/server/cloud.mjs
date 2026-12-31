@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Publishing the public site to cloud storage, with no SDKs: Amazon S3 (or any S3-compatible store,
 // such as MinIO, Cloudflare R2, Wasabi or DigitalOcean Spaces), with an optional CloudFront refresh,
 // and Azure Storage (the static website's $web container, through a SAS URL).
