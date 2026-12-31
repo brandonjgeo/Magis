@@ -145,7 +145,7 @@ GRASS GIS is not part of Magis or its installer. When you choose **Install GRASS
 ${grass.length ? `\n${table(grass)}\n` : ""}
 ## 3. Online services
 
-Basemaps, place search and other online services are provided by their operators under their own terms (for example Esri, OpenStreetMap contributors, and any service you add). Their attribution is shown on the map while you use them. No service data is shipped with Magis.
+Basemaps, place search and other online services are provided by their operators under their own terms (OpenFreeMap and OpenStreetMap contributors, NASA GIBS, USGS The National Map, GEBCO, Nominatim, and any service you add). Their attribution is shown on the map while you use them. No service data is shipped with Magis.
 
 Magis can also read, only when you ask for them:
 
