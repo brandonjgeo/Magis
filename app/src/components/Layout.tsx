@@ -1,6 +1,6 @@
 // Print layout editor: a page of elements (map frames, text, legends, scale bars, north arrows,
-// pictures and shapes) laid out in inches, edited on a zoomable pasteboard the way ArcGIS Pro
-// and Illustrator do it. Every element except the map itself draws as SVG, and the same SVG is
+// pictures and shapes) laid out in inches, edited on a zoomable pasteboard like a page-layout
+// program's. Every element except the map itself draws as SVG, and the same SVG is
 // rasterised for export, so the page exports exactly as it looks.
 import { insets } from "../dock";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -8,6 +8,7 @@ import maplibregl from "maplibre-gl";
 import { call } from "../engine";
 import { runTool } from "../actions";
 import { BASEMAPS, baseStyle, MapSync } from "../mapsync";
+import { FONTS as MAP_FONTS } from "../basemaps";
 import { classSymbol, classes, patchSVG, rasterGradient } from "../symbols";
 import { ctl } from "../mapctl";
 import { boundsOf, metersPerPixel, UNITS } from "../geo";
@@ -213,7 +214,7 @@ function defaults(old: any, W: number, H: number): El[] {
     { id: nid(), type: "scalebar", name: "Scale bar", x: W - m - 0.15 - 2.6, y: top + fh - 0.15 - 0.5, w: 2.6, h: 0.5, frame: map.id, units: old?.units || get().units || "feet", size: 8, divisions: 4, color: ink, fill: "#ffffff", fillOp: 0.94, hidden: !on.scalebar },
     { id: nid(), type: "text", name: "Title", x: m, y: 0.3, w: fw, h: 0.6, text: old?.title || "{project}", size: 22, weight: 700, color: ink, valign: "middle", hidden: !on.title },
     { id: nid(), type: "text", name: "Notes", x: m, y: H - 0.62, w: W - 2 * m - 3.3, h: 0.45, text: old?.text || "", size: 9, color: "#3a3a3c", hidden: !on.text },
-    { id: nid(), type: "text", name: "Credits", x: W - m - 3.2, y: H - 0.62, w: 3.2, h: 0.3, text: "{crs} · Made with GIS Pro", size: 8, color: "#6e6e73", align: "right" },
+    { id: nid(), type: "text", name: "Credits", x: W - m - 3.2, y: H - 0.62, w: 3.2, h: 0.5, text: "{crs} · {credits} · Made with Magis", size: 7, color: "#6e6e73", align: "right" },
   ];
 }
 function newElement(type: ElType, x: number, y: number, w: number, h: number, list: El[]): El {
@@ -260,7 +261,7 @@ export const TOKENS: [string, string][] = [
   ["{project}", "Project name"], ["{author}", "Your name"], ["{date}", "Today's date"], ["{time}", "The time"], ["{year}", "The year"],
   ["{crs}", "Coordinate system"], ["{scale}", "Map scale (1:N)"], ["{scaleIn}", "Map scale as 1 in = N ft"], ["{rotation}", "Map rotation"], ["{center}", "Map center (lat, long)"],
   ["{page}", "Page name"], ["{pageNum}", "Page number"], ["{pageCount}", "Number of pages (without page 0)"], ["{prevPage}", "Previous page number"], ["{nextPage}", "Next page number"],
-  ["{attr:FIELD}", "A field of the page's index feature"], ["{layers}", "Visible layers"],
+  ["{attr:FIELD}", "A field of the page's index feature"], ["{layers}", "Visible layers"], ["{credits}", "Credits for the basemap and data"],
 ];
 function tokens(t: string, list: El[]) {
   const p = get().project;
@@ -286,6 +287,12 @@ function tokens(t: string, list: El[]) {
     if (k === "attr") { const x = pg?.props?.[arg || ""]; return x == null ? "" : String(x); }
     if (k === "author") return get().org?.user?.name || "";
     if (k === "layers") return (p?.layers || []).filter((l) => isShown(l, p) && !(f?.hideLayers || []).includes(l.id)).map((l) => l.name).join(", ");
+    if (k === "credits") {
+      const shown = (p?.layers || []).filter((l) => isShown(l, p) && !(f?.hideLayers || []).includes(l.id));
+      const base = BASEMAPS[f?.basemap || p?.basemap || "light"] || BASEMAPS.light;
+      const all = [base.attribution, ...shown.flatMap((l) => (l.attribution || (l.kind === "tiles" ? l.name : "")).split(" · "))].filter(Boolean);
+      return [...new Set(all.flatMap((c) => c.split(" · ")))].join(" · ");
+    }
     if (!v) return m;
     if (k === "scale") return `1:${Math.round(scaleDen(v)).toLocaleString()}`;
     if (k === "scaleIn") return `1 in = ${Math.round(scaleDen(v) / 12).toLocaleString()} ft`;
@@ -607,7 +614,7 @@ function drawSheets(map: maplibregl.Map, el: El) {
   add({ id: "__idx-fill", type: "fill", source: "__idx", paint: { "fill-color": color, "fill-opacity": 0 } });
   add({ id: "__idx-line", type: "line", source: "__idx", paint: { "line-color": "#6e6e73", "line-width": 1 } });
   add({ id: "__idx-cur", type: "line", source: "__idx", filter: curF, paint: { "line-color": color, "line-width": 2.5 } });
-  add({ id: "__idx-lab", type: "symbol", source: "__idx", layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-allow-overlap": false }, paint: { "text-color": "#1d1d1f", "text-halo-color": "#ffffff", "text-halo-width": 1.4 } });
+  add({ id: "__idx-lab", type: "symbol", source: "__idx", layout: { "text-field": ["get", "name"], "text-font": [MAP_FONTS.bold], "text-size": 11, "text-allow-overlap": false }, paint: { "text-color": "#1d1d1f", "text-halo-color": "#ffffff", "text-halo-width": 1.4 } });
   map.setPaintProperty("__idx-fill", "fill-opacity", idx.fill === false ? 0 : ["case", curF, 0.18, 0] as any);
   map.setPaintProperty("__idx-cur", "line-color", color);
   map.setFilter("__idx-line", idx.others === false ? ["==", ["get", "cur"], 2] : null);

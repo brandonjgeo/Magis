@@ -1756,6 +1756,47 @@ def agent_forget_key(provider):
     return True
 
 
+# Place search through OpenStreetMap's Nominatim, under its usage policy: the app names itself, asks at
+# most once a second, only when the user presses Enter (never as they type), and repeats no question it
+# has just asked. The search box shows "Search by OpenStreetMap Nominatim".
+NOMINATIM = "https://nominatim.openstreetmap.org/search"
+_PLACES: dict = {}
+_PLACES_LOCK = threading.Lock()
+_PLACES_LAST = [0.0]
+
+
+@method("places.search")
+def places_search(q, limit=8):
+    """Look up a place name or address; the answers are Nominatim's own (jsonv2 with outlines)."""
+    import urllib.parse
+    import urllib.request
+    q = " ".join(str(q or "").split())[:200]
+    if not q:
+        return []
+    key = (q.lower(), int(limit))
+    if key in _PLACES:
+        return _PLACES[key]
+    params = {"format": "jsonv2", "addressdetails": 1, "polygon_geojson": 1, "polygon_threshold": 0.01,
+              "limit": max(1, min(int(limit), 10)), "q": q}
+    req = urllib.request.Request(NOMINATIM + "?" + urllib.parse.urlencode(params), headers={
+        "User-Agent": f"Magis-Desktop/{__version__}", "Accept": "application/json"})
+    with _PLACES_LOCK:  # one request a second at most
+        wait = _PLACES_LAST[0] + 1.05 - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                out = json.loads(r.read().decode("utf-8", "replace"))
+        except OSError as e:
+            raise ToolError("Can't reach the place search. Check the internet connection.") from e
+        finally:
+            _PLACES_LAST[0] = time.monotonic()
+    if len(_PLACES) > 200:
+        _PLACES.clear()
+    _PLACES[key] = out
+    return out
+
+
 @method("agent.mcp_test")
 def agent_mcp_test(server):
     from . import mcp_client

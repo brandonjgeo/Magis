@@ -105,6 +105,23 @@ def _undo_for(ws: Workspace, ctx: Context, hist: dict):
     return undo
 
 
+def _inherit_credits(ws: Workspace, t, vals: dict, outputs: list[str]) -> None:
+    """Results made from credited data (OpenStreetMap, Copernicus and the like) carry the same credits."""
+    credits: list[str] = []
+    for p in t.params:
+        v = vals.get(p.name)
+        for x in (v if isinstance(v, list) else [v]) if (p.type in LAYER_TYPES or p.type == "layers") else []:
+            l = ws.find(x) if isinstance(x, str) else None
+            for c in ((l.attribution or "").split(" · ") if l else []):
+                if c and c not in credits:
+                    credits.append(c)
+    if credits:
+        for o in outputs:
+            l = ws.find(o)
+            if l and not l.attribution:
+                l.attribution = " · ".join(credits)
+
+
 def run_tool(ws: Workspace, name: str, params: dict, who: str = "You", job: dict | None = None) -> dict:
     load_all()
     if name not in TOOLS:
@@ -116,6 +133,7 @@ def run_tool(ws: Workspace, name: str, params: dict, who: str = "You", job: dict
     with ws.lock if job is None else _nolock():
         result = t.fn(ctx, **vals) or {}
     took = time.time() - t0
+    _inherit_credits(ws, t, vals, ctx.outputs)
     hist = {
         "id": uuid.uuid4().hex[:8], "tool": name, "title": t.label, "who": who, "time": now_iso(),
         "params": vals, "python": python_for(ws, name, vals), "outputs": list(ctx.outputs),

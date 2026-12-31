@@ -7,7 +7,6 @@
 <meta name="description" content="GIS Pro is a free, open source desktop GIS with an AI agent, 130 geoprocessing tools, editing and COGO, 2D, 3D and layouts, and GIS Pro Enterprise for web maps, stories, dashboards and field apps.">
 <meta property="og:title" content="GIS Pro: Map the World You Want">
 <meta property="og:description" content="A free, open source GIS for desktop and the web. Earth, the Moon, Mars and a dozen more worlds.">
-<meta property="og:image" content="https://brandonjgeo.github.io/GIS-Pro/assets/desktop.jpg">
 <meta name="theme-color" content="#0b0d11">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <style>
@@ -236,38 +235,32 @@ footer a{color:var(--mute)}
     <div class="wrap">
       <div class="eyebrow">GIS Pro Desktop</div>
       <h2>A fully featured GIS,<br><span class="grad">built for this era.</span></h2>
-      <p class="sub">Everything you expect from a desktop GIS, in a fast, modern window. Pick a feature to see it.</p>
-      <div class="show">
-        <div class="screen">
-          <div class="bar"><i></i><i></i><i></i><b id="shotname">Toolbox</b></div>
-          <img id="shot" src="assets/desktop.jpg" alt="GIS Pro Desktop with the Toolbox open over imagery of downtown Sacramento" width="1600" height="900">
-        </div>
-      </div>
-      <div class="grid" role="group" aria-label="Desktop features">
-        <button class="f" type="button" aria-pressed="true" data-shot="desktop" data-name="Toolbox" data-alt="GIS Pro Desktop with the Toolbox open over imagery of downtown Sacramento">
+      <p class="sub">Everything you expect from a desktop GIS, in a fast, modern window.</p>
+      <div class="grid" aria-label="Desktop features">
+        <div class="f">
           <h3><span class="ic"><svg><use href="#i-tools"/></svg></span>130 tools</h3>
           <p>Buffer, clip, overlay, spatial joins, rasters, networks, lidar, statistics and GRASS, all in one searchable toolbox.</p>
-        </button>
-        <button class="f" type="button" aria-pressed="false" data-shot="agent" data-name="Agent" data-alt="The GIS Pro agent panel beside the map">
+        </div>
+        <div class="f">
           <h3><span class="ic"><svg><use href="#i-ai"/></svg></span>An AI agent</h3>
           <p>Ask in plain words and the agent plans the steps and runs the tools. Use Claude, OpenAI, Gemini, Bedrock or a model on your own machine.</p>
-        </button>
-        <button class="f" type="button" aria-pressed="false" data-shot="cogo" data-name="Edit and COGO" data-alt="Editing with COGO: bearings, distances and traverses">
+        </div>
+        <div class="f">
           <h3><span class="ic"><svg><use href="#i-edit"/></svg></span>Editing and COGO</h3>
           <p>Draw, reshape, split and snap features. Enter bearings and distances, run traverses and close them like a surveyor.</p>
-        </button>
+        </div>
         <div class="f">
           <h3><span class="ic"><svg><use href="#i-data"/></svg></span>Any data</h3>
           <p>GeoPackage, shapefile, file geodatabase, GeoTIFF, lidar, GeoParquet, CSV, PostGIS, OGC services and cloud storage.</p>
         </div>
-        <button class="f" type="button" aria-pressed="false" data-shot="3d" data-name="3D" data-alt="A 3D view of downtown Sacramento with terrain">
+        <div class="f">
           <h3><span class="ic"><svg><use href="#i-3d"/></svg></span>2D, 3D and globe</h3>
           <p>Flip any map into 3D with terrain, or out to a globe. The same layers and styles, no separate scene to build.</p>
-        </button>
-        <button class="f" type="button" aria-pressed="false" data-shot="layout" data-name="Layout" data-alt="A print layout with a map, legend, scale bar and north arrow">
+        </div>
+        <div class="f">
           <h3><span class="ic"><svg><use href="#i-map"/></svg></span>Print layouts</h3>
           <p>Titles, legends, scale bars, north arrows and map series, exported to PDF, PNG or SVG at print resolution.</p>
-        </button>
+        </div>
         <div class="f">
           <h3><span class="ic g"><svg><use href="#i-flow"/></svg></span>Pipelines</h3>
           <p>Chain tools into a pipeline and run it on demand, when the project opens, or on a schedule.</p>
@@ -307,14 +300,10 @@ footer a{color:var(--mute)}
       <h2>Wait, there's more.<br><span class="grad">Share it with everyone.</span></h2>
       <p class="sub">Publish from the desktop to your own portal, or to a free GitHub Pages site. Build apps in the browser, no code needed.</p>
       <div class="ent">
-        <div class="card"><img src="assets/webmap.jpg" alt="A web map of downtown Sacramento landmarks with a legend and chart" width="1600" height="900" loading="lazy">
-          <div class="t"><h3><span class="ic"><svg><use href="#i-map"/></svg></span>Web maps</h3><p>Styled layers, pop-ups, legends, search, bookmarks and charts, on imagery or street maps.</p></div></div>
-        <div class="card"><img src="assets/story.jpg" alt="A story with text, a quote and an embedded map" width="1600" height="900" loading="lazy">
-          <div class="t"><h3><span class="ic"><svg><use href="#i-story"/></svg></span>Stories</h3><p>Words, photos, maps and swipes in a scrolling story. Sidecars, galleries, quotes and video.</p></div></div>
-        <div class="card"><img src="assets/dashboard.jpg" alt="A dashboard with indicators, a gauge, a map, a donut chart and a list" width="1600" height="900" loading="lazy">
-          <div class="t"><h3><span class="ic g"><svg><use href="#i-dash"/></svg></span>Dashboards</h3><p>Indicators, gauges, charts, lists, tables and live maps, all filtered together.</p></div></div>
-        <div class="card"><img src="assets/field.jpg" alt="A field survey form beside an imagery map at the State Capitol" width="1600" height="900" loading="lazy">
-          <div class="t"><h3><span class="ic g"><svg><use href="#i-field"/></svg></span>Field apps</h3><p>Forms with choices, ratings, photos and signatures, located by GPS on a phone or tablet.</p></div></div>
+        <div class="card"><div class="t"><h3><span class="ic"><svg><use href="#i-map"/></svg></span>Web maps</h3><p>Styled layers, pop-ups, legends, search, bookmarks and charts, on imagery or street maps.</p></div></div>
+        <div class="card"><div class="t"><h3><span class="ic"><svg><use href="#i-story"/></svg></span>Stories</h3><p>Words, photos, maps and swipes in a scrolling story. Sidecars, galleries, quotes and video.</p></div></div>
+        <div class="card"><div class="t"><h3><span class="ic g"><svg><use href="#i-dash"/></svg></span>Dashboards</h3><p>Indicators, gauges, charts, lists, tables and live maps, all filtered together.</p></div></div>
+        <div class="card"><div class="t"><h3><span class="ic g"><svg><use href="#i-field"/></svg></span>Field apps</h3><p>Forms with choices, ratings, photos and signatures, located by GPS on a phone or tablet.</p></div></div>
       </div>
       <div class="strip">
         <div class="mini"><span class="ic"><svg><use href="#i-team"/></svg></span><h3>Your org, your rules</h3><p>Viewer, Creator and Administrator accounts, teams, sharing and your own branding.</p></div>
@@ -421,17 +410,6 @@ footer a{color:var(--mute)}
 </footer>
 
 <script>
-  // feature cards swap the screenshot
-  const shot = document.getElementById("shot"), name = document.getElementById("shotname");
-  document.querySelectorAll(".grid button.f").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".grid button.f").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    shot.style.opacity = 0;
-    const img = new Image();
-    img.onload = () => { shot.src = img.src; shot.alt = b.dataset.alt; name.textContent = b.dataset.name; shot.style.opacity = 1; };
-    img.src = "assets/" + b.dataset.shot + ".jpg";
-  }));
-  // preload the other screenshots once the page is idle
-  addEventListener("load", () => setTimeout(() => ["agent", "cogo", "3d", "layout"].forEach((n) => { new Image().src = "assets/" + n + ".jpg"; }), 800));
   // copy buttons
   document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1600); } catch { b.textContent = "Select it"; }

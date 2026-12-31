@@ -373,15 +373,26 @@ function AddUrl({ onClose, onAdd }: { onClose: () => void; onAdd: (l: WebLayer) 
   );
 }
 
-/** Place search (OpenStreetMap Nominatim), like the desktop's Ctrl+F search. */
+/** Place search (OpenStreetMap Nominatim), like the desktop's Ctrl+F search. Nominatim's usage policy:
+ * search only when asked (never as the visitor types), at most once a second, with its credit shown. */
+const placeCache = new Map<string, any[]>();
+let lastPlaceSearch = 0;
 export function Search({ onPick }: { onPick: (v: View) => void }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<any[]>([]);
   async function run() {
-    if (!q.trim()) return;
+    const text = q.trim().replace(/\s+/g, " ").slice(0, 200);
+    if (!text) return;
+    const hit = placeCache.get(text.toLowerCase());
+    if (hit) { setRes(hit); return; }
+    const wait = lastPlaceSearch + 1050 - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastPlaceSearch = Date.now();
     try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
-      setRes(await r.json());
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(text)}`, { headers: { Accept: "application/json" } });
+      const j = await r.json();
+      placeCache.set(text.toLowerCase(), j);
+      setRes(j);
     } catch { toast("Place search isn't reachable right now."); }
   }
   const zoomFor = (r: any) => {
@@ -393,7 +404,7 @@ export function Search({ onPick }: { onPick: (v: View) => void }) {
   return (
     <div className="msearch">
       <form onSubmit={(e) => { e.preventDefault(); run(); }}><I n="search" size={16} /><input placeholder="Find a place" value={q} onChange={(e) => { setQ(e.target.value); if (!e.target.value) setRes([]); }} aria-label="Find a place" /></form>
-      {res.length > 0 && <div className="mres">{res.map((r) => <button key={r.place_id} onClick={() => { onPick({ center: [+r.lon, +r.lat], zoom: zoomFor(r) }); setRes([]); }}>{r.display_name}</button>)}</div>}
+      {res.length > 0 && <div className="mres">{res.map((r) => <button key={r.place_id} onClick={() => { onPick({ center: [+r.lon, +r.lat], zoom: zoomFor(r) }); setRes([]); }}>{r.display_name}</button>)}<small className="mute small" style={{ display: "block", padding: "4px 10px" }}>Search by OpenStreetMap Nominatim</small></div>}
     </div>
   );
 }

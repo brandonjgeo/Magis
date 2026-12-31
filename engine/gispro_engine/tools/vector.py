@@ -196,7 +196,7 @@ SELECTION_METHODS = ["new selection", "add to the current selection", "remove fr
 
 
 def _apply_selection(ctx, lin, a, sel, method):
-    """Combine the matching features with the layer's current selection, as ArcGIS Pro's selection types do."""
+    """Combine the matching features with the layer's current selection: new, add to, remove from or subset."""
     cur = set(ctx.ws.selection.get(lin.id, set())) if lin.id != "adhoc" else set()
     hit = set(int(i) for i in sel.index)
     if method == "add to the current selection":

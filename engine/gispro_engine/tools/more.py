@@ -417,7 +417,7 @@ def kernel_density(ctx, input, weight, radius, cell_size, unit, output):
         if not idx:
             continue
         d2 = ((xy[idx] - cells[i]) ** 2).sum(axis=1) / (r * r)
-        k = (3 / math.pi) * w[idx] * (1 - d2) ** 2  # quartic kernel, as ArcGIS and QGIS use
+        k = (3 / math.pi) * w[idx] * (1 - d2) ** 2  # quartic kernel (Silverman), the usual choice for kernel density
         flat[i] = k.sum() / (r * r)
     out = flat.reshape(ny, nx)
     # density per square unit of the chosen unit

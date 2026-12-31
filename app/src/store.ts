@@ -7,6 +7,7 @@ export type Layer = {
   count?: number | null; is_new?: boolean; georef?: any; definition?: string | null;
   /** The group layer it's in. */
   group?: string | null;
+  attribution?: string | null;  // the data credit its source requires
 };
 /** A group layer in Contents: its layers are the ones whose `group` is this id, kept together in the drawing order. */
 export type Group = { id: string; name: string; visible: boolean; open: boolean };

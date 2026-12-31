@@ -425,6 +425,8 @@ def publish_map(ws, title: str, access: str = "private", summary: str = "", tags
                 skipped.append(f"{l.name}: {e}")
                 continue
         wl = _web_layer(l, it)
+        if wl and getattr(l, "attribution", None):
+            wl["attribution"] = l.attribution  # the data's credit goes with it
         if wl:
             if getattr(l, "group", None):
                 wl["group"] = l.group

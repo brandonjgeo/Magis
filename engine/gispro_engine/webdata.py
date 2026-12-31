@@ -112,6 +112,29 @@ def _sign(catalog: str, href: str) -> str:
     return href
 
 
+# The credit line each source's licence asks for, shown with the layer wherever it is drawn or published.
+OSM_CREDIT = "© OpenStreetMap contributors (ODbL)"
+COPERNICUS_DEM_CREDIT = ("Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and "
+                         "© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA")
+OVERTURE_CREDIT = {"places": "© Overture Maps Foundation (CDLA Permissive 2.0)",
+                   "addresses": "© Overture Maps Foundation and its address sources"}
+STAC_CREDITS = [  # (collection id starts with, credit)
+    ("sentinel-2", "Contains modified Copernicus Sentinel data"), ("sentinel-1", "Contains modified Copernicus Sentinel data"),
+    ("cop-dem", COPERNICUS_DEM_CREDIT), ("landsat", "Landsat imagery courtesy of the U.S. Geological Survey"),
+    ("naip", "USDA Farm Service Agency, NAIP"), ("hls", "NASA Harmonized Landsat Sentinel-2 (HLS)"),
+    ("esa-worldcover", "© ESA WorldCover project, contains modified Copernicus Sentinel data"),
+]
+
+
+def stac_credit(collection: str, item: dict, coll: dict | None = None) -> str:
+    year = ((item.get("properties") or {}).get("datetime") or "")[:4]
+    for pre, credit in STAC_CREDITS:
+        if collection.lower().startswith(pre):
+            return f"{credit} {year}".strip() if "Sentinel data" in credit else credit
+    lic = (coll or {}).get("license") or item.get("license") or ""
+    return f"{collection} ({lic})" if lic and lic not in ("proprietary", "various", "other") else collection
+
+
 def stac_add(ws, catalog: str, collection: str, item_id: str, asset: str = "", name: str = ""):
     c = CATALOGS.get(catalog) or {"url": catalog.rstrip("/")}
     it = _get(f"{c['url']}/collections/{collection}/items/{urllib.parse.quote(item_id)}")
@@ -125,8 +148,15 @@ def stac_add(ws, catalog: str, collection: str, item_id: str, asset: str = "", n
     p = it.get("properties") or {}
     when = (p.get("datetime") or "")[:10]
     nm = name or f"{collection} {when} {key}".strip()
-    return add_remote_raster(ws, _sign(catalog, href) if href.startswith("http") else href, nm,
-                             {"stac": {"catalog": catalog, "collection": collection, "item": item_id, "asset": key}})
+    out = add_remote_raster(ws, _sign(catalog, href) if href.startswith("http") else href, nm,
+                            {"stac": {"catalog": catalog, "collection": collection, "item": item_id, "asset": key}})
+    try:
+        coll = _get(f"{c['url']}/collections/{collection}")
+    except Exception:  # noqa: BLE001
+        coll = None
+    for l in out:
+        l.attribution = stac_credit(collection, it, coll)
+    return out
 
 
 # ------------------------------------------------------------------ any URL
@@ -297,6 +327,7 @@ def osm_fetch(ws, bbox, preset: str = "buildings", tag: str = "", name: str = ""
     gdf = gdf[kinds == top]
     label = tag or OSM_PRESETS[preset]["label"]
     l = ws.write_vector(gdf, name or f"OSM {label}", ctx=ctx)
+    l.attribution = OSM_CREDIT
     return {"layer": l, "count": len(gdf), "summary": f"{len(gdf)} {label.lower()} from OpenStreetMap"}
 
 
@@ -316,6 +347,7 @@ def boundaries(ws, iso3: str, level: int = 0, ctx=None):
     gdf = gpd.read_file(__import__("io").BytesIO(raw))
     gdf = gdf.set_crs(4326) if gdf.crs is None else gdf
     l = ws.write_vector(gdf, f"{meta.get('boundaryName') or iso3} ADM{level}", ctx=ctx)
+    l.attribution = f"geoBoundaries ({meta.get('boundaryLicense') or 'open license'}), {meta.get('boundarySource') or 'www.geoboundaries.org'}".replace(", ,", ",")
     return {"layer": l, "count": len(gdf), "summary": f"{len(gdf)} boundaries for {meta.get('boundaryName') or iso3} (geoBoundaries, {meta.get('boundaryLicense') or 'open license'})"}
 
 
@@ -355,6 +387,7 @@ def elevation(ws, bbox, name: str = "Elevation (Copernicus 30 m)", ctx=None):
     gdal.Warp(out, srcs, outputBounds=(w, s, e, n), dstSRS="EPSG:4326", format="GTiff",
               creationOptions=["COMPRESS=DEFLATE", "TILED=YES", "PREDICTOR=3"], multithread=True)
     l = ws.add_raster_output(out, name, ctx=ctx)
+    l.attribution = COPERNICUS_DEM_CREDIT
     return {"layer": l, "summary": f"Elevation from Copernicus GLO-30 for the view ({len(srcs)} tile{'s' if len(srcs) > 1 else ''})"}
 
 
@@ -418,4 +451,5 @@ def overture_fetch(ws, bbox, theme: str = "buildings", ctx=None):
         gdf["name"] = gdf["names"].map(lambda v: (json.loads(v) or {}).get("primary") if isinstance(v, str) and v.startswith("{") else None)
         gdf = gdf.drop(columns="names")
     l = ws.write_vector(gdf, f"Overture {theme}", ctx=ctx)
+    l.attribution = OVERTURE_CREDIT.get(theme, "© Overture Maps Foundation, © OpenStreetMap contributors (ODbL)")
     return {"layer": l, "count": len(gdf), "summary": f"{len(gdf)} Overture {theme} (release {rel}, ODbL/CDLA)"}

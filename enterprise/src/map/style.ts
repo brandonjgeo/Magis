@@ -1,5 +1,6 @@
 // A web map definition, turned into a MapLibre style. Layers use the same style description as GIS Pro desktop.
 import type maplibregl from "maplibre-gl";
+import { addBasemap, EARTH, FONTS, GLYPHS, TERRAIN_CREDIT, TERRARIUM, type BasemapDef } from "./basemaps";
 import { DASHES, MARKER_BASE, ZERO, arrowImage, markerImage, patternImage, rampN } from "./symbols";
 
 export type View = { center: [number, number]; zoom: number; bearing?: number; pitch?: number };
@@ -25,7 +26,7 @@ export type WebMap = { basemap: string; view: View; layers: WebLayer[]; groups?:
 
 /** The raster raised as the 3D surface: the top visible one with "Show as a 3D surface" on. */
 export const surfaceLayer = (wm: WebMap) => drawnLayers(wm.layers, wm.groups).find((l) => l.visible && l.elevation && l.style?.surface);
-const WORLD_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const WORLD_DEM = TERRARIUM;
 /** A raster's elevation image cut into terrain tiles in the browser (see MapView's gpelev protocol). */
 export function elevTiles(e: NonNullable<WebLayer["elevation"]>) {
   const xs = e.coordinates.map((c) => c[0]), ys = e.coordinates.map((c) => c[1]);
@@ -54,21 +55,21 @@ export function tidyGroups(wm: WebMap): WebMap {
 export const DEFAULT_VIEW: View = { center: [-98.5, 39.5], zoom: 3.4 };
 export const emptyMap = (): WebMap => ({ basemap: "light", view: { ...DEFAULT_VIEW }, layers: [], bookmarks: [], legend: true });
 
-export const BASEMAPS: Record<string, { name: string; tiles: string[]; attribution: string; bg: string; thumb: string; maxzoom?: number; dark?: boolean; overlays?: string[][] }> = {
-  light: { name: "Light gray", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f2f0ea 55%,#a8d3f2 55%)", maxzoom: 16 },
-  dark: { name: "Dark gray", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors", bg: "#1e2124", thumb: "linear-gradient(135deg,#1e2124 55%,#1f3a52 55%)", maxzoom: 16, dark: true },
-  streets: { name: "Streets", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], attribution: "© OpenStreetMap contributors", bg: "#f2efe9", thumb: "linear-gradient(135deg,#f2efe9 55%,#aad3df 55%)", maxzoom: 19 },
-  topo: { name: "Topographic", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, USGS, © OpenStreetMap contributors", bg: "#e7dfc6", thumb: "linear-gradient(135deg,#e7dfc6 55%,#8cc3e6 55%)", maxzoom: 19 },
-  imagery: { name: "Imagery", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], attribution: "Imagery © Esri, Maxar, Earthstar Geographics", bg: "#5b6b4a", thumb: "linear-gradient(135deg,#5b6b4a 55%,#2f4e63 55%)", maxzoom: 19, dark: true },
-  hybrid: { name: "Imagery with labels", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], overlays: [["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"], ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"]], attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Labels © Esri, HERE, Garmin", bg: "#5b6b4a", thumb: "linear-gradient(135deg,#5b6b4a 55%,#2f4e63 55%)", maxzoom: 19, dark: true },
-  oceans: { name: "Oceans", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, GEBCO, NOAA, National Geographic, Garmin, HERE", bg: "#b7d3e3", thumb: "linear-gradient(135deg,#d9e6c9 45%,#7fb2d1 45%)", maxzoom: 13 },
-  none: { name: "None", tiles: [], attribution: "", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f7f6f2,#ecebe6)" },
+export const BASEMAPS: Record<string, BasemapDef & { dark?: boolean }> = {
+  light: { ...EARTH.light, name: "Light gray" },
+  dark: { ...EARTH.dark, name: "Dark gray", dark: true },
+  streets: EARTH.streets,
+  topo: { ...EARTH.terrain, name: "Topographic" },
+  imagery: { ...EARTH.imagery, dark: true },
+  hybrid: { ...EARTH.hybrid, dark: true },
+  oceans: EARTH.oceans,
+  none: { name: "None", attribution: "", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f7f6f2,#ecebe6)" },
 };
 // desktop basemap names that differ
 const ALIAS: Record<string, string> = { terrain: "topo", auto: "light" };
 export const basemapKey = (b?: string) => (b && BASEMAPS[b] ? b : ALIAS[b || ""] || "light");
 
-const FONT = (italic?: boolean, bold?: boolean) => [italic ? "Open Sans Italic" : bold ? "Open Sans Semibold" : "Open Sans Regular"];
+const FONT = (italic?: boolean, bold?: boolean) => [italic ? FONTS.italic : bold ? FONTS.bold : FONTS.regular];
 const EMPTY = { type: "FeatureCollection", features: [] };
 
 export function colorExpr(st: any, fallback = "#0a84ff"): any {
@@ -221,15 +222,8 @@ export type BuildOpts = { data: Map<string, any>; filters?: Record<string, any>;
 
 export function buildStyle(wm: WebMap, o: BuildOpts): maplibregl.StyleSpecification {
   const b = BASEMAPS[basemapKey(wm.basemap)];
-  const style: any = { version: 8, glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf", sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": b.bg } }] };
-  if (b.tiles.length) {
-    style.sources.basemap = { type: "raster", tiles: b.tiles, tileSize: 256, attribution: b.attribution, maxzoom: b.maxzoom ?? 19 };
-    style.layers.push({ id: "basemap", type: "raster", source: "basemap" });
-    (b.overlays || []).forEach((t, i) => {
-      style.sources[`basemap-ref${i}`] = { type: "raster", tiles: t, tileSize: 256, maxzoom: b.maxzoom ?? 19 };
-      style.layers.push({ id: `basemap-ref${i}`, type: "raster", source: `basemap-ref${i}` });
-    });
-  }
+  const style: any = { version: 8, glyphs: GLYPHS, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": b.bg } }] };
+  addBasemap(style, b);
   // the list is drawn bottom-up: the first layer in the list is on top
   const layers = [...drawnLayers(wm.layers, wm.groups)].reverse();
   for (const l of layers) {
@@ -238,12 +232,12 @@ export function buildStyle(wm: WebMap, o: BuildOpts): maplibregl.StyleSpecificat
       style.sources[srcId(l)] = { type: "raster", tiles: [l.url], tileSize: 256, ...(l.attribution ? { attribution: l.attribution } : {}) };
       style.layers.push({ id: prefix(l) + "r", type: "raster", source: srcId(l), layout: { visibility: vis }, paint: { "raster-opacity": l.opacity ?? 1 } });
     } else if (l.kind === "image" && l.url && l.coordinates) {
-      style.sources[srcId(l)] = { type: "image", url: l.url, coordinates: l.coordinates };
+      style.sources[srcId(l)] = { type: "image", url: l.url, coordinates: l.coordinates, ...(l.attribution ? { attribution: l.attribution } : {}) };
       style.layers.push({ id: prefix(l) + "r", type: "raster", source: srcId(l), layout: { visibility: vis }, paint: { "raster-opacity": l.opacity ?? 1, "raster-fade-duration": 0 } });
     } else if (l.kind === "vector") {
       const key = l.item || l.url || "";
       const cluster = l.style?.type === "cluster";
-      style.sources[srcId(l)] = { type: "geojson", data: o.data.get(key) || EMPTY, ...(cluster ? { cluster: true, clusterRadius: l.style.cluster_radius ?? 50 } : {}) };
+      style.sources[srcId(l)] = { type: "geojson", data: o.data.get(key) || EMPTY, ...(l.attribution ? { attribution: l.attribution } : {}), ...(cluster ? { cluster: true, clusterRadius: l.style.cluster_radius ?? 50 } : {}) };
       style.layers.push(...vectorLayers(l, o.filters?.[l.id]));
     }
   }
@@ -255,11 +249,11 @@ export function buildStyle(wm: WebMap, o: BuildOpts): maplibregl.StyleSpecificat
     const surf = surfaceLayer(wm);
     const tiles = surf ? elevTiles(surf.elevation!) : sc.terrain !== false ? [WORLD_DEM] : null;
     if (tiles) {
-      const dem = { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", maxzoom: surf ? 18 : 15, ...(surf ? {} : { attribution: "Terrain: Mapzen, AWS Open Data" }) };
+      const dem = { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", maxzoom: surf ? 18 : 15, ...(surf ? {} : { attribution: TERRAIN_CREDIT }) };
       style.sources.terrain = dem;
       style.sources["terrain-hs"] = { ...dem };
       // hillshade just above the basemap, under the data
-      const at = style.layers.findIndex((x: any) => x.id !== "bg" && !String(x.id).startsWith("basemap"));
+      const at = style.layers.findIndex((x: any) => x.id !== "bg" && !/^(basemap|bm-)/.test(String(x.id)));
       style.layers.splice(at < 0 ? style.layers.length : at, 0, { id: "terrain-shade", type: "hillshade", source: "terrain-hs", paint: { "hillshade-exaggeration": 0.3, "hillshade-shadow-color": "#4a4438" } });
       style.terrain = { source: "terrain", exaggeration: surf ? +(surf.style.surface_exag ?? 1) : +(sc.exaggeration ?? 1.5) };
     }

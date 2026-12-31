@@ -56,6 +56,7 @@ class Layer:
     georef: dict | None = None    # for unreferenced scans: display corners and GCPs
     definition: str | None = None  # attribute filter (definition query)
     group: str | None = None  # the id of the group layer it's in (see Workspace.groups)
+    attribution: str | None = None  # the data credit its source requires, shown on the map, in layouts and when published
 
     def ref(self) -> str:
         return f"{self.source}|{self.layer}" if self.layer else self.source

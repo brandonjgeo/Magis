@@ -1,4 +1,4 @@
-// Selection commands, as in ArcGIS Pro's Map > Selection group: select by attribute or location, select all,
+// Selection commands: select by attribute or location, select all,
 // switch, clear, zoom to the selection and export the selected features. Used by the toolbar's Selection menu
 // and the Selection submenu of each layer.
 import { call } from "../engine";

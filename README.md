@@ -12,8 +12,6 @@
   <a href="docs/developer-guide.md">Developer guide</a>
 </p>
 
-![GIS Pro Desktop with the Toolbox open over downtown Sacramento](docs/assets/desktop.jpg)
-
 GIS Pro has two parts:
 
 * **GIS Pro Desktop** is a full desktop GIS. Analyse, edit and design maps, with an AI agent that plans and runs the work for you.

@@ -403,10 +403,10 @@ def parcel_report(ctx, parcels, zone_field):
     ]
     ws.layout = {"title": "Parcels within 500 ft of Cedar Creek",
                  "text": "Parcels are from the county assessor, 2026. Floodplain from FEMA. Sample data, not for regulatory use."}
-    ws.connections = [{"kind": "server", "name": "OpenStreetMap", "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "service": "xyz",
-                       "info": "XYZ tiles · © OpenStreetMap contributors"},
+    ws.connections = [{"kind": "server", "name": "USGS Imagery", "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",
+                       "service": "xyz", "info": "XYZ tiles · USGS The National Map (public domain)"},
                       {"kind": "server", "name": "USGS Topo", "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
-                       "service": "xyz", "info": "Esri REST tiles · USGS"}]
+                       "service": "xyz", "info": "XYZ tiles · USGS The National Map (public domain)"}]
     ws.container = True  # the folder holds the project and all its data
     path = save(ws, str(home / "Cedar Creek floodplain.gispro"))
     return Path(path)

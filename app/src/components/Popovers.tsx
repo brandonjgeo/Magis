@@ -390,9 +390,7 @@ export function SearchPop() {
     if (c) { go(c); return; }
     setBusy(true); setErr(""); setRes(null);
     try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&polygon_geojson=1&polygon_threshold=0.01&limit=8&q=${encodeURIComponent(text)}`, { headers: { Accept: "application/json" } });
-      if (!r.ok) throw new Error(`Search service answered ${r.status}`);
-      const j: any[] = await r.json();
+      const j: any[] = await call<any[]>("places.search", { q: text, limit: 8 });
       const places = j.map((x) => {
         const parts = String(x.display_name || "").split(", ");
         const kind = String(x.addresstype || x.type || "");
@@ -403,7 +401,7 @@ export function SearchPop() {
       });
       setRes(places);
       if (places.length === 1) go(places[0]);
-    } catch (e: any) { setErr(e.message?.includes("fetch") ? "Can't reach the place search. Check the internet connection." : e.message); }
+    } catch (e: any) { setErr(e.message || "Can't reach the place search."); }
     finally { setBusy(false); }
   }
   return (
@@ -413,7 +411,7 @@ export function SearchPop() {
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Place, address or lat, long" aria-label="Search places" />
         <button type="submit" className="btn sm" disabled={busy || !q.trim()}>{busy ? "Searching" : "Go"}</button>
       </form>
-      <small className="srchn">Countries, states and cities are zoomed to fit. Coordinates keep the zoom you have.</small>
+      <small className="srchn">Countries, states and cities are zoomed to fit. Coordinates keep the zoom you have. Search by OpenStreetMap Nominatim.</small>
       {err && <div className="srchn err">{err}</div>}
       {res && res.length === 0 && <div className="srchn">No places found for "{q}".</div>}
       {res?.map((p, i) => (

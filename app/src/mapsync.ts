@@ -1,6 +1,7 @@
 // Draws a GIS Pro project in a MapLibre map: basemap, engine raster tiles, vector layers,
 // labels, selection and 3D terrain. Used by the main map and the layout map frame.
 import maplibregl from "maplibre-gl";
+import { addBasemap, basemapReady, onStylesLoaded, EARTH, FONTS, GLYPHS, TERRARIUM, type BasemapDef } from "./basemaps";
 import { call } from "./engine";
 import { asDrawn, isShown, type Layer, type Project } from "./store";
 import { DASHES, MARKER_BASE, ZERO, arrowImage, markerImage, patternImage, rampN } from "./symbols";
@@ -29,16 +30,18 @@ export function addProtocol() {
   });
 }
 
-export const BASEMAPS: Record<string, { name: string; tiles: string[]; attribution: string; bg: string; thumb: string; maxzoom?: number; body?: string; overlays?: string[][] }> = {
+type Planet = BasemapDef & { tiles?: string[]; maxzoom?: number };
+const planet = (b: Omit<Planet, "raster">): BasemapDef => ({ ...b, raster: [{ tiles: b.tiles || [], maxzoom: b.maxzoom }] });
+const RAW: Record<string, Planet> = {
   // follows the app's theme: dark in dark mode, light in light mode (and light when printed)
-  auto: { name: "Match the theme", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f2f0ea 50%,#1e2124 50%)", maxzoom: 16 },
-  light: { name: "Light", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f2f0ea 55%,#a8d3f2 55%)", maxzoom: 16 },
-  dark: { name: "Dark", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors", bg: "#1e2124", thumb: "linear-gradient(135deg,#1e2124 55%,#1f3a52 55%)", maxzoom: 16 },
-  streets: { name: "Streets", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], attribution: "© OpenStreetMap contributors", bg: "#f2efe9", thumb: "linear-gradient(135deg,#f2efe9 55%,#aad3df 55%)", maxzoom: 19 },
-  terrain: { name: "Terrain", tiles: ["a", "b", "c"].map((s) => `https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`), attribution: "© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)", bg: "#e7dfc6", thumb: "linear-gradient(135deg,#e7dfc6 55%,#8cc3e6 55%)", maxzoom: 17 },
-  hybrid: { name: "Imagery with labels", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], overlays: [["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"], ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"]], attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Labels © Esri, HERE, Garmin", bg: "#5b6b4a", thumb: "linear-gradient(135deg,#5b6b4a 55%,#2f4e63 55%)", maxzoom: 19 },
-  imagery: { name: "Imagery", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], attribution: "Imagery © Esri, Maxar, Earthstar Geographics", bg: "#5b6b4a", thumb: "linear-gradient(135deg,#5b6b4a 55%,#2f4e63 55%)", maxzoom: 19 },
-  none: { name: "None (offline)", tiles: [], attribution: "", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f7f6f2,#ecebe6)" },
+  auto: { ...EARTH.light, name: "Match the theme", thumb: "linear-gradient(135deg,#f2f0ea 50%,#1e2124 50%)" },
+  light: EARTH.light,
+  dark: EARTH.dark,
+  streets: EARTH.streets,
+  terrain: EARTH.terrain,
+  hybrid: EARTH.hybrid,
+  imagery: EARTH.imagery,
+  none: { name: "None (offline)", attribution: "", bg: "#f2f0ea", thumb: "linear-gradient(135deg,#f7f6f2,#ecebe6)" },
   // other worlds: Mars and the Moon from OpenPlanetaryMap; the rest reprojected by the engine from NASA Trek and USGS
   "mars-opm": { name: "Mars", body: "Mars", tiles: ["https://cartocdn-gusc.global.ssl.fastly.net/opmbuilder/api/v1/map/named/opm-mars-basemap-v0-2/all/{z}/{x}/{y}.png"], attribution: "OpenPlanetaryMap, NASA/JPL/USGS", bg: "#c1643c", thumb: "radial-gradient(circle at 35% 35%,#c1643c, #111 140%)", maxzoom: 9 },
   "mars-viking": { name: "Viking color", body: "Mars", tiles: ["https://s3-eu-west-1.amazonaws.com/whereonmars.cartodb.net/viking_mdim21_global/{z}/{x}/{y}.png"], attribution: "NASA/USGS Viking MDIM 2.1, OpenPlanetaryMap", bg: "#9a6b4b", thumb: "radial-gradient(circle at 35% 35%,#9a6b4b, #111 140%)", maxzoom: 7 },
@@ -57,28 +60,19 @@ export const BASEMAPS: Record<string, { name: string; tiles: string[]; attributi
   "enceladus-iss": { name: "Enceladus", body: "Enceladus", tiles: ["gispro://planet/enceladus-iss/{z}/{x}/{y}"], attribution: "NASA/JPL/Space Science Institute Cassini, NASA Trek", bg: "#c9cdd1", thumb: "radial-gradient(circle at 35% 35%,#c9cdd1, #111 140%)", maxzoom: 8 },
   "pluto-nh": { name: "Pluto", body: "Pluto", tiles: ["gispro://planet/pluto-nh/{z}/{x}/{y}"], attribution: "NASA/JHUAPL/SwRI New Horizons, USGS Astrogeology", bg: "#8a7663", thumb: "radial-gradient(circle at 35% 35%,#8a7663, #111 140%)", maxzoom: 6 },
 };
+export const BASEMAPS: Record<string, BasemapDef> = Object.fromEntries(Object.entries(RAW).map(([k, b]) => [k, b.tiles ? planet(b) : b]));
 /** The bodies GIS Pro has maps of, nearest first. */
 export const WORLDS = ["Earth", "Moon", "Mars", "Mercury", "Venus", "Ceres", "Vesta", "Io", "Europa", "Ganymede", "Callisto", "Titan", "Enceladus", "Pluto", "Charon"];
-export const basemapsFor = (world: string) => Object.entries(BASEMAPS).filter(([k, b]) => (b.body || "Earth") === world || k === "none");
+export const basemapsFor = (world: string) => Object.entries(BASEMAPS).filter(([k, b]) => ((b.body || "Earth") === world || k === "none"));
 
 export function baseStyle(basemap: string): maplibregl.StyleSpecification {
   const b = BASEMAPS[basemap] ?? BASEMAPS.light;
-  const style: maplibregl.StyleSpecification = {
-    version: 8,
-    glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
-    sources: {},
-    layers: [{ id: "bg", type: "background", paint: { "background-color": b.bg } }],
-  };
-  if (b.tiles.length) {
-    style.sources.basemap = { type: "raster", tiles: b.tiles, tileSize: 256, attribution: b.attribution, maxzoom: b.maxzoom ?? 20 };
-    style.layers.push({ id: "basemap", type: "raster", source: "basemap", paint: { "raster-opacity": basemap === "light" || basemap === "auto" ? 0.9 : 1 } });
-    (b.overlays || []).forEach((t, i) => {
-      style.sources[`basemap-ref${i}`] = { type: "raster", tiles: t, tileSize: 256, maxzoom: b.maxzoom ?? 20 };
-      style.layers.push({ id: `basemap-ref${i}`, type: "raster", source: `basemap-ref${i}` });
-    });
-  }
+  const style: any = { version: 8, glyphs: GLYPHS, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": b.bg } }] };
+  addBasemap(style, b);
   return style;
 }
+/** Whether the basemap is drawn in full (not still waiting for its vector style). */
+export const baseReady = (basemap: string) => basemapReady(BASEMAPS[basemap] ?? BASEMAPS.light);
 
 // ---------------------------------------------------------------- styles
 export function colorExpr(st: any, fallback = "#0a84ff"): any {
@@ -130,7 +124,7 @@ export function swatch(l: Layer): string {
   return s.fill || s.stroke || ZERO;
 }
 
-const FONT = (italic?: boolean, bold?: boolean) => [italic ? "Open Sans Italic" : bold ? "Open Sans Semibold" : "Open Sans Regular"];
+const FONT = (italic?: boolean, bold?: boolean) => [italic ? FONTS.italic : bold ? FONTS.bold : FONTS.regular];
 
 /** Replace the colors inside a match/step color expression (or a plain color) with fn(color). */
 function mapColors(expr: any, fn: (c: string) => any): any {
@@ -425,13 +419,32 @@ export class MapSync {
   basemap = "";
   onStyle?: () => void;
 
+  last: { p: Project | null; dv: Record<string, number> } = { p: null, dv: {} };
+
   constructor(map: maplibregl.Map) {
     this.map = map;
+    // a vector basemap drawn before its style arrived is redrawn in full
+    const un = onStylesLoaded(() => { if (this.needsRedraw()) this.refreshBasemap(); });
+    map.once("remove", un);
+  }
+
+  needsRedraw() {
+    const b = BASEMAPS[this.basemap];
+    return !!b && !!(b.vector || b.labels) && !this.map.getSource("bm-openmaptiles");
+  }
+
+  /** Draw the current basemap again, as after its style arrives. */
+  refreshBasemap() {
+    const b = this.basemap;
+    if (!b) return;
+    this.basemap = "";
+    this.setBasemap(b, this.last.p, this.last.dv);
   }
 
   setBasemap(b: string, project: Project | null, dv: Record<string, number>) {
     if (b === this.basemap) return;
     this.basemap = b;
+    this.last = { p: project, dv };
     this.sigs.clear();
     this.dataSigs.clear();
     this.ids.clear();
@@ -445,6 +458,7 @@ export class MapSync {
 
   sync(p: Project, dv: Record<string, number>, scene: boolean) {
     const map = this.map;
+    this.last = { p, dv };
     if (!map.isStyleLoaded() && !map.getStyle()) return;
     this.scene = scene;
     this.footFactor = /ft|foot|2277|US survey/i.test(p.crs) ? 0.3048 : 1;
@@ -579,7 +593,7 @@ export class MapSync {
     this.terrainId = want;
     if (!want) return;
     const world = want === "@world";
-    const tiles = world ? ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] : [`gispro://terrain/${encodeURIComponent(want)}/{z}/{x}/{y}`];  // "<id>~rel" = relative heights
+    const tiles = world ? [TERRARIUM] : [`gispro://terrain/${encodeURIComponent(want)}/{z}/{x}/{y}`];  // "<id>~rel" = relative heights
     const extra = world ? { maxzoom: 15, attribution: "Terrain: Mapzen, AWS Open Data (SRTM, GMTED, ETOPO1 and others)" } : { maxzoom: 17 };
     map.addSource("terrain", { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", ...extra });
     map.addSource("terrain-hs", { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", ...extra });

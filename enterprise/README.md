@@ -13,7 +13,7 @@ The web side of GIS Pro: **web maps**, **stories**, **dashboards**, **portfolios
 
 GIS Pro desktop publishes to either one: **Share → Publish → GitHub Pages** or **GIS Pro Enterprise portal**.
 
-## Publish to GitHub Pages (like ArcGIS Online, on GitHub)
+## Publish to GitHub Pages
 
 1. **Make an empty repository** on GitHub, for example `gis`. Public is simplest. A Pages site from a private repository needs a paid GitHub plan, and the site is still public.
 2. **Make a fine-grained token:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import { call } from "../engine";
 import { addProtocol, baseStyle, BASEMAPS, MapSync } from "../mapsync";
+import { TERRAIN_CREDIT } from "../basemaps";
 import { ctl, fitBounds, pushView, showUS48, zoomAll } from "../mapctl";
 import { post } from "../bus";
 import { projectXY, pathLength, ringArea, UNITS, unitOf, fmt, fmtLonLat, bearingDeg, quadrantBearing, circleRing, haversine } from "../geo";
@@ -315,13 +316,15 @@ export function MapView() {
   })();
   const copy = (t: string, what: string) => navigator.clipboard.writeText(t).then(() => toast(`Copied ${what}`), () => toast("Couldn't reach the clipboard"));
   const cls = [tool === "measure" ? "measure" : pick || georef?.pending?.scan ? "pick" : tool === "edit" ? "edit" : "", globe ? "globe" : ""].filter(Boolean).join(" ");
-  const base = BASEMAPS[shownBase(project?.basemap)];
-  const extraAttr = (project?.layers || []).filter((l) => l.kind === "tiles" && isShown(l, project)).map((l) => l.name);
+  const shown = shownBase(project?.basemap);
+  const base = BASEMAPS[shown];
+  const worldTerrain = scene && ctl.sync?.terrainId === "@world";
+  const extraAttr = [...new Set((project?.layers || []).filter((l) => isShown(l, project)).flatMap((l) => (l.attribution || (l.kind === "tiles" ? l.name : "")).split(" · ")).filter(Boolean))];
 
   return (
     <>
       <div id="map" ref={el} className={cls} />
-      <div className="attrib">{[base?.attribution, ...extraAttr].filter(Boolean).join(" · ")}</div>
+      <div className="attrib">{[base?.attribution, worldTerrain ? TERRAIN_CREDIT : "", ...extraAttr].filter(Boolean).join(" · ")}</div>
       {tool === "measure" && (
         <div className="banner glass">
           <select className="mmode" aria-label="What to measure" value={mode} onChange={(e) => set({ measureMode: e.target.value as MeasureMode })}>
