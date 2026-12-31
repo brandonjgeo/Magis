@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GIS Pro",
+  "version": "0.1.0",
+  "identifier": "com.gispro.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "GIS Pro",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 620,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../engine/gispro_engine": "engine/gispro_engine",
+      "../../engine/gpropy": "engine/gpropy",
+      "../../engine/pixi.toml": "engine/pixi.toml",
+      "../../engine/pyproject.toml": "engine/pyproject.toml",
+      "../../engine/pixi.lock": "engine/pixi.lock",
+      "../../enterprise/dist": "site-app",
+      "../../enterprise/server/*.mjs": "enterprise/server/",
+      "../../enterprise/shared/*.mjs": "enterprise/shared/",
+      "icons/enterprise.ico": "enterprise/gis-pro-enterprise.ico",
+      "../../LICENSE": "LICENSE",
+      "../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../../NOTICE": "NOTICE"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "gispro"
+        ],
+        "name": "GIS Pro project",
+        "description": "GIS Pro project",
+        "role": "Editor"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
+    "license": "Apache-2.0",
+    "licenseFile": "../../LICENSE",
+    "copyright": "Copyright (C) 2026 GIS Pro contributors. Apache-2.0."
+  }
+}

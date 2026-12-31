@@ -1,0 +1,7 @@
+# Replace with the portal's domain; Caddy gets and renews its HTTPS certificate.
+gis.example.org {
+	request_body {
+		max_size 2GB
+	}
+	reverse_proxy portal:8790
+}

@@ -1,0 +1,21 @@
+# systemd service for Linux. Copy the enterprise folder to /opt/gispro-enterprise, run
+# `npm ci && npm run build` there, create the user, then:
+#   sudo useradd --system --home /srv/gispro-data gispro && sudo mkdir -p /srv/gispro-data && sudo chown gispro /srv/gispro-data
+#   sudo cp deploy/gispro-enterprise.service /etc/systemd/system/ && sudo systemctl enable --now gispro-enterprise
+[Unit]
+Description=GIS Pro Enterprise portal
+After=network.target
+
+[Service]
+User=gispro
+WorkingDirectory=/opt/gispro-enterprise
+# 127.0.0.1: only the proxy in front (nginx-gispro.conf) reaches it
+ExecStart=/usr/bin/node server/server.mjs --host 127.0.0.1 --port 8790 --data /srv/gispro-data --trust-proxy
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/gispro-data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

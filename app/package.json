@@ -1,0 +1,33 @@
+{
+  "name": "gispro-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "release": "npm --prefix ../enterprise run build && node scripts/make-notices.cjs && tauri build && node scripts/make-uninstaller.cjs && node scripts/collect-release.cjs",
+    "release:mac": "npm --prefix ../enterprise run build && node scripts/make-notices.cjs && tauri build --target aarch64-apple-darwin --bundles app,dmg && node scripts/collect-release.cjs --mac",
+    "notices": "node scripts/make-notices.cjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "maplibre-gl": "^5.6.0",
+    "proj4": "^2.15.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/proj4": "^2.5.6",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0"
+  }
+}

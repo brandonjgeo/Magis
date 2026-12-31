@@ -1,0 +1,53 @@
+[workspace]
+name = "gispro-engine"
+version = "0.1.0"
+description = "GIS Pro geoprocessing engine: JSON-RPC sidecar, MCP server and gpropy (GIS Pro in Python)"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+gdal = ">=3.9"
+libgdal-arrow-parquet = "*"
+libgdal-pg = "*"  # PostgreSQL / PostGIS driver
+geopandas = ">=1.0"
+shapely = ">=2.0"
+pyogrio = "*"
+rasterio = "*"
+pyproj = "*"
+numpy = "*"
+scipy = "*"
+scikit-learn = ">=1.3"  # GeoAI: classification, clustering, outliers
+pypdfium2 = "*"  # renders PDF pages for georeferencing
+networkx = "*"
+pyarrow = "*"
+pillow = "*"
+laspy = "*"
+pytest = "*"
+
+[pypi-dependencies]
+anthropic = ">=1.0"
+gispro-engine = { path = ".", editable = true }
+
+[tasks]
+rpc = "python -m gispro_engine.rpc"
+http = "python -m gispro_engine.rpc --http 8765"
+demo = "python -m gispro_engine.rpc --http 8765 --project '../samples/Cedar Creek/Cedar Creek floodplain.gispro'"
+mcp = "python -m gispro_engine.mcp_server"
+sample = "python -m gispro_engine.sample_data"
+gpropy = "python -m gpropy"  # pixi run gpropy tools | help buffer | run ... | serve
+test = "pytest -q tests"
+
+# GRASS GIS, optional: installed on first use (Toolbox > GRASS > Install GRASS GIS, or `pixi install -e grass`).
+# The engine runs GRASS modules from this environment in a temporary project, one run per tool.
+[feature.grass.dependencies]
+grass = ">=8.4"
+
+# GIS Pro Enterprise on this computer, optional: Node.js for the portal server, installed the first time
+# the "GIS Pro Enterprise" shortcut runs on a computer without Node.js.
+[feature.enterprise.dependencies]
+nodejs = ">=20"
+
+[environments]
+grass = { features = ["grass"], no-default-feature = true }
+enterprise = { features = ["enterprise"], no-default-feature = true }

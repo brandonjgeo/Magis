@@ -1,0 +1,17 @@
+# GIS Pro Enterprise with Caddy in front for HTTPS. Set the domain in Caddyfile, then, from the enterprise folder:
+#   docker compose -f deploy/docker-compose.yml up -d
+services:
+  portal:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    command: ["node", "server/server.mjs", "--host", "0.0.0.0", "--port", "8790", "--data", "/data", "--trust-proxy"]
+    volumes: ["gispro-data:/data"]
+    restart: unless-stopped
+  https:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+    depends_on: [portal]
+    restart: unless-stopped
+volumes:
+  gispro-data:
+  caddy-data:

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gispro-engine"
+version = "0.1.0"
+description = "GIS Pro geoprocessing engine, and gpropy: GIS Pro in Python"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+
+[project.scripts]
+gispro-engine = "gispro_engine.rpc:main"
+gispro-mcp = "gispro_engine.mcp_server:main"
+gpropy = "gpropy.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["gispro_engine*", "gpropy*"]

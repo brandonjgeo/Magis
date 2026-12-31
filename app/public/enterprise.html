@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS Pro Enterprise</title>
+<!-- The GIS Pro Enterprise window shows this while the portal on this computer starts, then opens it. -->
+<style>
+  html,body{margin:0;height:100%;font:14px/1.45 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;color:#eaf6ee;
+    background:radial-gradient(130% 100% at 50% 42%,#0f2c20 0%,#0a2018 55%,#071610 100%);overflow:hidden}
+  /* the same static contour lines as the GIS Pro loading screen, in green */
+  .contours{position:fixed;inset:0;background:#9fd8b2;opacity:.18;
+    -webkit-mask:url(contours.svg) center/cover no-repeat;mask:url(contours.svg) center/cover no-repeat}
+  main{position:relative;height:100%;display:grid;place-items:center;text-align:center}
+  .in{display:grid;justify-items:center;gap:12px;max-width:520px;padding:20px}
+  .in img{display:block;width:72px;height:72px}
+  h1{margin:4px 0 6px;font-size:28px;font-weight:600;letter-spacing:-.01em}
+  .bar{width:240px;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{display:block;height:100%;width:8%;border-radius:4px;background:#34c46a}
+  p{margin:0;min-height:18px;color:rgba(234,246,238,.72);font-size:12.5px}
+  pre{max-width:520px;max-height:180px;overflow:auto;text-align:left;background:rgba(255,255,255,.08);padding:10px 12px;border-radius:10px;font-size:11.5px;white-space:pre-wrap;margin:4px 0 0}
+  button{font:inherit;border:0;border-radius:8px;padding:7px 14px;background:#16a34a;color:#fff;cursor:pointer}
+  button:hover{background:#15913f}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="contours" aria-hidden="true"></div>
+<main><div class="in">
+  <img src="enterprise-logo.svg" width="72" height="72" alt="">
+  <h1>GIS Pro Enterprise</h1>
+  <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+  <p id="msg" role="status">Starting the portal on this computer…</p>
+  <pre id="log" class="hide"></pre>
+  <button id="retry" class="hide" type="button">Try again</button>
+</div></main>
+<script>
+  var T = window.__TAURI_INTERNALS__, msg = document.getElementById("msg"), log = document.getElementById("log"), retry = document.getElementById("retry");
+  var started = Date.now(), fill = document.getElementById("fill"), bar = document.getElementById("bar");
+  // the bar shows the step the portal is on: setting up Node.js, starting, opening
+  var STEP = { idle: 10, installing: 30, starting: 65 };
+  function step(n) { fill.style.width = n + "%"; bar.setAttribute("aria-valuenow", n); }
+  var WORDS = {
+    installing: "Setting up Node.js for GIS Pro Enterprise. The first time takes a minute or two…",
+    starting: "Starting the portal on this computer…",
+    idle: "Starting the portal on this computer…",
+  };
+  function check() {
+    if (!T) { msg.textContent = "Open this page from the GIS Pro Enterprise shortcut."; return; }
+    T.invoke("enterprise_status").then(function (s) {
+      if (s.state === "running") { msg.textContent = "Opening…"; step(100); location.replace(s.url); return; }
+      if (s.state === "failed" || s.state === "stopped") {
+        document.getElementById("bar").classList.add("hide");
+        var busy = s.log.some(function (l) { return /EADDRINUSE/.test(l); });
+        msg.textContent = s.state === "failed" ? s.log[0] || "GIS Pro Enterprise couldn't start."
+          : busy ? "Another program is using port 8790, so the portal can't start. Close it, then try again."
+          : "GIS Pro Enterprise stopped while it was starting" + (s.exit_code != null ? " (exit code " + s.exit_code + ")" : "") + "." + (s.log.length ? " What it said:" : "");
+        if (s.state === "stopped" && s.log.length) { log.textContent = s.log.join("\n"); log.classList.remove("hide"); }
+        retry.classList.remove("hide");
+        return;
+      }
+      msg.textContent = WORDS[s.state] || WORDS.starting;
+      step(STEP[s.state] || STEP.starting);
+      if (Date.now() - started > 20000 && s.log.length) { log.textContent = s.log.join("\n"); log.classList.remove("hide"); }
+      setTimeout(check, 700);
+    }).catch(function (e) { msg.textContent = String(e); setTimeout(check, 1500); });
+  }
+  retry.onclick = function () { retry.classList.add("hide"); log.classList.add("hide"); document.getElementById("bar").classList.remove("hide"); started = Date.now(); T.invoke("enterprise_restart").then(check, function (e) { msg.textContent = String(e); retry.classList.remove("hide"); }); };
+  check();
+</script>
+</body>
+</html>

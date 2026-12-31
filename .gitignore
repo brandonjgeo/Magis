@@ -1,7 +1,30 @@
-dist/
+# dependencies and environments
+node_modules/
+.pixi/
 __pycache__/
 *.pyc
-.venv/
-node_modules/
-target/
+.pytest_cache/
+*.egg-info/
+
+# build outputs
+dist/
+app/src-tauri/target/
+app/src-tauri/gen/schemas/
+
+# installers go in GitHub Releases, not the source tree
+release/windows/*.exe
+release/windows/*.msi
+*.dmg
+
+# local settings, data and scratch
+.claude/
+.env
+.env.*
+enterprise/data/
+enterprise/pages/
+engine/x/
+*.gisprox
+*.log
 .DS_Store
+Thumbs.db
+release/windows/
