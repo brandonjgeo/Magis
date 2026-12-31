@@ -5,15 +5,15 @@ import geopandas as gpd
 import pytest
 import shapely
 
-from gispro_engine import project
-from gispro_engine.registry import TOOLS
-from gispro_engine.runner import run_tool
-from gispro_engine.workspace import Workspace
+from magis_engine import project
+from magis_engine.registry import TOOLS
+from magis_engine.runner import run_tool
+from magis_engine.workspace import Workspace
 
 
 @pytest.fixture(autouse=True)
 def scratch_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("GISPRO_CONFIG", str(tmp_path / "cfg"))
+    monkeypatch.setenv("MAGIS_CONFIG", str(tmp_path / "cfg"))
     monkeypatch.setattr(project, "CONFIG_DIR", tmp_path / "cfg", raising=False)
 
 

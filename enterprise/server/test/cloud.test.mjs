@@ -53,7 +53,7 @@ before(async () => {
   mock = mockStore();
   await new Promise((r) => mock.srv.listen(0, "127.0.0.1", r));
   mbase = `http://127.0.0.1:${mock.srv.address().port}`;
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-cloud-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-cloud-"));
   fs.mkdirSync(path.join(dir, "dist", "assets"), { recursive: true });
   fs.writeFileSync(path.join(dir, "dist", "index.html"), "<!doctype html><title>t</title>");
   fs.writeFileSync(path.join(dir, "dist", "assets", "app-1.js"), "console.log(1)");

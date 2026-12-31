@@ -1,12 +1,12 @@
 [package]
-name = "gis-pro"
+name = "magis"
 version = "0.1.0"
 license = "Apache-2.0"
-description = "GIS Pro desktop shell: hosts the React UI and the Python GDAL engine sidecar"
+description = "Magis desktop shell: hosts the React UI and the Python GDAL engine sidecar"
 edition = "2021"
 
 [lib]
-name = "gis_pro_lib"
+name = "magis_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

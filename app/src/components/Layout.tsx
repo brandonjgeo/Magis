@@ -1229,13 +1229,13 @@ function shrinkPicture(f: File, max = 1800): Promise<string> {
         c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
         res(c.toDataURL(/png|gif|webp/.test(f.type) ? "image/png" : "image/jpeg", 0.9));
       };
-      img.onerror = () => rej(new Error("That file is not a picture GIS Pro can read"));
+      img.onerror = () => rej(new Error("That file is not a picture Magis can read"));
       img.src = src;
     };
     r.readAsDataURL(f);
   });
 }
-const svgImageFrom = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file is not a picture GIS Pro can read")); i.src = src; });
+const svgImageFrom = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file is not a picture Magis can read")); i.src = src; });
 
 // ------------------------------------------------------ elements list
 export function ElementsList() {

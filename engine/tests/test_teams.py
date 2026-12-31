@@ -9,21 +9,21 @@ from pathlib import Path
 
 import pytest
 
-from gispro_engine import project, teams
-from gispro_engine.registry import ToolError
-from gispro_engine.sample_data import build
-from gispro_engine.workspace import Workspace
+from magis_engine import project, teams
+from magis_engine.registry import ToolError
+from magis_engine.sample_data import build
+from magis_engine.workspace import Workspace
 
 
 @pytest.fixture(scope="module")
 def sample(tmp_path_factory):
-    os.environ["GISPRO_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
-    project.CONFIG_DIR = Path(os.environ["GISPRO_CONFIG"])
+    os.environ["MAGIS_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
+    project.CONFIG_DIR = Path(os.environ["MAGIS_CONFIG"])
     return build(tmp_path_factory.mktemp("Cedar Creek"))
 
 
 def be(name):
-    """Switch who is working (each person has their own GIS Pro profile)."""
+    """Switch who is working (each person has their own Magis profile)."""
     project.save_org_settings({"user": {"id": name.lower(), "name": name}})
 
 
@@ -122,7 +122,7 @@ def test_package_carries_outside_data(sample, tmp_path):
     project.open_project(ws, str(sample))
     ws.add_data(str(src))
     project.save(ws)
-    out = tmp_path / "pkg.gisprox"
+    out = tmp_path / "pkg.magisx"
     project.package(ws, str(out))
     with zipfile.ZipFile(out) as z:
         assert "external/elsewhere/wells.geojson" in z.namelist()

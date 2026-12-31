@@ -1,4 +1,4 @@
-// Roles on a GIS Pro Enterprise portal, and how desktop shows them: Administrator in blue,
+// Roles on a Magis Enterprise portal, and how desktop shows them: Administrator in blue,
 // Creator in green, Viewer in yellow.
 export const ROLES: Record<string, { label: string; color: string; tint: string }> = {
   admin: { label: "Administrator", color: "#0a84ff", tint: "rgba(10,132,255,.16)" },

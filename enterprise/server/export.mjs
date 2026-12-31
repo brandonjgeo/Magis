@@ -4,6 +4,7 @@
 //   exportSite      writes it to a folder, for any static host            node server/export.mjs --out pages
 //   publishToGitHub commits it to a GitHub repository served by Pages     node server/export.mjs --github owner/name
 //                   (the token comes from the GITHUB_TOKEN environment variable and is never saved)
+import "./legacy-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +52,7 @@ export function collectPublic(store, { github = null } = {}) {
   delete org.hosting;
   delete org.ai; // a static site has no AI
   org.home.featured = (org.home.featured || []).filter((x) => ids.has(x));
-  const site = { product: "GIS Pro Enterprise", format: SITE_FORMAT, mode: "static", generated: new Date().toISOString(), github, org, people,
+  const site = { product: "Magis Enterprise", format: SITE_FORMAT, mode: "static", generated: new Date().toISOString(), github, org, people,
     items: pub.map((it) => ({ ...store.summary(it), origin: "portal" })) };
   return { files: out, site, items: pub.length, images: files.size, warnings: [...new Set(warnings)] };
 }
@@ -104,7 +105,7 @@ export async function publishToGitHub({ store, distDir, repo, token, branch = ""
   if (info.role === "viewer") throw Object.assign(new Error(`The token can read ${info.repo} but not change it. Give it "Contents: Read and write" access.`), { status: 403 });
   const app = appFiles(path.resolve(distDir));
   let pub;
-  await gh.commit(`Publish ${store.org.name} from GIS Pro Enterprise`, async () => {
+  await gh.commit(`Publish ${store.org.name} from Magis Enterprise`, async () => {
     pub = collectPublic(store, { github: { repo: info.repo, branch: info.branch } });
     const old = (await gh.readJSON("site/site.json")) || { items: [] };
     const now = new Set(pub.site.items.map((i) => i.id));
@@ -155,7 +156,7 @@ function isMain(arg, url) {
 
 if (isMain(process.argv[1], import.meta.url)) {
   const a = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-  const store = new Store(path.resolve(ROOT, a("data", process.env.GISPRO_DATA || "data")));
+  const store = new Store(path.resolve(ROOT, a("data", process.env.MAGIS_DATA || "data")));
   if (a("s3") || a("azure")) {
     // keys come from the environment, as the AWS and Azure tools take them, and are never saved
     const to = a("s3")

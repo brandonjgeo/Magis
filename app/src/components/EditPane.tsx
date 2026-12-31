@@ -295,8 +295,8 @@ function SegmentBar() {
   const unit = useMemo(() => (sketch.pts.length ? describe(sketch.pts.slice(0, 1), []).f.unit : crsUnit() || "m"), [sketch.pts.length > 0]);
   useEffect(() => {
     const open = () => setTyped(true);
-    document.addEventListener("gispro:typed-segment", open);
-    return () => document.removeEventListener("gispro:typed-segment", open);
+    document.addEventListener("magis:typed-segment", open);
+    return () => document.removeEventListener("magis:typed-segment", open);
   }, []);
   useEffect(() => { if (typed) setTimeout(() => (document.querySelector(".segbar .typed input") as HTMLInputElement | null)?.focus(), 30); }, [typed]);
   const n = sketch.pts.length;

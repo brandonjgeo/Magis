@@ -27,7 +27,7 @@ function* files(dir) {
 
 test("no Esri or OpenStreetMap tile servers in the code", () => {
   const hits = [];
-  for (const d of ["app/src", "enterprise/src", "enterprise/shared", "enterprise/server", "engine/gispro_engine", "engine/gpropy"]) {
+  for (const d of ["app/src", "enterprise/src", "enterprise/shared", "enterprise/server", "engine/magis_engine", "engine/magis"]) {
     for (const f of files(join(ROOT, d))) {
       if (f.endsWith("basemaps.test.mjs")) continue;
       const t = readFileSync(f, "utf8");

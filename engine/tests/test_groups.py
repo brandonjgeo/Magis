@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from gispro_engine import project, rpc
-from gispro_engine.workspace import Layer, Workspace
+from magis_engine import project, rpc
+from magis_engine.workspace import Layer, Workspace
 
 
 @pytest.fixture(autouse=True)
 def _scratch_config(tmp_path, monkeypatch):
     """Saving a project adds it to the recent list: keep that out of the real settings."""
-    monkeypatch.setenv("GISPRO_CONFIG", str(tmp_path / "cfg"))
+    monkeypatch.setenv("MAGIS_CONFIG", str(tmp_path / "cfg"))
     monkeypatch.setattr(project, "CONFIG_DIR", Path(tmp_path / "cfg"))
 
 
@@ -48,10 +48,10 @@ def test_group_keeps_members_together(tmp_path):
 
 
 def test_groups_save_and_open(tmp_path):
-    from gispro_engine import project
+    from magis_engine import project
     ws = _ws(tmp_path)
     gid = rpc.group_create(["a", "c"], "Water")["group"]
-    path = project.save(ws, str(tmp_path / "g.gispro"))
+    path = project.save(ws, str(tmp_path / "g.magis"))
     ws2 = Workspace(tmp_path)
     project.open_project(ws2, path)
     assert [g["name"] for g in ws2.groups] == ["Water"]

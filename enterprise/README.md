@@ -1,6 +1,6 @@
-# GIS Pro Enterprise
+# Magis Enterprise
 
-The web side of GIS Pro: **web maps**, **stories**, **dashboards**, **portfolios** and **field apps**, with themes and branding you can change, plus a home page you lay out yourself and a gallery. Every page works on phones and tablets. It runs in two ways, and you can use both:
+The web side of Magis: **web maps**, **stories**, **dashboards**, **portfolios** and **field apps**, with themes and branding you can change, plus a home page you lay out yourself and a gallery. Every page works on phones and tablets. It runs in two ways, and you can use both:
 
 | | GitHub Pages site | Portal server |
 |---|---|---|
@@ -8,35 +8,35 @@ The web side of GIS Pro: **web maps**, **stories**, **dashboards**, **portfolios
 | Who can see content | Everyone: everything on the site is public | Per item: only me, the organization, or everyone |
 | Who can edit | People with write access to the repository, signed in with a GitHub token | Portal accounts |
 | Roles | Viewer (anyone), Creator (repository write access), Administrator (repository admin) | Viewer, Creator, Administrator, managed on the Members page |
-| Teams | None | Teams of members who share content and GIS Pro projects |
+| Teams | None | Teams of members who share content and Magis projects |
 | Setup | An empty repository and a token | `npm install` and `npm start` |
 
-GIS Pro desktop publishes to either one: **Share → Publish → GitHub Pages** or **GIS Pro Enterprise portal**.
+Magis desktop publishes to either one: **Share → Publish → GitHub Pages** or **Magis Enterprise portal**.
 
 ## Publish to GitHub Pages
 
 1. **Make an empty repository** on GitHub, for example `gis`. Public is simplest. A Pages site from a private repository needs a paid GitHub plan, and the site is still public.
 2. **Make a fine-grained token:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
    - Repository access: **Only select repositories**, then pick the new repository.
-   - Permissions: **Contents: Read and write**. Add **Pages: Read and write** so GIS Pro can turn Pages on for you.
-3. In **GIS Pro desktop**, choose **Share → Publish → GitHub Pages**, enter `owner/name` and paste the token (or name an environment variable that holds it), then choose **Connect**.
-4. The first time, choose **Set up the site**. This adds the GIS Pro web app to the repository and turns on Pages. The site will be at `https://owner.github.io/name/`.
+   - Permissions: **Contents: Read and write**. Add **Pages: Read and write** so Magis can turn Pages on for you.
+3. In **Magis desktop**, choose **Share → Publish → GitHub Pages**, enter `owner/name` and paste the token (or name an environment variable that holds it), then choose **Connect**.
+4. The first time, choose **Set up the site**. This adds the Magis web app to the repository and turns on Pages. The site will be at `https://owner.github.io/name/`.
 5. **Publish** the map. Each layer becomes a hosted layer, and the web map keeps the symbology, labels, basemap, view and bookmarks. Rasters are published as images. Publishing again updates the same items rather than copying them.
 
 Each publish is one commit. GitHub Pages rebuilds in about a minute. If Pages wasn't turned on (the token had no Pages permission), open the repository's **Settings → Pages**, choose **Deploy from a branch**, the `main` branch and the `/ (root)` folder.
 
 **Editing on the site.** Anyone with write access opens the site, chooses **Sign in to edit** and pastes their own token. They can then make stories, dashboards, portfolios and web maps from the published layers. Saving commits to the repository. Creators edit their own items; repository admins also change the theme, the home page and anyone's items. To add people, add them as collaborators on GitHub.
 
-**Adding published content to a desktop map.** Use **Add data → GIS Pro Enterprise / GitHub**.
+**Adding published content to a desktop map.** Use **Add data → Magis Enterprise / GitHub**.
 
-**Tokens are never stored.** The desktop keeps the token in memory until GIS Pro closes, and saves only the repository name. The web site keeps it in the browser tab's session storage, so it's forgotten when the tab closes, and sends it only to GitHub. Neither ever writes it to the repository.
+**Tokens are never stored.** The desktop keeps the token in memory until Magis closes, and saves only the repository name. The web site keeps it in the browser tab's session storage, so it's forgotten when the tab closes, and sends it only to GitHub. Neither ever writes it to the repository.
 
-**Nothing published carries a secret.** GIS Pro never creates GitHub Actions secrets, environments or workflows; it only commits the site's files and turns Pages on. Before any publish (GitHub Pages from the desktop, the web site or the portal; Amazon S3; Azure Storage; or a folder), every file is checked for the token or keys in use, the portal's AI keys, and anything shaped like a secret: GitHub, AWS, Azure, Google, Slack, Anthropic and OpenAI-style keys, private keys, and tokens or passwords in web addresses (a layer whose tile address has `?access_token=…` in it, for example). If one is found, nothing is published, and the message names the file and the kind of secret, never the secret itself. Errors from GitHub or the cloud never repeat a key, and the hosting settings keep only names and addresses.
+**Nothing published carries a secret.** Magis never creates GitHub Actions secrets, environments or workflows; it only commits the site's files and turns Pages on. Before any publish (GitHub Pages from the desktop, the web site or the portal; Amazon S3; Azure Storage; or a folder), every file is checked for the token or keys in use, the portal's AI keys, and anything shaped like a secret: GitHub, AWS, Azure, Google, Slack, Anthropic and OpenAI-style keys, private keys, and tokens or passwords in web addresses (a layer whose tile address has `?access_token=…` in it, for example). If one is found, nothing is published, and the message names the file and the kind of secret, never the secret itself. Errors from GitHub or the cloud never repeat a key, and the hosting settings keep only names and addresses.
 
 ### What's in the repository
 
 ```
-index.html, 404.html, assets/   the GIS Pro web app
+index.html, 404.html, assets/   the Magis web app
 .nojekyll                       serve files as they are
 site/site.json                  the site index: organization, theme, people, items
 site/items/<id>.json            each web map, story, dashboard, portfolio or layer
@@ -48,9 +48,9 @@ These are plain files, so you can read the history, revert a change or copy the 
 
 ## Run the portal server
 
-On a computer with GIS Pro, tick **Install GIS Pro Enterprise on this computer** in GIS Pro setup. Then open **GIS Pro Enterprise** from the Start menu or the desktop (or **Profile → GIS Pro Enterprise on this computer** in GIS Pro). The portal opens in its own window, runs at http://localhost:8790 while the window is open, and keeps its data in `%USERPROFILE%\.gispro\enterprise`. From Python: `gpropy.enterprise.serve()`.
+On a computer with Magis, tick **Install Magis Enterprise on this computer** in Magis setup. Then open **Magis Enterprise** from the Start menu or the desktop (or **Profile → Magis Enterprise on this computer** in Magis). The portal opens in its own window, runs at http://localhost:8790 while the window is open, and keeps its data in `%USERPROFILE%\.magis\enterprise`. From Python: `magis.enterprise.serve()`.
 
-To administer a portal from Python (members, roles, teams, content, layers, team projects, activity, GitHub Pages), use `gpropy.Enterprise`. See gpropy in the main README.
+To administer a portal from Python (members, roles, teams, content, layers, team projects, activity, GitHub Pages), use `magis.Enterprise`. See magis in the main README.
 
 From the source folder:
 
@@ -70,7 +70,7 @@ Options: `node server/server.mjs --port 8790 --data ./data --dist ./dist`. All d
 
 - Passwords are stored as salted scrypt hashes, and sessions as hashes. An administrator can set a temporary password, which the member must change at their next sign-in.
 - Use https (a reverse proxy such as Caddy or nginx) when the server is reachable from other computers.
-- Desktop: **Profile → Sign in to GIS Pro Enterprise**, or **Share → Publish → GIS Pro Enterprise portal**, with the portal address and your username. GIS Pro remembers the address and username, never the password.
+- Desktop: **Profile → Sign in to Magis Enterprise**, or **Share → Publish → Magis Enterprise portal**, with the portal address and your username. Magis remembers the address and username, never the password.
 
 ### Field apps
 
@@ -107,7 +107,7 @@ The Gallery and My content show the tags on what's listed as buttons: click one 
 
 ### Exports
 
-Every export (the activity CSV, member lists, layer downloads, survey results) asks where to save the file with the browser's Save As window where the browser has one (Chrome, Edge), and otherwise saves it to Downloads. In GIS Pro's desktop app, exported files go to your Downloads folder with a name that doesn't overwrite an earlier one.
+Every export (the activity CSV, member lists, layer downloads, survey results) asks where to save the file with the browser's Save As window where the browser has one (Chrome, Edge), and otherwise saves it to Downloads. In Magis's desktop app, exported files go to your Downloads folder with a name that doesn't overwrite an earlier one.
 
 ### Logo
 
@@ -129,7 +129,7 @@ Until an administrator sets it up, the home page is the banner alone, full scree
 
 ### Group layers in web maps
 
-In a web map's **Layers** panel, layers can be grouped: open a layer in **Edit map** and choose its **Group** (or New group…). A group expands and collapses, has its own on and off switch and Zoom to group, and in edit mode a name, Up and Down and Ungroup. The legend shows each group's layers under its name, and dashboards and stories that show the map do too. Groups made in GIS Pro desktop come with a published web map.
+In a web map's **Layers** panel, layers can be grouped: open a layer in **Edit map** and choose its **Group** (or New group…). A group expands and collapses, has its own on and off switch and Zoom to group, and in edit mode a name, Up and Down and Ungroup. The legend shows each group's layers under its name, and dashboards and stories that show the map do too. Groups made in Magis desktop come with a published web map.
 
 ### Phones and tablets
 
@@ -140,7 +140,7 @@ The header becomes a menu button, tables scroll sideways, dialogs fill the scree
 **Teams** in the header lists your teams. Creators make a team and pick its members; the owner and administrators change or delete it.
 
 - Content shared with a team (**Share**, then tick the team) can be seen by its members, and its Creators can change it. Only the owner and administrators can delete an item or change who it is shared with.
-- GIS Pro projects are shared from the desktop (**Profile → Share with team**). A project's page lists its versions, each one downloadable as a `.gisprox` package, and who is editing it. Administrators can stop someone's editing. Projects are never public, and the public GitHub Pages site leaves them out.
+- Magis projects are shared from the desktop (**Profile → Share with team**). A project's page lists its versions, each one downloadable as a `.magisx` package, and who is editing it. Administrators can stop someone's editing. Projects are never public, and the public GitHub Pages site leaves them out.
 
 ### Where to host the portal
 
@@ -148,11 +148,11 @@ The easiest start is GitHub (above, or `npm start` on one computer). Larger orga
 
 | Where | What to use |
 |---|---|
-| A Linux server or VM (AWS EC2, Azure VM, your data centre) | `deploy/gispro-enterprise.service` (systemd) behind `deploy/nginx-gispro.conf` or `deploy/Caddyfile` |
+| A Linux server or VM (AWS EC2, Azure VM, your data centre) | `deploy/magis-enterprise.service` (systemd) behind `deploy/nginx-magis.conf` or `deploy/Caddyfile` |
 | Docker, Amazon ECS, Azure Container Apps, Kubernetes | `deploy/Dockerfile` and `deploy/docker-compose.yml` (the portal plus Caddy for HTTPS) |
 | Windows Server | `deploy/install-windows-service.ps1` (a Windows service) and `deploy/web.config` for IIS as the front door |
 
-Keep the `data` folder on a disk that is backed up (a mounted volume in containers). Behind a proxy or load balancer, start the portal with `--trust-proxy` (or `GISPRO_TRUST_PROXY=1`) so sign-in limits and the activity log see each visitor's address, not the proxy's.
+Keep the `data` folder on a disk that is backed up (a mounted volume in containers). Behind a proxy or load balancer, start the portal with `--trust-proxy` (or `MAGIS_TRUST_PROXY=1`) so sign-in limits and the activity log see each visitor's address, not the proxy's.
 
 ### Public site
 
@@ -196,13 +196,13 @@ Items made on the GitHub site itself are kept. Items the portal published before
 
 The **2D · 3D · Globe** switch at the top right of a web map tilts it into 3D or shows the world as a globe. 3D uses world elevation (Terrarium tiles from AWS Open Data) with hillshade; the gear sets the height exaggeration or turns world elevation off. Editors save the choice with the map.
 
-**Any single-band raster can rise as a 3D surface**: a canopy height model, a DEM, temperature, depth. GIS Pro desktop publishes a raster's values with it; in **Edit map**, open the raster layer and tick **Show as a 3D surface**, with a height exaggeration. The surface rises by each cell's height above the raster's lowest value, so it stands up from the map with no wall at its edges.
+**Any single-band raster can rise as a 3D surface**: a canopy height model, a DEM, temperature, depth. Magis desktop publishes a raster's values with it; in **Edit map**, open the raster layer and tick **Show as a 3D surface**, with a height exaggeration. The surface rises by each cell's height above the raster's lowest value, so it stands up from the map with no wall at its edges.
 
 **Basemaps** include **Imagery with labels** (roads, boundaries and place names over the imagery).
 
 ### Map widgets
 
-In **Edit map → Widgets**, GIS Pro suggests widgets for each layer from its fields: a count with totals (*Parcels in view: 73, 146.5 acres*), a bar chart for a category such as zoning, a histogram for a measurement, a filter, a time slider for dates, and a list that zooms to features. *Make your own* picks the type, layer and field. Widgets count what's in view and update as you pan. Clicking a bar, a histogram range, a filter value or a time range filters the map, and the other widgets follow, for everyone looking at the map.
+In **Edit map → Widgets**, Magis suggests widgets for each layer from its fields: a count with totals (*Parcels in view: 73, 146.5 acres*), a bar chart for a category such as zoning, a histogram for a measurement, a filter, a time slider for dates, and a list that zooms to features. *Make your own* picks the type, layer and field. Widgets count what's in view and update as you pan. Clicking a bar, a histogram range, a filter value or a time range filters the map, and the other widgets follow, for everyone looking at the map.
 
 ### AI assistance
 
@@ -223,7 +223,7 @@ Use any model provider:
 | Cloud | Amazon Bedrock | A region and a model ID; the server's AWS credentials (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`) or a Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`) |
 | Your own servers | Ollama, LM Studio, llama.cpp, vLLM, or any OpenAI-compatible server or gateway | The server address; a key only if your server asks for one. Nothing leaves your network |
 
-**List models** asks an OpenAI-compatible provider which models it has. The key stays on the server and never reaches browsers: set the provider's environment variable for the portal (for example `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `GEMINI_API_KEY`, or `GISPRO_AI_KEY` for any provider), or paste it on the page for any provider and **Save**. With **Keep it on this server** (on by default) the key is kept encrypted: with Windows DPAPI for the server's account on Windows, in the login Keychain on macOS, and elsewhere in an AES-256-GCM file whose master key is kept outside the portal's data folder (in `~/.config/gispro-enterprise`, or `GISPRO_SECRET_DIR`, or from `GISPRO_SECRET_KEY`), so a copy or backup of the data folder alone holds no usable key. Turned off, the key is in memory until the portal restarts. A key entered on the page is used before the environment variable. Each provider keeps its own key, and a key can be added for a provider before switching to it. Cloud providers bill the key's account per request. Each request is logged in the activity log as "used AI", with the kind of help, never the text.
+**List models** asks an OpenAI-compatible provider which models it has. The key stays on the server and never reaches browsers: set the provider's environment variable for the portal (for example `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `GEMINI_API_KEY`, or `MAGIS_AI_KEY` for any provider), or paste it on the page for any provider and **Save**. With **Keep it on this server** (on by default) the key is kept encrypted: with Windows DPAPI for the server's account on Windows, in the login Keychain on macOS, and elsewhere in an AES-256-GCM file whose master key is kept outside the portal's data folder (in `~/.config/magis-enterprise`, or `MAGIS_SECRET_DIR`, or from `MAGIS_SECRET_KEY`), so a copy or backup of the data folder alone holds no usable key. Turned off, the key is in memory until the portal restarts. A key entered on the page is used before the environment variable. Each provider keeps its own key, and a key can be added for a provider before switching to it. Cloud providers bill the key's account per request. Each request is logged in the activity log as "used AI", with the kind of help, never the text.
 
 ## Develop
 
@@ -237,4 +237,4 @@ The tests run against a local stand-in for the GitHub API (`server/test/mock-git
 
 ## License
 
-Apache-2.0, like the rest of GIS Pro. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
+Apache-2.0, like the rest of Magis. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).

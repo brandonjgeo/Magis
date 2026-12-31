@@ -24,7 +24,7 @@ async function call(method, p, { token, body, raw, type, headers: extra = {} } =
 const login = async (username) => (await call("POST", "auth/login", { body: { username, password: PW } })).body.token;
 
 before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-field-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-field-"));
   fs.mkdirSync(path.join(dir, "dist"));
   fs.writeFileSync(path.join(dir, "dist", "index.html"), "<!doctype html><title>t</title>");
   srv = createServer({ dataDir: path.join(dir, "data"), distDir: path.join(dir, "dist") });

@@ -1,10 +1,10 @@
-//! GIS Pro Enterprise on this computer.
+//! Magis Enterprise on this computer.
 //!
-//! `gis-pro --enterprise` (the "GIS Pro Enterprise" shortcut the installer can add) starts the
+//! `magis --enterprise` (the "Magis Enterprise" shortcut the installer can add) starts the
 //! portal server (`node enterprise/server/server.mjs`) and shows it in its own window. Node.js
-//! comes from GISPRO_NODE, the PATH, or the engine's optional pixi environment `enterprise`
+//! comes from MAGIS_NODE, the PATH, or the engine's optional pixi environment `enterprise`
 //! (installed on first use). The portal keeps its accounts and content in
-//! ~/.gispro/enterprise and runs while its window is open. If a portal already answers on the
+//! ~/.magis/enterprise and runs while its window is open. If a portal already answers on the
 //! port, the window just opens it.
 
 use serde_json::{json, Value};
@@ -35,7 +35,7 @@ impl Portal {
     }
 }
 
-/// The enterprise folder: GISPRO_ENTERPRISE_DIR, the source tree in development, or the installed copy.
+/// The enterprise folder: MAGIS_ENTERPRISE_DIR, the source tree in development, or the installed copy.
 /// A path without Windows' `\\?\` prefix, which Tauri's resource folder has. Node takes such a path
 /// for a different file than the module it loads, so the server wouldn't see it was started as a script.
 fn plain(p: PathBuf) -> PathBuf {
@@ -50,7 +50,7 @@ fn plain(p: PathBuf) -> PathBuf {
 }
 
 pub fn enterprise_dir(app: &AppHandle) -> Option<PathBuf> {
-    if let Ok(d) = std::env::var("GISPRO_ENTERPRISE_DIR") {
+    if let Ok(d) = std::env::var("MAGIS_ENTERPRISE_DIR") {
         return Some(PathBuf::from(d));
     }
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("enterprise");
@@ -69,7 +69,7 @@ fn dist_dir(app: &AppHandle, dir: &PathBuf) -> PathBuf {
 }
 
 /// Its own taskbar button and icon: Windows groups windows by this id, and the Enterprise shortcuts carry it too.
-pub const APP_ID: &str = "com.gispro.enterprise";
+pub const APP_ID: &str = "com.magis.enterprise";
 
 #[cfg(windows)]
 pub fn set_app_id() {
@@ -87,17 +87,19 @@ pub fn set_app_id() {
 pub fn set_app_id() {}
 
 fn data_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("GISPRO_ENTERPRISE_DATA") {
+    if let Ok(d) = std::env::var("MAGIS_ENTERPRISE_DATA") {
         return PathBuf::from(d);
     }
-    if let Ok(c) = std::env::var("GISPRO_CONFIG") {
+    if let Ok(c) = std::env::var("MAGIS_CONFIG") {
         return PathBuf::from(c).join("enterprise");
     }
-    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".gispro").join("enterprise")
+    let home = PathBuf::from(std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into()));
+    // an earlier version (called GIS Pro) kept its settings and portal in ~/.gispro: keep using them
+    let (new, old) = (home.join(".magis"), home.join(".gispro"));
+    (if old.is_dir() && !new.exists() { old } else { new }).join("enterprise")
 }
 
-/// Is a GIS Pro Enterprise portal answering on this port?
+/// Is a Magis Enterprise portal answering on this port?
 pub fn alive(port: u16) -> bool {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { return false };
@@ -107,7 +109,7 @@ pub fn alive(port: u16) -> bool {
     }
     let mut buf = String::new();
     let _ = s.read_to_string(&mut buf);
-    buf.contains("GIS Pro Enterprise")
+    buf.contains("Magis Enterprise")
 }
 
 fn quiet(cmd: &mut Command) {
@@ -121,7 +123,7 @@ fn quiet(cmd: &mut Command) {
 }
 
 fn node_command(engine_dir: &PathBuf) -> (Command, &'static str) {
-    if let Ok(n) = std::env::var("GISPRO_NODE") {
+    if let Ok(n) = std::env::var("MAGIS_NODE") {
         return (Command::new(n), "node");
     }
     let mut probe = Command::new("node");
@@ -142,7 +144,7 @@ pub fn start(app: &AppHandle, engine_dir: PathBuf) -> Result<(), String> {
         *portal.state.lock().unwrap() = "running".into();
         return Ok(());
     }
-    let dir = enterprise_dir(app).ok_or("GIS Pro Enterprise isn't installed on this computer. Run GIS Pro setup again and tick GIS Pro Enterprise.")?;
+    let dir = enterprise_dir(app).ok_or("Magis Enterprise isn't installed on this computer. Run Magis setup again and tick Magis Enterprise.")?;
     let data = data_dir();
     let _ = std::fs::create_dir_all(&data);
     let (mut cmd, via) = node_command(&engine_dir);
@@ -155,8 +157,8 @@ pub fn start(app: &AppHandle, engine_dir: PathBuf) -> Result<(), String> {
         .stderr(Stdio::piped());
     quiet(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| {
-        if via == "pixi" { format!("GIS Pro Enterprise needs Node.js. Install Node.js (https://nodejs.org) or pixi (https://pixi.sh). ({e})") }
-        else { format!("Could not start GIS Pro Enterprise: {e}") }
+        if via == "pixi" { format!("Magis Enterprise needs Node.js. Install Node.js (https://nodejs.org) or pixi (https://pixi.sh). ({e})") }
+        else { format!("Could not start Magis Enterprise: {e}") }
     })?;
     for out in [child.stdout.take().map(|s| Box::new(s) as Box<dyn Read + Send>), child.stderr.take().map(|s| Box::new(s) as Box<dyn Read + Send>)].into_iter().flatten() {
         let log = portal.log.clone();
@@ -197,17 +199,17 @@ pub fn enterprise_status(portal: State<'_, Arc<Portal>>) -> Value {
     })
 }
 
-/// For the desktop's Profile menu: is GIS Pro Enterprise installed here, and is it running?
+/// For the desktop's Profile menu: is Magis Enterprise installed here, and is it running?
 #[tauri::command]
 pub fn local_enterprise(app: AppHandle) -> Value {
     json!({ "installed": enterprise_dir(&app).is_some(), "running": alive(PORT), "url": format!("http://127.0.0.1:{PORT}/") })
 }
 
-/// Opens the "GIS Pro Enterprise" window, the same as its shortcut.
+/// Opens the "Magis Enterprise" window, the same as its shortcut.
 #[tauri::command]
 pub fn open_local_enterprise() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    Command::new(exe).arg("--enterprise").spawn().map(|_| ()).map_err(|e| format!("Could not open GIS Pro Enterprise: {e}"))
+    Command::new(exe).arg("--enterprise").spawn().map(|_| ()).map_err(|e| format!("Could not open Magis Enterprise: {e}"))
 }
 
 /// "Try again" on the loading page.

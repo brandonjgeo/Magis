@@ -1,4 +1,4 @@
-// Teams: groups of members who share content and work on GIS Pro projects together.
+// Teams: groups of members who share content and work on Magis projects together.
 // Everything shared with a team can be seen by its members; its creators can change it.
 import { useEffect, useState } from "react";
 import { api, can, fileUrl, ROLE_LABEL, type Item, type Team, type User } from "../api";
@@ -29,11 +29,11 @@ function TeamList() {
   return (
     <main className="page">
       <div className="pagehead">
-        <div><h1>Teams</h1><p className="mute">Share maps, stories and GIS Pro projects with the people you work with. Members of a team see everything shared with it, and its creators can change it.</p></div>
+        <div><h1>Teams</h1><p className="mute">Share maps, stories and Magis projects with the people you work with. Members of a team see everything shared with it, and its creators can change it.</p></div>
         {can.create(user) && <button className="btn pri" onClick={() => setMaking(true)}><I n="plus" size={16} />New team</button>}
       </div>
       {!teams ? <Spinner /> : !teams.length ? (
-        <Empty icon="team" title="No teams yet">{can.create(user) ? "Make a team, add people, then share content or a GIS Pro project with it." : "When someone adds you to a team, it shows here."}</Empty>
+        <Empty icon="team" title="No teams yet">{can.create(user) ? "Make a team, add people, then share content or a Magis project with it." : "When someone adds you to a team, it shows here."}</Empty>
       ) : (
         <div className="teams-grid">
           {teams.map((t) => (
@@ -45,7 +45,7 @@ function TeamList() {
           ))}
         </div>
       )}
-      <div className="note"><I n="desktop" size={15} /><span>In GIS Pro desktop, Profile, then Share with team, shares a project with a team. One person edits at a time, everyone else opens it read-only, and each share is a new version.</span></div>
+      <div className="note"><I n="desktop" size={15} /><span>In Magis desktop, Profile, then Share with team, shares a project with a team. One person edits at a time, everyone else opens it read-only, and each share is a new version.</span></div>
       {making && <TeamDialog onClose={() => setMaking(false)} onSaved={(t) => { setMaking(false); go(`/teams/${t.id}`); }} />}
     </main>
   );
@@ -83,7 +83,7 @@ function TeamDialog({ team, onClose, onSaved }: { team?: Team; onClose: () => vo
           ))}
         </div>
       </div>
-      <p className="mute small">Viewers in a team can open what it shares. Creators can also change it and edit its GIS Pro projects.</p>
+      <p className="mute small">Viewers in a team can open what it shares. Creators can also change it and edit its Magis projects.</p>
     </Modal>
   );
 }
@@ -116,7 +116,7 @@ function TeamPage({ id }: { id: string }) {
       </div>
       <div className="cols">
         <section>
-          <h2 className="sec">GIS Pro projects</h2>
+          <h2 className="sec">Magis projects</h2>
           {items === null ? <Spinner /> : projects.length ? (
             <table className="list">
               <thead><tr><th>Project</th><th>Version</th><th>Editing</th><th>Last shared</th><th /></tr></thead>
@@ -130,7 +130,7 @@ function TeamPage({ id }: { id: string }) {
                 </tr>
               ))}</tbody>
             </table>
-          ) : <p className="mute">No projects yet. In GIS Pro desktop, open a project, then Profile, Share with team, and share it with {t.name}.</p>}
+          ) : <p className="mute">No projects yet. In Magis desktop, open a project, then Profile, Share with team, and share it with {t.name}.</p>}
           <h2 className="sec">Shared with the team</h2>
           {items === null ? <Spinner /> : other.length ? <div className="grid">{other.map((i) => <ItemCard key={i.id} item={i} />)}</div>
             : <p className="mute">Nothing yet. Open a map, story or dashboard, choose Share, and tick {t.name}.</p>}

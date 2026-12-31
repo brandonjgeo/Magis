@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The published-site format, shared by the portal server's export, the web app's GitHub mode and
-// the Node publishing command. GIS Pro desktop writes the same files from Python (portal_github.py).
+// the Node publishing command. Magis desktop writes the same files from Python (portal_github.py).
 //
-//   index.html, assets/      the web app (index.html carries <meta name="gispro-mode" content="static">)
+//   index.html, assets/      the web app (index.html carries <meta name="magis-mode" content="static">)
 //   site/site.json           org, people and a summary of every item, newest first
 //   site/items/<id>.json     one item: its summary plus data
 //   site/layers/<id>.geojson hosted layer features (WGS84)
@@ -13,7 +13,7 @@ export const ITEM_TYPES = ["webmap", "story", "dashboard", "portfolio", "field",
 export const IMAGE_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
 
 export const DEFAULT_ORG = {
-  name: "GIS Pro Enterprise",
+  name: "Magis Enterprise",
   tagline: "Maps, stories and dashboards from our GIS team",
   logo: "",
   show_logo: true,
@@ -76,12 +76,12 @@ export function summarize(it) {
 }
 
 export function emptySite(github, orgName) {
-  return { product: "GIS Pro Enterprise", format: SITE_FORMAT, mode: "static", github: github || null, generated: nowIso(),
+  return { product: "Magis Enterprise", format: SITE_FORMAT, mode: "static", github: github || null, generated: nowIso(),
     org: mergeDeep(DEFAULT_ORG, orgName ? { name: orgName } : {}), people: [], items: [] };
 }
 
 export function markStatic(html) {
-  return html.includes('name="gispro-mode"') ? html : html.replace("<head>", '<head>\n    <meta name="gispro-mode" content="static" />');
+  return html.includes('name="magis-mode"') ? html : html.replace("<head>", '<head>\n    <meta name="magis-mode" content="static" />');
 }
 
 const enc = new TextEncoder();
@@ -177,7 +177,7 @@ export class GitHubSite {
    * Keeps site/ as it is, and creates site.json if this is a new site.
    */
   async installApp(app, orgName) {
-    return this.#edit("Install the GIS Pro site app", (site) => { if (orgName && !site.items?.length) site.org.name = orgName; this.site = site; }, async () => {
+    return this.#edit("Install the Magis site app", (site) => { if (orgName && !site.items?.length) site.org.name = orgName; this.site = site; }, async () => {
       const out = [];
       for (const f of app) {
         if (f.path.startsWith("site/")) continue;

@@ -18009,7 +18009,7 @@ packages:
   size: 368181
   timestamp: 1795494307922
 - pypi: ./
-  name: gispro-engine
+  name: magis-engine
   requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/01/fd/30cb61b5879805df31183dddc1065665fd9ebffc5bb0e1db10491214b8fe/jiter-0.21.0-cp312-cp312-macosx_10_12_x86_64.whl
   name: jiter

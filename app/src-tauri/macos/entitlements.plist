@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- GIS Pro, signed with the hardened runtime: what the app needs to run its engine and portal. -->
+<!-- Magis, signed with the hardened runtime: what the app needs to run its engine and portal. -->
 <plist version="1.0">
 <dict>
   <!-- the web view runs the map's JavaScript -->

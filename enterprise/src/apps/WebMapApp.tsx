@@ -79,8 +79,8 @@ export default function WebMapApp({ id, edit }: { id: string; edit: boolean }) {
       const it = { id: "", type: "webmap", title: "Untitled map", summary: "", description: "", tags: [], thumbnail: "", access: "private", owner: user?.id || "", owner_name: user?.name || "", created: "", modified: "", views: 0, can_edit: true } as Item;
       setItem(it);
       const m = emptyMap();
-      const first = sessionStorage.getItem("gispro.newmap.layer");
-      sessionStorage.removeItem("gispro.newmap.layer");
+      const first = sessionStorage.getItem("magis.newmap.layer");
+      sessionStorage.removeItem("magis.newmap.layer");
       setWm(m);
       if (first) api.item(first).then((li) => {
         const l = layerFromItem(li);
@@ -196,7 +196,7 @@ export default function WebMapApp({ id, edit }: { id: string; edit: boolean }) {
             {tab === "layers" && (
               <div className="pscroll">
                 {editing && <div className="row gap"><button className="btn sm pri" onClick={() => setPick(true)}><I n="plus" size={15} />Add layer</button><button className="btn sm" onClick={() => setAddUrl(true)}><I n="link" size={15} />From URL</button></div>}
-                {!wm.layers.length && <Empty icon="layer" title="No layers yet">{editing ? "Add hosted layers from the portal, or publish them from GIS Pro desktop." : ""}</Empty>}
+                {!wm.layers.length && <Empty icon="layer" title="No layers yet">{editing ? "Add hosted layers from the portal, or publish them from Magis desktop." : ""}</Empty>}
                 <ul className="layers">
                   {units(wm).map((u, ui) => {
                     const row = (l: WebLayer, inG?: WebGroup) => (

@@ -3,7 +3,7 @@ import { I } from "../icons";
 import { call, pickFile } from "../engine";
 import { get, set, toast } from "../store";
 
-// Extensions: turn parts of GIS Pro on or off, and add toolboxes other people wrote.
+// Extensions: turn parts of Magis on or off, and add toolboxes other people wrote.
 
 async function refreshOrg() {
   try { const o = await call("org.get"); set({ org: { ...get().org, ...o } }); } catch { /* keep the current one */ }
@@ -26,7 +26,7 @@ export function Extensions() {
     try { await apply(await call("extensions.set", { id, enabled: on })); } catch (e: any) { toast(e.message); }
   }
   async function choose() {
-    const f = await pickFile({ title: "Install an extension", filters: [{ name: "GIS Pro extension", extensions: ["zip"] }] });
+    const f = await pickFile({ title: "Install an extension", filters: [{ name: "Magis extension", extensions: ["zip"] }] });
     if (!f) return;
     try { setPending({ path: f, ...(await call("extensions.inspect", { path: f })) }); setTrust(false); } catch (e: any) { toast(e.message); }
   }
@@ -83,7 +83,7 @@ export function Extensions() {
             {pending.description && <p className="note" style={{ margin: "2px 0" }}>{pending.description}</p>}
             {pending.author && <p className="note" style={{ margin: "2px 0" }}>By {pending.author}</p>}
             {pending.permission_labels?.length > 0 && <p className="note" style={{ margin: "2px 0" }}>Asks to: {pending.permission_labels.join(", ").toLowerCase()}</p>}
-            <p className="warn">An extension's tools are Python code that runs with the same access to your files as GIS Pro. Only install extensions from people you trust.</p>
+            <p className="warn">An extension's tools are Python code that runs with the same access to your files as Magis. Only install extensions from people you trust.</p>
             <label className="chk"><input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} />I trust this extension</label>
             <div className="acts"><button className="btn" onClick={() => setPending(null)}>Cancel</button><button className="btn pri" disabled={!trust || busy} onClick={install}>{busy ? "Installing…" : "Install"}</button></div>
           </div>

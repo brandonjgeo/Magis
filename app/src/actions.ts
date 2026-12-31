@@ -3,7 +3,7 @@ import { mapViewState, zoomToLayer } from "./mapctl";
 import { applyState, bump, get, openRight, refreshHistory, refreshState, set, toast, type ToolDef } from "./store";
 
 export const DATA_FILTERS = [
-  { name: "GIS data", extensions: ["gpkg", "shp", "geojson", "json", "csv", "gdb", "tif", "tiff", "jp2", "img", "vrt", "las", "laz", "parquet", "kml", "fgb", "gispro", "gisprox", "dem", "asc", "hgt", "nc", "sqlite", "gpx", "dxf", "tab", "gml", "png", "jpg", "jpeg", "pdf", "bil", "flt", "dt0", "dt1", "dt2", "ecw", "sid", "kmz", "geoparquet"] },
+  { name: "GIS data", extensions: ["gpkg", "shp", "geojson", "json", "csv", "gdb", "tif", "tiff", "jp2", "img", "vrt", "las", "laz", "parquet", "kml", "fgb", "magis", "magisx", "gispro", "gisprox", "dem", "asc", "hgt", "nc", "sqlite", "gpx", "dxf", "tab", "gml", "png", "jpg", "jpeg", "pdf", "bil", "flt", "dt0", "dt1", "dt2", "ecw", "sid", "kmz", "geoparquet"] },
   { name: "All files", extensions: ["*"] },
 ];
 
@@ -14,9 +14,9 @@ export async function saveProject(as = false) {
   if (as || !path) {
     // the project goes in a folder of its own name, next to this one's
     const parent = p.container && p.home ? p.home.replace(/[\\/][^\\/]+$/, "") : p.home;
-    path = await pickFile({ title: "Save project as (it gets a folder of its own)", save: true, filters: [{ name: "GIS Pro project", extensions: ["gispro"] }], defaultPath: `${parent}\\${p.name}.gispro` });
+    path = await pickFile({ title: "Save project as (it gets a folder of its own)", save: true, filters: [{ name: "Magis project", extensions: ["magis"] }], defaultPath: `${parent}\\${p.name}.magis` });
     if (!path) return;
-    if (!/\.gispro$/i.test(path)) path += ".gispro";
+    if (!/\.magis$/i.test(path)) path += ".magis";
   }
   try {
     const view = mapViewState();
@@ -29,7 +29,7 @@ export async function saveProject(as = false) {
 }
 
 export async function openProject(path?: string | null) {
-  path = path || (await pickFile({ title: "Open project", filters: [{ name: "GIS Pro project", extensions: ["gispro", "gisprox"] }] }));
+  path = path || (await pickFile({ title: "Open project", filters: [{ name: "Magis project", extensions: ["magis", "magisx", "gispro", "gisprox"] }] }));
   if (!path) return;
   try {
     const st = await call<any>("project.open", { path });
@@ -41,7 +41,7 @@ export async function openProject(path?: string | null) {
 export async function newProject() {
   const folder = await pickFile({ title: "Where to put the new project's folder", directory: true });
   if (!folder) return;
-  const name = window.prompt("Project name (GIS Pro makes a folder with this name for the project and its data)", "Untitled project") || "Untitled project";
+  const name = window.prompt("Project name (Magis makes a folder with this name for the project and its data)", "Untitled project") || "Untitled project";
   try {
     const st = await call<any>("project.new", { name, folder });
     await afterProjectChange(st);
@@ -91,7 +91,7 @@ export async function dataFilters() {
       { name: "Raster and elevation", extensions: t.raster },
       { name: "Vector", extensions: t.vector },
       { name: "Point clouds (LAS, LAZ)", extensions: ["las", "laz"] },
-      { name: "GIS Pro projects", extensions: t.project },
+      { name: "Magis projects", extensions: t.project },
       { name: "All files", extensions: ["*"] },
     ];
   } catch { fileTypes = null; return DATA_FILTERS; }
@@ -100,7 +100,7 @@ export async function dataFilters() {
 export async function addData(path?: string | null, layer?: string | null, name?: string) {
   if (!path) path = await pickFile({ title: "Add data", filters: await dataFilters() });
   if (!path) return;
-  if (/\.gisprox?$/i.test(path)) return openProject(path);
+  if (/\.(magis|gispro)x?$/i.test(path)) return openProject(path);
   try {
     const r = await call<any>("layer.add", { path, layer: layer || undefined, name });
     applyState(r.state);

@@ -40,7 +40,7 @@ export default function App() {
   useGlobalKeys();
 
   const theme = useStore((s) => s.theme);
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("gispro.theme", theme); post({ t: "theme", theme }); }, [theme]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("magis.theme", theme); post({ t: "theme", theme }); }, [theme]);
   const toolbarDocked = useStore((s) => s.docks.toolbar.mode === "docked");
   const toolbarY = useStore((s) => s.docks.toolbar.geo?.y ?? 12);
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     (async function boot() {
-      setBoot([0.06, "Starting the GIS Pro engine…"]);
+      setBoot([0.06, "Starting the Magis engine…"]);
       await startEvents();
       for (let i = 0; alive; i++) {
         try {
@@ -87,8 +87,8 @@ export default function App() {
           break;
         } catch (e: any) {
           // the engine is starting (GDAL and Python take a few seconds): creep towards 45%
-          setBoot([Math.min(0.45, 0.08 + i * 0.05), i > 5 ? `Still starting the engine… ${e.message || ""}` : "Starting the GIS Pro engine…"]);
-          set({ engineError: inTauri ? `Starting the GIS Pro engine… ${i > 5 ? e.message : ""}` : e.message });
+          setBoot([Math.min(0.45, 0.08 + i * 0.05), i > 5 ? `Still starting the engine… ${e.message || ""}` : "Starting the Magis engine…"]);
+          set({ engineError: inTauri ? `Starting the Magis engine… ${i > 5 ? e.message : ""}` : e.message });
           await new Promise((r) => setTimeout(r, 1500));
         }
       }
@@ -113,7 +113,7 @@ export default function App() {
       on("files.dropped", async (paths: string[]) => { for (const p of paths) await addData(p); }),
       on("engine.status", (s: any) => {
         if (s?.status === "restarted") { toast("The engine restarted. Your saved project is reloaded."); refreshState().then(() => bump("all")); }
-        if (s?.status === "stopped") set({ engineError: "The GIS Pro engine stopped. Restarting…" });
+        if (s?.status === "stopped") set({ engineError: "The Magis engine stopped. Restarting…" });
         if (s?.status === "ready") set({ engineError: null });
       }),
     ];

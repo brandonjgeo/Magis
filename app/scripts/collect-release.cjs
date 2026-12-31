@@ -14,8 +14,8 @@ const bundle = mac
   : path.join(app, "src-tauri", "target", "release", "bundle");
 
 const want = mac
-  ? [[path.join(bundle, "dmg"), /\.dmg$/i], [path.join(__dirname, "macos"), /^Uninstall GIS Pro\.command$/]]
-  : [[path.join(bundle, "nsis"), /(-setup\.exe|^Uninstall GIS Pro\.exe)$/i], [path.join(bundle, "msi"), /\.msi$/i]];
+  ? [[path.join(bundle, "dmg"), /\.dmg$/i], [path.join(__dirname, "macos"), /^Uninstall Magis Desktop\.command$/]]
+  : [[path.join(bundle, "nsis"), /(-setup\.exe|^Uninstall Magis Desktop\.exe)$/i], [path.join(bundle, "msi"), /\.msi$/i]];
 
 const dest = path.join(out, mac ? "macos" : "windows");
 fs.rmSync(dest, { recursive: true, force: true }); // only this platform's old copies

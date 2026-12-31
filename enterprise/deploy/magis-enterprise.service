@@ -1,0 +1,21 @@
+# systemd service for Linux. Copy the enterprise folder to /opt/magis-enterprise, run
+# `npm ci && npm run build` there, create the user, then:
+#   sudo useradd --system --home /srv/magis-data magis && sudo mkdir -p /srv/magis-data && sudo chown magis /srv/magis-data
+#   sudo cp deploy/magis-enterprise.service /etc/systemd/system/ && sudo systemctl enable --now magis-enterprise
+[Unit]
+Description=Magis Enterprise portal
+After=network.target
+
+[Service]
+User=magis
+WorkingDirectory=/opt/magis-enterprise
+# 127.0.0.1: only the proxy in front (nginx-magis.conf) reaches it
+ExecStart=/usr/bin/node server/server.mjs --host 127.0.0.1 --port 8790 --data /srv/magis-data --trust-proxy
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/magis-data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -20,7 +20,7 @@ export type Item = {
   teams?: string[]; team_names?: string[];
   /** A field app: the layer it collects into, how many questions and submissions. */
   field?: { layer: string | null; questions: number; submissions: number };
-  /** A GIS Pro project worked on together: the newest version and who is editing it. */
+  /** A Magis project worked on together: the newest version and who is editing it. */
   project?: { version: number; versions: number; saved_by: string | null; saved: string | null; note: string; size: number;
     contents?: { files: number; unpacked: number; top: { name: string; files: number; size: number; folder: boolean }[] } | null; layers: number | null;
     editing: { uid: string; name: string; since: string; heartbeat: string; stale: boolean; client?: string; took_over?: string } | null };
@@ -49,7 +49,7 @@ export type HomeSection = { id: string; type: "hero" | "apps" | "featured" | "re
 export type Health = { ok: boolean; mode: "server" | "static" | "github"; setup?: boolean; version?: string };
 export type GitHubInfo = { repo: string; branch: string; private: boolean; html_url: string; pages: string; role: Role };
 
-const TOKEN_KEY = "gispro.enterprise.token";
+const TOKEN_KEY = "magis.enterprise.token";
 let mode: "server" | "static" | "github" | "offline" = "server";
 let site: any = null;
 let token: string | null = localStorage.getItem(TOKEN_KEY);
@@ -62,7 +62,7 @@ export const siteRepo = (): { repo: string; branch: string } | null => site?.git
 export const githubInfo = () => ghInfo;
 
 // GitHub sign-in: the token stays in this tab's session storage (gone when the tab closes), never in the repository.
-const GH_KEY = "gispro.github.session";
+const GH_KEY = "magis.github.session";
 let gh: any = null, ghSite: any = null, ghUser: User | null = null, ghInfo: GitHubInfo | null = null;
 export const getMode = () => mode;
 export function setToken(t: string | null) {
@@ -104,7 +104,7 @@ async function getJSON(url: string) {
 
 /** Work out which mode we're in: a portal server, or a static copy. */
 export async function connect(): Promise<Health> {
-  const exported = document.querySelector('meta[name="gispro-mode"]')?.getAttribute("content") === "static";
+  const exported = document.querySelector('meta[name="magis-mode"]')?.getAttribute("content") === "static";
   if (!exported) try {
     const r = await fetch("api/health", { cache: "no-store" });
     if (r.ok && (r.headers.get("content-type") || "").includes("json")) { mode = "server"; return await r.json(); }
@@ -138,7 +138,7 @@ export function fileUrl(u?: string | null): string {
 
 /** For local testing only: a GitHub API stand-in, used when both this page and it are on this computer. */
 function testGitHubApi(): string | undefined {
-  const o = localStorage.getItem("gispro.github.api");
+  const o = localStorage.getItem("magis.github.api");
   const local = (h: string) => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
   try { if (o && local(location.hostname) && local(new URL(o).hostname)) return o; } catch { /* ignore */ }
   return undefined;
@@ -293,7 +293,7 @@ export const api = {
   createTeam: (b: { name: string; description?: string; members?: string[] }) => req<Team>("POST", "teams", b),
   updateTeam: (id: string, b: Partial<{ name: string; description: string; members: string[]; owner: string }>) => req<Team>("PATCH", `teams/${id}`, b),
   deleteTeam: (id: string) => req("DELETE", `teams/${id}`),
-  /** A version of a GIS Pro project, as a .gisprox file to save. */
+  /** A version of a Magis project, as a .magisx file to save. */
   projectPackage: async (id: string, v?: number): Promise<Blob> => {
     const r = await fetch(`api/items/${id}/package${v ? `?v=${v}` : ""}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!r.ok) throw new ApiError((await r.json().catch(() => null))?.error || `The portal answered ${r.status}.`, r.status);
@@ -344,7 +344,7 @@ export const api = {
 export type Attachment = { url: string; name: string; type: string; size: number; question?: string };
 const FIELD_SERVER = "Collecting data needs the portal server. This copy of the site is read-only.";
 
-export const TYPE_LABEL: Record<ItemType, string> = { webmap: "Web map", story: "Story", dashboard: "Dashboard", portfolio: "Portfolio", field: "Field app", layer: "Layer", project: "GIS Pro project" };
+export const TYPE_LABEL: Record<ItemType, string> = { webmap: "Web map", story: "Story", dashboard: "Dashboard", portfolio: "Portfolio", field: "Field app", layer: "Layer", project: "Magis project" };
 export const ACCESS_LABEL: Record<Access, string> = { private: "Only me", org: "Organization", public: "Everyone (public)" };
 export const ROLE_LABEL: Record<Role, string> = { viewer: "Viewer", creator: "Creator", admin: "Administrator" };
 export const ROLE_INFO: Record<Role, string> = {

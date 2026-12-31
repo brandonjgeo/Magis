@@ -1,4 +1,4 @@
-// Symbology, labels and pop-ups for one web map layer. Writes the same style format as GIS Pro desktop.
+// Symbology, labels and pop-ups for one web map layer. Writes the same style format as Magis desktop.
 import { useMemo } from "react";
 import { MARKERS, PALETTES, RAMPS, rampN } from "./symbols";
 import type { WebLayer } from "./style";

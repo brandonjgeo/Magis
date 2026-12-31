@@ -26,8 +26,8 @@ export default function Account() {
           <p className="mute">{ROLE_INFO[user.role]} Your role comes from your access to <a href={g.html_url} target="_blank" rel="noopener noreferrer">{g.repo}</a>; your name and photo come from your GitHub profile.</p>
         </section>
         <section className="card pad">
-          <h3><I n="desktop" size={17} /> Publish from GIS Pro desktop</h3>
-          <p className="mute">In GIS Pro desktop, choose Share, then Publish, pick GitHub Pages, and enter <code>{g.repo}</code> with a token. Web maps and layers you publish show up here.</p>
+          <h3><I n="desktop" size={17} /> Publish from Magis desktop</h3>
+          <p className="mute">In Magis desktop, choose Share, then Publish, pick GitHub Pages, and enter <code>{g.repo}</code> with a token. Web maps and layers you publish show up here.</p>
         </section>
       </main>
     );
@@ -61,8 +61,8 @@ export default function Account() {
         <button className="btn" disabled={!pw.current || !pw.next} onClick={savePw}>Change password</button>
       </section>
       <section className="card pad">
-        <h3><I n="desktop" size={17} /> Connect GIS Pro desktop</h3>
-        <p className="mute">In GIS Pro desktop, choose Share, then Publish to GIS Pro Enterprise, and sign in with this portal address and your username. You can then publish layers and whole maps here, and add portal content to your desktop maps.</p>
+        <h3><I n="desktop" size={17} /> Connect Magis desktop</h3>
+        <p className="mute">In Magis desktop, choose Share, then Publish to Magis Enterprise, and sign in with this portal address and your username. You can then publish layers and whole maps here, and add portal content to your desktop maps.</p>
         <div className="copyrow"><code>{portalUrl()}</code><button className="btn sm" onClick={() => navigator.clipboard.writeText(portalUrl()).then(() => toast("Copied"))}>Copy</button></div>
       </section>
     </main>

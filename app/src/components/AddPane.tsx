@@ -28,7 +28,7 @@ const GROUPS: [string, Src[]][] = [
   ]],
   ["Connections", [
     { id: "db", label: "Database", icon: "db", hint: "PostGIS, SpatiaLite, SQL Server" },
-    { id: "portal", label: "GIS Pro Enterprise", icon: "share", hint: "Your organization's portal" },
+    { id: "portal", label: "Magis Enterprise", icon: "share", hint: "Your organization's portal" },
   ]],
 ];
 

@@ -95,7 +95,7 @@ export function s3Target({ bucket, region = "us-east-1", key, secret, session = 
     /** Tell CloudFront to fetch everything again, so visitors see the new site at once. */
     async refreshCdn(distribution, api = "https://cloudfront.amazonaws.com") {
       if (!distribution) return null;
-      const body = `<?xml version="1.0" encoding="UTF-8"?><InvalidationBatch xmlns="http://cloudfront.amazonaws.com/doc/2020-05-31/"><Paths><Quantity>1</Quantity><Items><Path>/${pre}*</Path></Items></Paths><CallerReference>gispro-${Date.now()}</CallerReference></InvalidationBatch>`;
+      const body = `<?xml version="1.0" encoding="UTF-8"?><InvalidationBatch xmlns="http://cloudfront.amazonaws.com/doc/2020-05-31/"><Paths><Quantity>1</Quantity><Items><Path>/${pre}*</Path></Items></Paths><CallerReference>magis-${Date.now()}</CallerReference></InvalidationBatch>`;
       const url = `${api}/2020-05-31/distribution/${enc(distribution)}/invalidation`;
       const headers = { "content-type": "text/xml" };
       const t = await (await check(await fetch(url, { method: "POST", headers: sigv4({ method: "POST", url, headers, body, region: "us-east-1", service: "cloudfront", key, secret, session }), body }), "Couldn't refresh CloudFront")).text();

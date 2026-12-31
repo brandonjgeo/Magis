@@ -1,14 +1,14 @@
 """Several maps and layouts in one project."""
 import pytest
 
-from gispro_engine import maps, project, rpc
-from gispro_engine.registry import ToolError
-from gispro_engine.workspace import Workspace
+from magis_engine import maps, project, rpc
+from magis_engine.registry import ToolError
+from magis_engine.workspace import Workspace
 
 
 @pytest.fixture(autouse=True)
 def scratch(tmp_path, monkeypatch):
-    monkeypatch.setenv("GISPRO_CONFIG", str(tmp_path / "cfg"))
+    monkeypatch.setenv("MAGIS_CONFIG", str(tmp_path / "cfg"))
     monkeypatch.setattr(project, "CONFIG_DIR", tmp_path / "cfg", raising=False)
     ws = Workspace(tmp_path / "p")
     monkeypatch.setattr(rpc, "WS", ws)
@@ -46,7 +46,7 @@ def test_maps_keep_their_own_layers_and_save(tmp_path, scratch):
     first = st["layouts"][0]["id"]
     st = rpc.layout_open(first)
     assert st["map_id"] == util and st["layout"] != {"elements": [{"id": "t", "type": "text"}]}
-    path = project.save(ws, str(tmp_path / "p" / "two maps.gispro"))
+    path = project.save(ws, str(tmp_path / "p" / "two maps.magis"))
     ws2 = Workspace(tmp_path / "p")
     project.open_project(ws2, path)
     assert [m["name"] for m in ws2.maps] == ["Utility map", "Utility copy", "Planning"]
@@ -75,7 +75,7 @@ def test_remove_keeps_one_and_moves_layouts(scratch):
 def test_old_projects_open_with_one_map(tmp_path, scratch):
     ws = scratch
     _add(ws, tmp_path, "Roads")
-    path = project.save(ws, str(tmp_path / "p" / "old.gispro"))
+    path = project.save(ws, str(tmp_path / "p" / "old.magis"))
     import json, sqlite3
     con = sqlite3.connect(path)
     for k in ("maps", "map_id", "map_store", "layouts", "layout_id", "layout_store"):

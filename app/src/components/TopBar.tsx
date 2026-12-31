@@ -57,7 +57,7 @@ export function TopBar() {
       <span className="grip" title={floating ? "Drag to move the toolbar. Drag it to the top edge to dock it." : "Drag to pull the toolbar off the top edge"} aria-hidden="true"><I n="grip" size={14} /></span>
       <button className="tb" aria-pressed={s.leftOpen} title="Contents" aria-label="Show contents" onClick={() => (get().docks.left.mode === "window" ? focusPanel("left") : set({ leftOpen: !s.leftOpen }))}><I n="side" /></button>
       <button className="tbtn" aria-expanded={s.pop === "project"} aria-label="Project menu" title="Project menu. Double-click for project settings (name, coordinate system)." onClick={pop("project")} onDoubleClick={() => set({ popover: null, modal: { kind: "settings" } })}>
-        <b>{p?.name ?? "GIS Pro"} <I n="chev" size={12} style={{ transform: "rotate(90deg)" }} /></b>
+        <b>{p?.name ?? "Magis"} <I n="chev" size={12} style={{ transform: "rotate(90deg)" }} /></b>
         <small className={p?.dirty ? "dirty" : ""}>{saved}</small>
       </button>
       <div className="tgrp hide-p" role="group" aria-label="Project">

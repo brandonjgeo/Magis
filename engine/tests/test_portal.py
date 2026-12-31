@@ -1,4 +1,4 @@
-"""GIS Pro desktop <-> GIS Pro Enterprise, against a real portal server (needs Node.js)."""
+"""Magis desktop <-> Magis Enterprise, against a real portal server (needs Node.js)."""
 from __future__ import annotations
 
 import json
@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from gispro_engine import portal, project
-from gispro_engine.registry import ToolError
-from gispro_engine.sample_data import build
-from gispro_engine.workspace import Workspace
+from magis_engine import portal, project
+from magis_engine.registry import ToolError
+from magis_engine.sample_data import build
+from magis_engine.workspace import Workspace
 
 ROOT = Path(__file__).resolve().parents[2]
 NODE = shutil.which("node") or (r"C:\Program Files\nodejs\node.exe" if Path(r"C:\Program Files\nodejs\node.exe").exists() else None)
@@ -34,8 +34,8 @@ def _post(url, body, token=None):
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    os.environ["GISPRO_CONFIG"] = str(tmp_path_factory.mktemp("pcfg"))
-    project.CONFIG_DIR = Path(os.environ["GISPRO_CONFIG"])
+    os.environ["MAGIS_CONFIG"] = str(tmp_path_factory.mktemp("pcfg"))
+    project.CONFIG_DIR = Path(os.environ["MAGIS_CONFIG"])
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     data = tmp_path_factory.mktemp("portal-data")
     p = subprocess.Popen([NODE, str(ROOT / "enterprise" / "server" / "server.mjs"), "--port", str(port), "--data", str(data)],
@@ -65,7 +65,7 @@ def ws(tmp_path_factory):
 def test_sign_in_and_roles(server):
     with pytest.raises(ToolError, match="match"):
         portal.sign_in(server, "admin", "wrong-password")
-    with pytest.raises(ToolError, match="isn't a GIS Pro Enterprise|Can't reach"):
+    with pytest.raises(ToolError, match="isn't a Magis Enterprise|Can't reach"):
         portal.sign_in("http://127.0.0.1:1", "admin", PW)
     st = portal.sign_in(server + "/#/home", "val", PW)
     assert st["signed_in"] and st["user"]["role"] == "viewer" and st["url"] == server
@@ -141,7 +141,7 @@ def test_group_layers_go_to_the_web_map_and_back(server, ws):
 @pytest.fixture(scope="module")
 def github(tmp_path_factory):
     """The local stand-in for the GitHub API (nothing here talks to GitHub)."""
-    from gispro_engine import portal_github
+    from magis_engine import portal_github
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     p = subprocess.Popen([NODE, str(ROOT / "enterprise" / "server" / "test" / "mock-github.mjs"), "--port", str(port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     for _ in range(100):
@@ -153,12 +153,12 @@ def github(tmp_path_factory):
     old = portal_github.API
     portal_github.API = f"http://127.0.0.1:{port}"
     app = tmp_path_factory.mktemp("site-app")
-    (app / "index.html").write_text("<!doctype html><html><head><title>GIS Pro</title></head></html>")
+    (app / "index.html").write_text("<!doctype html><html><head><title>Magis</title></head></html>")
     (app / "assets").mkdir()
     (app / "assets" / "app.js").write_text("console.log(1)")
-    os.environ["GISPRO_SITE_APP"] = str(app)
+    os.environ["MAGIS_SITE_APP"] = str(app)
     yield portal_github.API
-    os.environ.pop("GISPRO_SITE_APP", None)
+    os.environ.pop("MAGIS_SITE_APP", None)
     portal_github.API = old
     p.terminate()
     p.wait(10)
@@ -178,9 +178,9 @@ def test_publish_to_github_pages(github, ws):
     with pytest.raises(ToolError, match="can read"):
         portal.connect_github("example-org/gis", "read-token")
     with pytest.raises(ToolError, match="token"):
-        portal.connect_github("https://github.com/example-org/gis", "", "GISPRO_TEST_MISSING_TOKEN")
-    os.environ["GISPRO_TEST_GH"] = "admin-token"
-    st = portal.connect_github("https://github.com/example-org/gis", token_env="GISPRO_TEST_GH")
+        portal.connect_github("https://github.com/example-org/gis", "", "MAGIS_TEST_MISSING_TOKEN")
+    os.environ["MAGIS_TEST_GH"] = "admin-token"
+    st = portal.connect_github("https://github.com/example-org/gis", token_env="MAGIS_TEST_GH")
     assert st["kind"] == "github" and st["signed_in"] and st["user"]["role"] == "admin" and st["has_site"] is False
     assert st["pages"] == "https://example-org.github.io/gis/"
     saved = (project.CONFIG_DIR / "org.json").read_text()
@@ -189,7 +189,7 @@ def test_publish_to_github_pages(github, ws):
         portal.publish_layer(ws, ws.find("Parcels").id)
     st = portal.setup_site("Example GIS")
     assert st["pages_on"] and st["has_site"]
-    assert 'gispro-mode' in _gh_file(github, "index.html") and _gh_file(github, "assets/app.js")
+    assert 'magis-mode' in _gh_file(github, "index.html") and _gh_file(github, "assets/app.js")
 
     raster = next(l for l in ws.layers if l.kind == "raster")
     r = portal.publish_map(ws, "Cedar Creek floodplain", layer_ids=[ws.find("Parcels").id, ws.find("Cedar Creek").id, raster.id])
@@ -215,7 +215,7 @@ def test_publish_to_github_pages(github, ws):
     after = _gh_file(github, "site/site.json")
     assert "Leaky" not in after and "admin-token" not in after and "AKIA" not in after, "the map with the secret was not committed"
     assert len(json.loads(after)["items"]) == len(before["items"])
-    from gispro_engine.secrets_scan import find_secrets, redact
+    from magis_engine.secrets_scan import find_secrets, redact
     assert find_secrets("https://tiles.example.com/{z}/{x}/{y}.png") == []
     assert redact("bad ghp_" + "a" * 36) == "bad [hidden]"
 
@@ -234,8 +234,8 @@ def test_publish_to_github_pages(github, ws):
 
 
 def test_team_project_on_the_portal(server, ws):
-    """Two creators in a team take turns editing one project on GIS Pro Enterprise."""
-    from gispro_engine import teams
+    """Two creators in a team take turns editing one project on Magis Enterprise."""
+    from magis_engine import teams
     admin = _post(server + "/api/auth/login", {"username": "admin", "password": PW})["token"]
     for u in ("ana", "ben"):
         _post(server + "/api/users", {"username": u, "password": PW, "name": u.title(), "role": "creator", "must_change_password": False}, admin)

@@ -1,7 +1,7 @@
-//! GIS Pro desktop shell.
+//! Magis desktop shell.
 //!
 //! The shell owns the window and the engine process. The engine is the Python GDAL
-//! sidecar (`python -m gispro_engine.rpc`), which speaks newline-delimited JSON-RPC 2.0
+//! sidecar (`python -m magis_engine.rpc`), which speaks newline-delimited JSON-RPC 2.0
 //! over stdin/stdout. Requests from the UI arrive through the `engine_call` command;
 //! notifications from the engine (job progress, plan steps) are re-emitted to the UI
 //! as `engine-event`. If the engine exits, the shell restarts it and emits
@@ -40,9 +40,9 @@ fn timeout_for(method: &str) -> Duration {
     }
 }
 
-/// Where the engine package lives: GISPRO_ENGINE_DIR, the bundled resources, or the source tree.
+/// Where the engine package lives: MAGIS_ENGINE_DIR, the bundled resources, or the source tree.
 pub(crate) fn engine_dir(app: &AppHandle) -> PathBuf {
-    if let Ok(d) = std::env::var("GISPRO_ENGINE_DIR") {
+    if let Ok(d) = std::env::var("MAGIS_ENGINE_DIR") {
         return PathBuf::from(d);
     }
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("engine");
@@ -52,7 +52,7 @@ pub(crate) fn engine_dir(app: &AppHandle) -> PathBuf {
     if let Ok(res) = app.path().resource_dir() {
         let d = res.join("engine");
         if d.join("pixi.toml").exists() {
-            // Windows installs GIS Pro in a folder the user can write to. A macOS .app (and a Linux
+            // Windows installs Magis in a folder the user can write to. A macOS .app (and a Linux
             // package) can't be written to, and pixi makes the engine's environment beside pixi.toml,
             // so there the engine is copied to the app's data folder once per version.
             if cfg!(not(windows)) {
@@ -73,12 +73,12 @@ pub(crate) fn engine_dir(app: &AppHandle) -> PathBuf {
 /// unless pixi.lock changed.
 #[cfg_attr(windows, allow(dead_code))]
 fn writable_engine(from: &Path, to: &Path, version: &str) -> std::io::Result<PathBuf> {
-    let stamp = to.join(".gispro-version");
+    let stamp = to.join(".magis-version");
     if std::fs::read_to_string(&stamp).map(|s| s.trim() == version).unwrap_or(false) && to.join("pixi.toml").exists() {
         return Ok(to.to_path_buf());
     }
     std::fs::create_dir_all(to)?;
-    for sub in ["gispro_engine", "gpropy"] {
+    for sub in ["magis_engine", "magis"] {
         let _ = std::fs::remove_dir_all(to.join(sub)); // files removed in this version go too
     }
     copy_tree(from, to)?;
@@ -106,7 +106,7 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 /// Apps opened from the Finder or the Dock get a short PATH without Homebrew or pixi, so add the
-/// places they install to (pixi itself, Node.js for GIS Pro Enterprise). Other systems are left as they are.
+/// places they install to (pixi itself, Node.js for Magis Enterprise). Other systems are left as they are.
 fn widen_path() {
     if !cfg!(target_os = "macos") {
         return;
@@ -124,16 +124,16 @@ fn widen_path() {
 }
 
 fn engine_command(dir: &Path, project: Option<&str>) -> Command {
-    let mut cmd = if let Ok(py) = std::env::var("GISPRO_PYTHON") {
+    let mut cmd = if let Ok(py) = std::env::var("MAGIS_PYTHON") {
         let mut c = Command::new(py);
-        c.args(["-m", "gispro_engine.rpc"]);
+        c.args(["-m", "magis_engine.rpc"]);
         c
     } else {
         let mut c = Command::new("pixi");
         c.arg("run")
             .arg("--manifest-path")
             .arg(dir.join("pixi.toml"))
-            .args(["python", "-m", "gispro_engine.rpc"]);
+            .args(["python", "-m", "magis_engine.rpc"]);
         c
     };
     if let Some(p) = project {
@@ -160,7 +160,7 @@ fn start_engine(app: &AppHandle) -> Result<(), String> {
     let project = engine.project.lock().unwrap().clone();
     let mut child = engine_command(&dir, project.as_deref())
         .spawn()
-        .map_err(|e| format!("Could not start the GIS Pro engine in {}: {e}. Install pixi (https://pixi.sh) or set GISPRO_PYTHON.", dir.display()))?;
+        .map_err(|e| format!("Could not start the Magis engine in {}: {e}. Install pixi (https://pixi.sh) or set MAGIS_PYTHON.", dir.display()))?;
     let stdout = child.stdout.take().ok_or("engine has no stdout")?;
     *engine.stdin.lock().unwrap() = child.stdin.take();
     *engine.child.lock().unwrap() = Some(child);
@@ -188,7 +188,7 @@ fn start_engine(app: &AppHandle) -> Result<(), String> {
         }
         // The engine stopped: fail what is waiting, then restart it.
         for (_, tx) in engine.pending.lock().unwrap().drain() {
-            let _ = tx.send(json!({ "error": { "code": -32001, "message": "The GIS Pro engine stopped while working on this. It is restarting." } }));
+            let _ = tx.send(json!({ "error": { "code": -32001, "message": "The Magis engine stopped while working on this. It is restarting." } }));
         }
         *engine.stdin.lock().unwrap() = None;
         if let Some(mut c) = engine.child.lock().unwrap().take() {
@@ -228,16 +228,16 @@ async fn request(engine: &Arc<Engine>, method: String, params: Option<Value>) ->
         let mut guard = engine.stdin.lock().unwrap();
         let Some(stdin) = guard.as_mut() else {
             engine.pending.lock().unwrap().remove(&id);
-            return Err("The GIS Pro engine is starting. Try again in a moment.".into());
+            return Err("The Magis engine is starting. Try again in a moment.".into());
         };
         if let Err(e) = stdin.write_all(line.as_bytes()).and_then(|_| stdin.write_all(b"\n")).and_then(|_| stdin.flush()) {
             engine.pending.lock().unwrap().remove(&id);
-            return Err(format!("Could not reach the GIS Pro engine: {e}"));
+            return Err(format!("Could not reach the Magis engine: {e}"));
         }
     }
     match tokio::time::timeout(timeout_for(&method), rx).await {
         Ok(Ok(v)) => Ok(v),
-        Ok(Err(_)) => Err("The GIS Pro engine stopped.".into()),
+        Ok(Err(_)) => Err("The Magis engine stopped.".into()),
         Err(_) => {
             engine.pending.lock().unwrap().remove(&id);
             Err(format!("{method} timed out"))
@@ -257,10 +257,19 @@ fn engine_restart(app: AppHandle, engine: State<'_, Arc<Engine>>) -> Result<(), 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // settings from before the rename: GISPRO_* environment variables still work, as their MAGIS_* names
+    for (k, v) in std::env::vars() {
+        if let Some(rest) = k.strip_prefix("GISPRO_") {
+            let n = format!("MAGIS_{rest}");
+            if std::env::var_os(&n).is_none() {
+                std::env::set_var(n, v);
+            }
+        }
+    }
     widen_path();
-    // A .gispro path on the command line (file association or `gis-pro path.gispro`) opens at start.
-    let project = std::env::args().skip(1).find(|a| a.to_lowercase().ends_with(".gispro"));
-    // `gis-pro --enterprise`: the GIS Pro Enterprise window, with the portal running on this computer
+    // A .magis path on the command line (file association or `magis path.magis`) opens at start.
+    let project = std::env::args().skip(1).find(|a| { let a = a.to_lowercase(); a.ends_with(".magis") || a.ends_with(".gispro") });
+    // `magis --enterprise`: the Magis Enterprise window, with the portal running on this computer
     let enterprise_mode = std::env::args().any(|a| a == "--enterprise");
     if enterprise_mode {
         enterprise::set_app_id(); // before any window exists
@@ -282,7 +291,7 @@ pub fn run() {
         .setup(move |app| {
             if enterprise_mode {
                 tauri::WebviewWindowBuilder::new(app, "enterprise", tauri::WebviewUrl::App("enterprise.html".into()))
-                    .title("GIS Pro Enterprise")
+                    .title("Magis Enterprise")
                     .inner_size(1280.0, 860.0)
                     .min_inner_size(900.0, 600.0)
                     .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/enterprise.png"))?)?
@@ -355,10 +364,10 @@ pub fn run() {
             _ => {}
         })
         .run(tauri::generate_context!())
-        .expect("error while running GIS Pro");
+        .expect("error while running Magis");
 }
 
-/// `gis-pro --smoke`: start the engine, make a few real calls through the bridge, print them, exit.
+/// `magis --smoke`: start the engine, make a few real calls through the bridge, print them, exit.
 fn smoke(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         let engine = app.state::<Arc<Engine>>().inner().clone();

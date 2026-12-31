@@ -237,5 +237,5 @@ export function snapAt(map: any, layerIds: string[], p: Px, extra: number[][] = 
   return best.ll;
 }
 
-/** Sources GIS Pro can write features to in place. */
+/** Sources Magis can write features to in place. */
 export const writable = (source: string) => /\.(gpkg|gdb|shp|geojson|json|sqlite|db)$/i.test(source.split("|")[0]) || /^(PG|MSSQL):/.test(source);

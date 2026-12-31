@@ -11,7 +11,7 @@ function TokenSteps({ repo }: { repo?: string }) {
     <ol className="steps small">
       <li>Open <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">GitHub → Settings → Fine-grained tokens → Generate new token</a>.</li>
       <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick {repo ? <code>{repo}</code> : "the site's repository"}.</li>
-      <li>Under <b>Permissions → Repository</b>, set <b>Contents</b> to <b>Read and write</b>{" "}(and <b>Pages</b> to <b>Read and write</b> if you want GIS Pro to turn Pages on for you).</li>
+      <li>Under <b>Permissions → Repository</b>, set <b>Contents</b> to <b>Read and write</b>{" "}(and <b>Pages</b> to <b>Read and write</b> if you want Magis to turn Pages on for you).</li>
       <li>Pick an expiry, generate it, and paste it here.</li>
     </ol>
   );
@@ -73,7 +73,7 @@ export function GitHubSitePanel() {
       <h3>Published on GitHub Pages</h3>
       <dl className="meta"><dt>Repository</dt><dd><a href={g.html_url} target="_blank" rel="noopener noreferrer">{g.repo}</a> · branch <code>{g.branch}</code></dd><dt>Public address</dt><dd><a href={g.pages} target="_blank" rel="noopener noreferrer">{g.pages}</a></dd></dl>
       <p>Every change you make here is a commit to the repository, and GitHub Pages rebuilds the site about a minute later. Everything on the site is public{g.private ? " to anyone who can open the Pages address" : ""}.</p>
-      <p className="mute small">See who changed what in the <a href={`${g.html_url}/commits/${g.branch}`} target="_blank" rel="noopener noreferrer">commit history</a>. To update the site's app to a newer GIS Pro, publish from GIS Pro desktop or run <code>npm run github</code>.</p>
+      <p className="mute small">See who changed what in the <a href={`${g.html_url}/commits/${g.branch}`} target="_blank" rel="noopener noreferrer">commit history</a>. To update the site's app to a newer Magis, publish from Magis desktop or run <code>npm run github</code>.</p>
     </section>
   );
 }

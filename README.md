@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/assets/logo.svg" width="96" alt="GIS Pro logo"></p>
+<p align="center"><img src="docs/assets/logo.svg" width="96" alt="Magis logo"></p>
 
-<h1 align="center">GIS Pro</h1>
+<h1 align="center">Magis</h1>
 
 <p align="center"><b>Map the World You Want.</b><br>A free, open source GIS for your desktop and the web.</p>
 
@@ -12,10 +12,10 @@
   <a href="docs/developer-guide.md">Developer guide</a>
 </p>
 
-GIS Pro has two parts:
+Magis has two parts:
 
-* **GIS Pro Desktop** is a full desktop GIS. Analyse, edit and design maps, with an AI agent that plans and runs the work for you.
-* **GIS Pro Enterprise** shares that work as web maps, stories, dashboards and field apps, from your own server or a free GitHub Pages site.
+* **Magis Desktop** is a full desktop GIS. Analyse, edit and design maps, with an AI agent that plans and runs the work for you.
+* **Magis Enterprise** shares that work as web maps, stories, dashboards and field apps, from your own server or a free GitHub Pages site.
 
 It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. Version 0.1.0 is an early release: see [Limitations](#limitations).
 
@@ -41,14 +41,14 @@ The [user guide](docs/user-guide.md) covers every feature in detail.
 
 ## Install
 
-1. **Install [pixi](https://pixi.sh)**, which sets up GIS Pro's mapping engine. In PowerShell:
+1. **Install [pixi](https://pixi.sh)**, which sets up Magis's mapping engine. In PowerShell:
 
    ```powershell
    powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
    ```
 
-2. **Download and run** `GIS Pro_0.1.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/GIS-Pro/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
-3. **Open GIS Pro.** The first start downloads the engine (Python, GDAL and the rest), which takes a few minutes.
+2. **Download and run** `Magis Desktop_0.1.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/GIS-Pro/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
+3. **Open Magis.** The first start downloads the engine (Python, GDAL and the rest), which takes a few minutes.
 
 It needs Windows 10 or 11 (64-bit). The release also has an `.msi` for managed installs. A macOS build for Apple Silicon is in preview and untested. The [release notes](release/RELEASE_NOTES.md) have the details.
 
@@ -60,7 +60,7 @@ You need [pixi](https://pixi.sh), Node.js 20 or later, and Rust (stable). Then:
 cd app; npm install; npx tauri dev
 ```
 
-That starts the app, the web interface and the engine together. `npm run release` in `app` builds the installers, and `cd engine; pixi run test` runs the engine tests. The [developer guide](docs/developer-guide.md) covers browser development, the macOS build, the Python library (`gpropy`) and using GIS Pro as an MCP server.
+That starts the app, the web interface and the engine together. `npm run release` in `app` builds the installers, and `cd engine; pixi run test` runs the engine tests. The [developer guide](docs/developer-guide.md) covers browser development, the macOS build, the Python library (`magis`) and using Magis as an MCP server.
 
 ## How it's built
 
@@ -68,9 +68,9 @@ That starts the app, the web interface and the engine together. `npm run release
 |---|---|---|
 | Shell | `app/src-tauri` | Tauri 2 app in Rust: the window, native dialogs, file associations, and the bridge to the engine. |
 | Interface | `app/src` | TypeScript, React 19 and MapLibre GL 5. |
-| Engine | `engine/gispro_engine` | Python 3.12 on GDAL, GeoPandas, rasterio and shapely, with the 130 tools and the agent. It speaks JSON-RPC to the app. |
-| Python library | `engine/gpropy` | Everything the desktop and Enterprise do, from your own scripts. |
-| MCP server | `engine/gispro_engine/mcp_server.py` | The same tools for Claude Code, Claude Desktop or any MCP client. |
+| Engine | `engine/magis_engine` | Python 3.12 on GDAL, GeoPandas, rasterio and shapely, with the 130 tools and the agent. It speaks JSON-RPC to the app. |
+| Python library | `engine/magis` | Everything the desktop and Enterprise do, from your own scripts. |
+| MCP server | `engine/magis_engine/mcp_server.py` | The same tools for Claude Code, Claude Desktop or any MCP client. |
 | Enterprise | `enterprise` | The portal: a Node server and a React web app. |
 | Website | `docs` | This project's GitHub Pages site, and the guides. |
 
@@ -87,14 +87,14 @@ That starts the app, the web interface and the engine together. `npm run release
 
 ## Where it started
 
-GIS Pro began in January 2024 as a **custom GPT**: a GIS expert assistant for ArcGIS, QGIS, Python, GDAL, PostGIS and spatial analysis. It's still in the GPT Store as [GIS Pro](https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro). Through 2024 it grew with each release: more GIS libraries, better error handling, friendlier conversation starters, shorter answers when people asked for them, and an easter egg.
+Magis began in January 2024 as a **custom GPT** called GIS Pro: a GIS expert assistant for ArcGIS, QGIS, Python, GDAL, PostGIS and spatial analysis. It's still in the GPT Store as [GIS Pro](https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro). Through 2024 it grew with each release: more GIS libraries, better error handling, friendlier conversation starters, shorter answers when people asked for them, and an easter egg.
 
 In December 2026 it became an open **Agent Skill** (`SKILL.md`) for Claude, Claude Code, the Gemini app and other tools that read the skill format, and this repository started planning a desktop app.
 
-That plan is what's here now: **GIS Pro Desktop** and **GIS Pro Enterprise**. The original skill lives on as the desktop agent's GIS expertise, in [`engine/gispro_engine/skill/SKILL.md`](engine/gispro_engine/skill/SKILL.md).
+That plan is what's here now: **Magis Desktop** and **Magis Enterprise**. The original skill lives on as the desktop agent's GIS expertise, in [`engine/magis_engine/skill/SKILL.md`](engine/magis_engine/skill/SKILL.md).
 
 ## License
 
-GIS Pro is open source under the [Apache License 2.0](LICENSE). You can use, change and share it, including commercially, as long as you keep the license and [NOTICE](NOTICE). It's built on open source components such as GDAL, PROJ, MapLibre, React and Tauri, each under its own license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [developer guide](docs/developer-guide.md#third-party-licenses).
+Magis is open source under the [Apache License 2.0](LICENSE). You can use, change and share it, including commercially, as long as you keep the license and [NOTICE](NOTICE). It's built on open source components such as GDAL, PROJ, MapLibre, React and Tauri, each under its own license: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [developer guide](docs/developer-guide.md#third-party-licenses).
 
-If GIS Pro helps you, you can [sponsor its development](https://github.com/sponsors/brandonjgeo).
+If Magis helps you, you can [sponsor its development](https://github.com/sponsors/brandonjgeo).

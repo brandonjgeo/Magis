@@ -1,4 +1,4 @@
-// A web map definition, turned into a MapLibre style. Layers use the same style description as GIS Pro desktop.
+// A web map definition, turned into a MapLibre style. Layers use the same style description as Magis desktop.
 import type maplibregl from "maplibre-gl";
 import { addBasemap, EARTH, FONTS, GLYPHS, TERRAIN_CREDIT, TERRARIUM, type BasemapDef } from "./basemaps";
 import { DASHES, MARKER_BASE, ZERO, arrowImage, markerImage, patternImage, rampN } from "./symbols";

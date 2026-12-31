@@ -1,4 +1,4 @@
-// The loading screen: GIS Pro's logo over quiet contour lines, and a progress bar that follows the
+// The loading screen: Magis's logo over quiet contour lines, and a progress bar that follows the
 // real start-up steps. When everything is ready it asks what to work on: a new project, the one that
 // was open last time, another project, or one of the recent ones.
 import { useEffect, useState } from "react";
@@ -16,7 +16,7 @@ export type Start = {
 };
 type Props = { progress: number; status: string; error?: string | null; done: boolean; hint?: React.ReactNode; start?: Start | null };
 
-export const SKIP_START = "gispro.start.skip";
+export const SKIP_START = "magis.start.skip";
 
 export function Splash({ progress, status, error, done, hint, start }: Props) {
   const [about, setAbout] = useState(false);
@@ -32,11 +32,11 @@ export function Splash({ progress, status, error, done, hint, start }: Props) {
   const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
   const recent = (start?.recent || []).filter((r) => r.path !== start?.current?.path).slice(0, 5);
   return (
-    <div className={"splash" + (start ? " choosing" : "")} role={start ? "dialog" : "status"} aria-live="polite" aria-label={start ? "Choose a project" : "GIS Pro is starting"}>
+    <div className={"splash" + (start ? " choosing" : "")} role={start ? "dialog" : "status"} aria-live="polite" aria-label={start ? "Choose a project" : "Magis is starting"}>
       <div className="contours" aria-hidden="true" />
       <div className="splash-center">
         <img className="logo" src="./logo.svg" width={72} height={72} alt="" />
-        <h1>GIS Pro</h1>
+        <h1>Magis Desktop</h1>
         {!start ? (
           <>
             <div className="sbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
@@ -49,7 +49,7 @@ export function Splash({ progress, status, error, done, hint, start }: Props) {
           <div className="start" aria-busy={start.busy}>
             <div className="start-main">
               <button className="sbtn" disabled={start.busy} onClick={start.onNew}><I n="plus" /><span><b>New project</b><small>An empty map, saved in a folder you choose</small></span></button>
-              <button className="sbtn" disabled={start.busy} onClick={() => start.onOpen()}><I n="folder" /><span><b>Open a project…</b><small>A .gispro project or a .gisprox package</small></span></button>
+              <button className="sbtn" disabled={start.busy} onClick={() => start.onOpen()}><I n="folder" /><span><b>Open a project…</b><small>A .magis project or a .magisx package</small></span></button>
             </div>
             <div className="start-recent">
               <div className="sgrp">Previous projects</div>
@@ -67,7 +67,7 @@ export function Splash({ progress, status, error, done, hint, start }: Props) {
             </div>
             <div className="sfootrow">
               <label className="sskip"><input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} />Next time, open the last project without asking</label>
-              <button type="button" className="sabout" onClick={() => setAbout(true)}><I n="info" size={14} />About GIS Pro</button>
+              <button type="button" className="sabout" onClick={() => setAbout(true)}><I n="info" size={14} />About Magis</button>
             </div>
           </div>
         )}

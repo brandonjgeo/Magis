@@ -35,7 +35,7 @@ export type Msg =
 export type PanelId = "left" | "right" | "sheet" | "toolbar";
 export type Geo = { x: number; y: number; w: number; h: number };
 export type DockState = { mode: "docked" | "float" | "window"; geo?: Geo };
-const DOCK_KEY = "gispro.docks";
+const DOCK_KEY = "magis.docks";
 function loadDocks(): { docks: Record<PanelId, DockState>; sheetH: number } {
   const d: Record<PanelId, DockState> = { left: { mode: "docked" }, right: { mode: "docked" }, sheet: { mode: "docked" }, toolbar: { mode: "docked" } };
   try {
@@ -109,7 +109,7 @@ export type State = {
 
 let state: State = {
   ready: false, engineError: null, project: null, org: null, crsInfo: null, tools: [],
-  theme: (localStorage.getItem("gispro.theme") as "light" | "dark") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+  theme: (localStorage.getItem("magis.theme") as "light" | "dark") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
   leftOpen: true, leftTab: "layers", right: "tools", toolTab: "tools", view: "map", scene: false, teamStatus: null, exaggeration: 1.5, globe: false, mapTool: "select", measureMode: "distance",
   sheet: null, current: null, picked: [], feature: null, popover: null, ctxMenu: null, dialog: null, pick: null, georef: null,
   agentSettings: false,

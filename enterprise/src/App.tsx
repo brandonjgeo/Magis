@@ -20,7 +20,7 @@ const PortfolioApp = lazy(() => import("./apps/PortfolioApp"));
 const LayerApp = lazy(() => import("./apps/LayerApp"));
 const FieldApp = lazy(() => import("./apps/FieldApp"));
 
-const DARK_KEY = "gispro.enterprise.dark";
+const DARK_KEY = "magis.enterprise.dark";
 
 async function boot() {
   try {
@@ -214,7 +214,7 @@ function Setup() {
     <main className="setup">
       <form className="setupcard" onSubmit={(e) => { e.preventDefault(); go_(); }}>
         <span className="mark big"><I n="globe" size={28} /></span>
-        <h1>Set up GIS Pro Enterprise</h1>
+        <h1>Set up Magis Enterprise</h1>
         <p className="mute">Name your organization and create the first administrator. You can add viewers, creators and more administrators next.</p>
         <label className="f">Organization name<input autoFocus placeholder="Your organization's name" value={f.org_name} onChange={up("org_name")} /></label>
         <label className="f">Your name<input autoComplete="name" value={f.name} onChange={up("name")} /></label>

@@ -1,4 +1,4 @@
-// Teams and GIS Pro projects worked on together: node --test server/test/
+// Teams and Magis projects worked on together: node --test server/test/
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import { createServer } from "../server.mjs";
 
 let srv, base, dir;
 const PW = "correct-horse-1";
-// a .gisprox is a zip: these bytes only need the zip signature for the portal
+// a .magisx is a zip: these bytes only need the zip signature for the portal
 const pkg = (s) => Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.from(s)]);
 
 async function call(method, p, { token, body, raw } = {}) {
@@ -25,7 +25,7 @@ async function call(method, p, { token, body, raw } = {}) {
 
 let admin, ana, ben, vic, out, anaId, benId, vicId, outId;
 before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-teams-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-teams-"));
   fs.mkdirSync(path.join(dir, "dist"));
   fs.writeFileSync(path.join(dir, "dist", "index.html"), "<!doctype html>");
   srv = createServer({ dataDir: path.join(dir, "data"), distDir: path.join(dir, "dist") });

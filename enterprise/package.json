@@ -1,10 +1,10 @@
 {
-  "name": "gispro-enterprise",
+  "name": "magis-enterprise",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "license": "Apache-2.0",
-  "description": "GIS Pro Enterprise: web maps, stories, dashboards and portfolios for your organization.",
+  "description": "Magis Enterprise: web maps, stories, dashboards and portfolios for your organization.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && npm run build:ai",

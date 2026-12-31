@@ -22,7 +22,7 @@ async function call(method, p, { token, body } = {}) {
   return { status: r.status, body: j };
 }
 before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-ai-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-ai-"));
   fs.mkdirSync(path.join(dir, "dist"));
   fs.writeFileSync(path.join(dir, "dist", "index.html"), "<!doctype html><title>t</title>");
   srv = createServer({ dataDir: path.join(dir, "data"), distDir: path.join(dir, "dist"), aiClient: fake, env: {} });

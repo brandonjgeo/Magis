@@ -1,5 +1,5 @@
 // The desktop installer bundles the portal server from tauri.conf.json's resources. Every file the
-// server imports must be in them, or an installed GIS Pro Enterprise can't start.
+// server imports must be in them, or an installed Magis Enterprise can't start.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -32,7 +32,7 @@ test("the installer bundles every module the portal server imports", { skip: !fs
   assert.deepEqual(missing, []);
 });
 
-// GIS Pro's launcher may pass the server's path as \\?\C:\... (Tauri's resource folder). The server must
+// Magis's launcher may pass the server's path as \\?\C:\... (Tauri's resource folder). The server must
 // still see it was started as a script and start, not quietly exit.
 test("the server starts when given a \\\\?\\ path", { skip: process.platform !== "win32" }, async () => {
   const { spawn } = await import("node:child_process");

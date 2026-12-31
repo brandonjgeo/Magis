@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "GIS Pro",
+  "productName": "Magis Desktop",
   "version": "0.1.0",
-  "identifier": "com.gispro.desktop",
+  "identifier": "com.magis.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "GIS Pro",
+        "title": "Magis Desktop",
         "width": 1440,
         "height": 900,
         "minWidth": 960,
@@ -39,15 +39,15 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "../../engine/gispro_engine": "engine/gispro_engine",
-      "../../engine/gpropy": "engine/gpropy",
+      "../../engine/magis_engine": "engine/magis_engine",
+      "../../engine/magis": "engine/magis",
       "../../engine/pixi.toml": "engine/pixi.toml",
       "../../engine/pyproject.toml": "engine/pyproject.toml",
       "../../engine/pixi.lock": "engine/pixi.lock",
       "../../enterprise/dist": "site-app",
       "../../enterprise/server/*.mjs": "enterprise/server/",
       "../../enterprise/shared/*.mjs": "enterprise/shared/",
-      "icons/enterprise.ico": "enterprise/gis-pro-enterprise.ico",
+      "icons/enterprise.ico": "enterprise/magis-enterprise.ico",
       "../../LICENSE": "LICENSE",
       "../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
       "../../NOTICE": "NOTICE"
@@ -55,10 +55,11 @@
     "fileAssociations": [
       {
         "ext": [
+          "magis",
           "gispro"
         ],
-        "name": "GIS Pro project",
-        "description": "GIS Pro project",
+        "name": "Magis project",
+        "description": "Magis project",
         "role": "Editor"
       }
     ],
@@ -69,6 +70,6 @@
     },
     "license": "Apache-2.0",
     "licenseFile": "../../LICENSE",
-    "copyright": "Copyright (C) 2026 GIS Pro contributors. Apache-2.0."
+    "copyright": "Copyright (C) 2026 Magis contributors. Apache-2.0."
   }
 }

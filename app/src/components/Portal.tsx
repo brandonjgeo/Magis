@@ -1,4 +1,4 @@
-// GIS Pro Enterprise from the desktop: sign in to a portal or connect a GitHub Pages site,
+// Magis Enterprise from the desktop: sign in to a portal or connect a GitHub Pages site,
 // publish the map or a layer, add published content back to a map.
 import { useEffect, useState } from "react";
 import { call } from "../engine";
@@ -36,7 +36,7 @@ function SignIn({ st, onDone }: { st: Status | null; onDone: (s: Status) => void
   const insecure = /^http:\/\//i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(url);
   return (
     <>
-      <p className="desc">Sign in to your organization's GIS Pro Enterprise portal. GIS Pro remembers the address and username, never the password.</p>
+      <p className="desc">Sign in to your organization's Magis Enterprise portal. Magis remembers the address and username, never the password.</p>
       <label className="f">Portal address<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://gis.example.org" /></label>
       <div className="g2">
         <label className="f">Username<input value={user} autoComplete="username" onChange={(e) => setUser(e.target.value)} /></label>
@@ -72,7 +72,7 @@ function GitHubConnect({ st, onDone }: { st: Status | null; onDone: (s: Status) 
       <label className="f">Repository<input value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/name or https://github.com/owner/name" /></label>
       <div className="f">GitHub token
         <div className="row" style={{ gap: 14, minHeight: 30, fontWeight: 400 }}>
-          <label className="row" style={{ gap: 6, cursor: "pointer" }}><input type="radio" checked={how === "paste"} onChange={() => setHow("paste")} />Paste it (kept in memory until GIS Pro closes)</label>
+          <label className="row" style={{ gap: 6, cursor: "pointer" }}><input type="radio" checked={how === "paste"} onChange={() => setHow("paste")} />Paste it (kept in memory until Magis closes)</label>
           <label className="row" style={{ gap: 6, cursor: "pointer" }}><input type="radio" checked={how === "env"} onChange={() => setHow("env")} />From an environment variable</label>
         </div>
         {how === "paste"
@@ -84,10 +84,10 @@ function GitHubConnect({ st, onDone }: { st: Status | null; onDone: (s: Status) 
         <ol style={{ margin: "6px 0 0 18px", padding: 0 }}>
           <li>On GitHub, open Settings, Developer settings, Fine-grained tokens, Generate new token (<a href={TOKEN_URL} target="_blank" rel="noopener noreferrer">open it</a>).</li>
           <li>Repository access: Only select repositories, and pick this repository.</li>
-          <li>Permissions: Contents, Read and write. Add Pages, Read and write, so GIS Pro can turn Pages on for you.</li>
+          <li>Permissions: Contents, Read and write. Add Pages, Read and write, so Magis can turn Pages on for you.</li>
         </ol>
       </details>
-      <p className="desc"><small>GIS Pro saves the repository name, never the token.</small></p>
+      <p className="desc"><small>Magis saves the repository name, never the token.</small></p>
       {msg && <p className="desc" style={{ color: "var(--danger, #d92d20)" }}>{msg}</p>}
       <div className="acts">
         <button className="btn" type="button" onClick={close}>Cancel</button>
@@ -111,9 +111,9 @@ function SetupSite({ st, onDone }: { st: Status; onDone: (s: Status) => void }) 
   }
   return (
     <>
-      <p className="desc"><b>{st.github_repo}</b> doesn't have a GIS Pro site yet. Setting it up adds the GIS Pro web app to the repository and turns on GitHub Pages, so the site will be at <b>{st.pages}</b>. You only do this once.</p>
+      <p className="desc"><b>{st.github_repo}</b> doesn't have a Magis site yet. Setting it up adds the Magis web app to the repository and turns on GitHub Pages, so the site will be at <b>{st.pages}</b>. You only do this once.</p>
       <label className="f">Site name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your organization's name" /></label>
-      {!st.site_app && <p className="desc" style={{ color: "var(--danger, #d92d20)" }}>The GIS Pro site app isn't included with this copy of GIS Pro.</p>}
+      {!st.site_app && <p className="desc" style={{ color: "var(--danger, #d92d20)" }}>The Magis site app isn't included with this copy of Magis.</p>}
       {msg && <p className="desc" style={{ color: "var(--danger, #d92d20)" }}>{msg}</p>}
       <div className="acts">
         <button className="btn" type="button" onClick={close}>Cancel</button>
@@ -132,7 +132,7 @@ function Connect({ st, onDone, prefer }: { st: Status | null; onDone: (s: Status
     <>
       <div className="seg" style={{ margin: "0 0 10px" }}>
         <button type="button" aria-pressed={to === "github"} onClick={() => setTo("github")}>GitHub Pages</button>
-        <button type="button" aria-pressed={to === "portal"} onClick={() => setTo("portal")}>GIS Pro Enterprise portal</button>
+        <button type="button" aria-pressed={to === "portal"} onClick={() => setTo("portal")}>Magis Enterprise portal</button>
       </div>
       {to === "github" ? <GitHubConnect st={st} onDone={signedIn} /> : <SignIn st={st} onDone={signedIn} />}
     </>
@@ -143,7 +143,7 @@ function Who({ st, onOut }: { st: Status; onOut: () => void }) {
   return (
     <div className="row" style={{ minHeight: 40, gap: 10 }}>
       <I n="globe" />
-      <span style={{ flex: 1 }}><b>{st.org || "GIS Pro Enterprise"}</b><small>{st.user?.name} ({st.user?.role}) · {st.kind === "github" ? `${st.github_repo} on GitHub Pages` : st.url.replace(/^https?:\/\//, "")}</small></span>
+      <span style={{ flex: 1 }}><b>{st.org || "Magis Enterprise"}</b><small>{st.user?.name} ({st.user?.role}) · {st.kind === "github" ? `${st.github_repo} on GitHub Pages` : st.url.replace(/^https?:\/\//, "")}</small></span>
       <button className="btn" type="button" onClick={async () => onOut()}>Sign out</button>
     </div>
   );
@@ -164,7 +164,7 @@ function AccessPick({ v, set: setV }: { v: string; set: (a: string) => void }) {
   );
 }
 
-/** Share > Publish to GIS Pro Enterprise. data.layer publishes one layer as a hosted layer. */
+/** Share > Publish to Magis Enterprise. data.layer publishes one layer as a hosted layer. */
 export function PublishDialog({ layer }: { layer?: string }) {
   const [st, setSt] = usePortal();
   const p = useStore((s) => s.project);
@@ -244,7 +244,7 @@ export function PublishDialog({ layer }: { layer?: string }) {
   );
 }
 
-/** Add data > GIS Pro Enterprise: web maps and hosted layers from the portal. */
+/** Add data > Magis Enterprise: web maps and hosted layers from the portal. */
 export function PortalAdd() {
   const [st, setSt] = usePortal();
   const [type, setType] = useState("webmap");
@@ -290,17 +290,17 @@ export function PortalAdd() {
   );
 }
 
-/** Profile > GIS Pro Enterprise > Sign in. */
+/** Profile > Magis Enterprise > Sign in. */
 export function PortalSignIn({ then }: { then?: string }) {
   const [st, setSt] = usePortal();
-  if (!st) return <Dlg title="GIS Pro Enterprise"><p className="desc">Checking…</p></Dlg>;
+  if (!st) return <Dlg title="Magis Enterprise"><p className="desc">Checking…</p></Dlg>;
   const done = (s: Status) => {
     setSt(s);
     if (!s.signed_in) return;
-    toast(`Signed in to ${s.org || "GIS Pro Enterprise"} as ${s.user?.name}`);
+    toast(`Signed in to ${s.org || "Magis Enterprise"} as ${s.user?.name}`);
     set({ modal: null, ...(then === "team" ? { right: "team" as const } : {}), portal: s } as any);
   };
-  return <Dlg title="Sign in to GIS Pro Enterprise" wide>{st.signed_in ? <><Who st={st} onOut={async () => { const s = await call<Status>("portal.sign_out"); setSt(s); set({ portal: s } as any); }} /><div className="acts"><button className="btn pri" onClick={close}>Done</button></div></> : <>{then === "team" && <p className="desc">Teams work with your organization's GIS Pro Enterprise portal. A GitHub Pages site can publish maps, but it has no teams.</p>}<Connect st={st} onDone={done} prefer={then === "team" ? "portal" : undefined} /></>}</Dlg>;
+  return <Dlg title="Sign in to Magis Enterprise" wide>{st.signed_in ? <><Who st={st} onOut={async () => { const s = await call<Status>("portal.sign_out"); setSt(s); set({ portal: s } as any); }} /><div className="acts"><button className="btn pri" onClick={close}>Done</button></div></> : <>{then === "team" && <p className="desc">Teams work with your organization's Magis Enterprise portal. A GitHub Pages site can publish maps, but it has no teams.</p>}<Connect st={st} onDone={done} prefer={then === "team" ? "portal" : undefined} /></>}</Dlg>;
 }
 
 export function sharePortalLayer(id: string) { set({ modal: { kind: "publish", data: { layer: id } } }); }

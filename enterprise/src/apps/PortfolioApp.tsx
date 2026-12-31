@@ -153,7 +153,7 @@ export default function PortfolioApp({ id, edit }: { id: string; edit: boolean }
         ))}
         {editing && <div className="paddsec">{SECTIONS.map(([t, ic, l]) => <button key={t} className="btn sm" onClick={() => addS(t)}><I n={ic} size={15} />{l}</button>)}</div>}
       </div>
-      <footer className="pfoot">{pr.name} · Portfolio on GIS Pro Enterprise <Views n={item.views} /></footer>
+      <footer className="pfoot">{pr.name} · Portfolio on Magis Enterprise <Views n={item.views} /></footer>
       {proj && <ProjectDialog p={p} at={proj} onClose={() => setProj(null)} onSave={(sections) => { ch({ ...p, sections }); setProj(null); }} />}
       {share && <ShareDialog it={item} onClose={() => setShare(false)} onSave={async (x) => { try { setItem(await api.updateItem(item.id, x)); setShare(false); toast("Sharing updated"); } catch (e) { err(e); } }} />}
       {themeOpen && <PortTheme t={p.theme} onClose={() => setThemeOpen(false)} onChange={(theme) => ch({ ...p, theme })} />}

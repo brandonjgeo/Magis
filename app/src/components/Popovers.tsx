@@ -29,7 +29,7 @@ export function ProfilePop() {
   const go = (hash: string) => { set({ popover: null }); call("portal.open", { link: `${base}/${hash}` }).catch((e) => toast(e.message)); };
   const ROLE: Record<string, string> = { viewer: "Viewer", creator: "Creator", admin: "Administrator" };
   const role = st?.user?.role;
-  // GIS Pro Enterprise installed on this computer (setup's "GIS Pro Enterprise" option)
+  // Magis Enterprise installed on this computer (setup's "Magis Enterprise" option)
   const [local, setLocal] = useState<{ installed: boolean; running: boolean; url: string } | null>(null);
   useEffect(() => {
     if (!inTauri) return;
@@ -37,7 +37,7 @@ export function ProfilePop() {
   }, []);
   const openLocal = async () => {
     set({ popover: null });
-    try { const { invoke } = await import("@tauri-apps/api/core"); await invoke("open_local_enterprise"); toast("Opening GIS Pro Enterprise on this computer…"); }
+    try { const { invoke } = await import("@tauri-apps/api/core"); await invoke("open_local_enterprise"); toast("Opening Magis Enterprise on this computer…"); }
     catch (e: any) { toast(String(e?.message || e)); }
   };
   return (
@@ -49,7 +49,7 @@ export function ProfilePop() {
       <button className="row" onClick={() => open("account")}><I n="user" /><span><b>Edit profile</b><small>Name, picture and role</small></span></button>
       <button className="row" onClick={async () => { set({ popover: null }); const { resetDocks } = await import("../dock"); resetDocks(); }}><I n="side" /><span><b>Reset panel positions</b><small>Dock the toolbar, Contents, side pane and table back in place</small></span></button>
       <button className="row" onClick={() => { set({ popover: null, right: "ai", agentSettings: true }); }}><I n="spark" /><span><b>Agent settings</b><small>Model, MCP connections, what the agent can see</small></span></button>
-      <button className="row" onClick={() => { set({ popover: null, right: "ext" }); }}><I n="box" /><span><b>Extensions</b><small>Turn parts of GIS Pro on or off, add toolboxes</small></span></button>
+      <button className="row" onClick={() => { set({ popover: null, right: "ext" }); }}><I n="box" /><span><b>Extensions</b><small>Turn parts of Magis on or off, add toolboxes</small></span></button>
       <div className="row" style={{ cursor: "default" }}><I n={theme === "dark" ? "moon" : "sun"} /><span><b>Appearance</b></span>
         <div className="seg" role="group" aria-label="Appearance" style={{ marginLeft: "auto" }}>
           <button aria-pressed={theme !== "dark"} onClick={() => set({ theme: "light" })}>Light</button>
@@ -57,22 +57,22 @@ export function ProfilePop() {
         </div>
       </div>
       <hr />
-      <div className="grp">GIS Pro Enterprise</div>
+      <div className="grp">Magis Enterprise</div>
       {inPortal ? (
         <>
-          <button className="row" onClick={() => go("#/")} title="Open the portal in your browser"><I n="globe" /><span><b>{st.org || (gh ? st.github_repo : "GIS Pro Enterprise")}</b><small>{gh ? `GitHub Pages site · ${st.github_repo}` : `${st.user?.name} · ${ROLE[role] || role} · ${String(st.url).replace(/^https?:\/\//, "")}`}</small></span><I n="popout" size={13} /></button>
+          <button className="row" onClick={() => go("#/")} title="Open the portal in your browser"><I n="globe" /><span><b>{st.org || (gh ? st.github_repo : "Magis Enterprise")}</b><small>{gh ? `GitHub Pages site · ${st.github_repo}` : `${st.user?.name} · ${ROLE[role] || role} · ${String(st.url).replace(/^https?:\/\//, "")}`}</small></span><I n="popout" size={13} /></button>
           {role !== "viewer" && <button className="row" onClick={() => open("publish")}><I n="stack" /><span><b>Publish to the portal</b><small>This map as a web map, with hosted layers, for stories and dashboards</small></span></button>}
           <button className="row" onClick={() => go(role !== "viewer" ? "#/content" : "#/gallery")}><I n="mapf" /><span><b>Web maps and apps</b><small>{role !== "viewer" ? "Make stories, dashboards and portfolios from what you publish" : "Maps, stories and dashboards shared with you"}</small></span><I n="popout" size={13} /></button>
           {!gh && <button className="row" onClick={() => go(role === "admin" ? "#/org/members" : "#/account")}><I n="lock" /><span><b>{role === "admin" ? "Accounts and roles" : "Your account"}</b><small>{role === "admin" ? "Add members, set Viewer, Creator or Administrator, reset passwords" : "Name, picture and password on the portal"}</small></span><I n="popout" size={13} /></button>}
         </>
       ) : (
-        <button className="row" onClick={() => open("portal")}><I n="lock" /><span><b>Sign in to GIS Pro Enterprise</b><small>Your organization's portal, or a GitHub Pages site: publish, accounts and roles</small></span></button>
+        <button className="row" onClick={() => open("portal")}><I n="lock" /><span><b>Sign in to Magis Enterprise</b><small>Your organization's portal, or a GitHub Pages site: publish, accounts and roles</small></span></button>
       )}
       {/* once signed in to a portal, starting the local one is beside the point */}
-      {local?.installed && !inPortal && <button className="row" onClick={openLocal}><I n="stack" /><span><b>GIS Pro Enterprise on this computer</b><small>{local.running ? `Running at ${local.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Start the local portal: accounts, roles, teams, web maps and apps"}</small></span><I n="popout" size={13} /></button>}
+      {local?.installed && !inPortal && <button className="row" onClick={openLocal}><I n="stack" /><span><b>Magis Enterprise on this computer</b><small>{local.running ? `Running at ${local.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Start the local portal: accounts, roles, teams, web maps and apps"}</small></span><I n="popout" size={13} /></button>}
       <button className="row" onClick={() => set({ popover: null, right: "team" })}><I n="people" /><span><b>Share with team</b><small>{team ? `${team.title} · ${team.editing ? "you're editing" : "read-only"}` : inPortal && !gh ? "Publish this project to the portal as a shared project your team can open and edit" : "Share this project with your team, in a shared folder or on the portal"}</small></span></button>
-      {inPortal && <button className="row" onClick={async () => { const x = await call<any>("portal.sign_out").catch(() => null); if (x) { setPs(x); set({ portal: x } as any); } toast("Signed out of GIS Pro Enterprise"); }}><I n="x" /><span><b>Sign out</b><small>{gh ? "Forget the GitHub token" : "End this portal sign-in on this computer"}</small></span></button>}
-      <p className="note" style={{ padding: "0 8px 4px" }}>GIS Pro is open source. Nothing leaves this computer until you publish or share with a team.</p>
+      {inPortal && <button className="row" onClick={async () => { const x = await call<any>("portal.sign_out").catch(() => null); if (x) { setPs(x); set({ portal: x } as any); } toast("Signed out of Magis Enterprise"); }}><I n="x" /><span><b>Sign out</b><small>{gh ? "Forget the GitHub token" : "End this portal sign-in on this computer"}</small></span></button>}
+      <p className="note" style={{ padding: "0 8px 4px" }}>Magis is open source. Nothing leaves this computer until you publish or share with a team.</p>
     </div>
   );
 }
@@ -121,16 +121,16 @@ export function ProjectMenu() {
   async function template() {
     close();
     const { pickFile } = await import("../engine");
-    const path = await pickFile({ title: "Save template as", save: true, filters: [{ name: "GIS Pro project", extensions: ["gispro"] }] });
+    const path = await pickFile({ title: "Save template as", save: true, filters: [{ name: "Magis project", extensions: ["magis"] }] });
     if (!path) return;
-    try { await call("project.template", { path: /\.gispro$/i.test(path) ? path : path + ".gispro" }); toast("Saved as a project template"); } catch (e: any) { toast(e.message); }
+    try { await call("project.template", { path: /\.magis$/i.test(path) ? path : path + ".magis" }); toast("Saved as a project template"); } catch (e: any) { toast(e.message); }
   }
   return (
     <div className="pop glass" id="projm" onClick={(e) => e.stopPropagation()}>
       <div className="grp">{fileName}</div>
       <button className="row" onClick={() => { close(); saveProject(); }}><I n="save" /><span><b>Save</b></span><span className="kbd">Ctrl S</span></button>
       <button className="row" onClick={() => { close(); saveProject(true); }}><I n="save" /><span><b>Save as</b><small>New name or folder</small></span></button>
-      <button className="row" onClick={pkg}><I n="box" /><span><b>Package project</b><small>The project folder and all its data in one .gisprox file</small></span></button>
+      <button className="row" onClick={pkg}><I n="box" /><span><b>Package project</b><small>The project folder and all its data in one .magisx file</small></span></button>
       <button className="row" onClick={() => { close(); collectData(); }}><I n="folder" /><span><b>Collect data into project folder</b><small>Copy data from elsewhere into the folder, for offline use</small></span></button>
       <button className="row" onClick={template}><I n="stack" /><span><b>Save as template</b></span></button>
       <hr />

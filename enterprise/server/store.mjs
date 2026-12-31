@@ -1,11 +1,11 @@
-// GIS Pro Enterprise storage: JSON files in a data folder. No database to install.
+// Magis Enterprise storage: JSON files in a data folder. No database to install.
 //   data/org.json            organization name, theme and home page
 //   data/users.json          accounts (scrypt password hashes, never plain passwords)
 //   data/sessions.json       sign-in sessions (only a SHA-256 of each token is kept)
 //   data/items/<id>.json     content items: webmap, story, dashboard, portfolio, layer
 //   data/layers/<id>.geojson hosted layer features
 //   data/teams.json          teams: members who share content and work on projects together
-//   data/projects/<id>/v<n>.gisprox  versions of GIS Pro projects shared with a team
+//   data/projects/<id>/v<n>.magisx  versions of Magis projects shared with a team
 //   data/files/<name>        uploaded images, and photos and documents attached to field app submissions
 //   data/activity.log        one JSON line per change
 import { findSecrets } from "../shared/secrets.mjs";
@@ -27,14 +27,14 @@ export const ATTACH_TYPES = {
   mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", mp4: "video/mp4", mov: "video/quicktime", zip: "application/zip",
 };
 const VIEW_DAYS = 120; // daily view counts kept per item
-/** A GIS Pro project edit lock nobody has touched for this long can be taken over. */
+/** A Magis project edit lock nobody has touched for this long can be taken over. */
 export const STALE_MS = 15 * 60e3;
 const KEEP_VERSIONS = 30;
 export const ACCESS = ["private", "org", "public"];
 const SESSION_DAYS = 14;
 
 export const DEFAULT_ORG = {
-  name: "GIS Pro Enterprise",
+  name: "Magis Enterprise",
   tagline: "Maps, stories and dashboards from our GIS team",
   logo: "",
   show_logo: true, // off: the header shows the name alone, with no logo or mark
@@ -271,7 +271,7 @@ export class Store {
   }
 
   // ------------------------------------------------------------------ teams
-  // A team is a group of members who share content and work on GIS Pro projects together.
+  // A team is a group of members who share content and work on Magis projects together.
   // Items shared with a team can be seen by all its members and changed by its creators.
   teamById(tid) { return this.teams.find((t) => t.id === tid) || null; }
   teamSummary(t) {
@@ -376,7 +376,7 @@ export class Store {
     return ids;
   }
   #access(a, type) {
-    if (type === "project" && a === "public") throw httpError(400, "GIS Pro projects can be shared with teams or the organization, not made public.");
+    if (type === "project" && a === "public") throw httpError(400, "Magis projects can be shared with teams or the organization, not made public.");
     const v = ACCESS.includes(a) ? a : type === "project" ? "private" : this.org.settings.default_access || "private";
     if (v === "public" && this.org.settings.allow_public === false) throw httpError(403, "Public sharing is turned off for this organization.");
     return v;
@@ -578,7 +578,7 @@ export class Store {
         temporary: this.users.filter((u) => u.must_change_password && !u.disabled).map(member),
         admins: this.users.filter((u) => u.role === "admin" && !u.disabled).length,
       },
-      sign_ins: { total: count((a) => a.action === "sign-in"), failed: count((a) => a.action === "sign-in-failed"), desktop: count((a) => a.action === "sign-in" && a.client === "gispro-desktop"),
+      sign_ins: { total: count((a) => a.action === "sign-in"), failed: count((a) => a.action === "sign-in-failed"), desktop: count((a) => a.action === "sign-in" && a.client === "magis-desktop"),
         by_day: perDay((a) => a.action === "sign-in"), failed_by_user: Object.entries(log.filter((a) => a.action === "sign-in-failed").reduce((o, a) => ((o[a.target || "?"] = (o[a.target || "?"] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).slice(0, 8) },
       content: { total: items.length, created: count((a) => a.action === "item-created"), deleted: count((a) => a.action === "item-deleted"),
         by_type: items.reduce((o, it) => ((o[it.type] = (o[it.type] || 0) + 1), o), {}), by_access: items.reduce((o, it) => ((o[it.access] = (o[it.access] || 0) + 1), o), {}),
@@ -594,7 +594,7 @@ export class Store {
     };
   }
 
-  // ------------------------------------------------------------------ GIS Pro projects
+  // ------------------------------------------------------------------ Magis projects
   // One person edits a project at a time; everyone else opens it read-only. Each share is a new version.
   projectInfo(it) {
     const d = it.data || {};
@@ -604,7 +604,7 @@ export class Store {
     return { version: last?.v || 0, versions: v.length, saved_by: last?.by_name || null, saved: last?.at || null, note: last?.note || "",
       size: last?.size || 0, contents: last?.contents || null, editing: e ? { ...e, stale: Date.now() - Date.parse(e.heartbeat) > STALE_MS } : null, layers: d.layers ?? null, crs: d.crs || null };
   }
-  /** What a .gisprox package holds, grouped by top-level file or folder, from the zip's central directory. */
+  /** What a .magisx package holds, grouped by top-level file or folder, from the zip's central directory. */
   static packageContents(buf) {
     try {
       let e = buf.length - 22;
@@ -626,16 +626,16 @@ export class Store {
         t.files++; t.size += size;
         top.set(key, t);
       }
-      const list = [...top.values()].sort((a, b) => (a.name.endsWith(".gispro") ? -1 : 0) - (b.name.endsWith(".gispro") ? -1 : 0) || Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name));
+      const list = [...top.values()].sort((a, b) => (/\.(magis|gispro)$/i.test(a.name) ? -1 : 0) - (/\.(magis|gispro)$/i.test(b.name) ? -1 : 0) || Number(b.folder) - Number(a.folder) || a.name.localeCompare(b.name));
       return { files, unpacked: list.reduce((s, t) => s + t.size, 0), top: list.slice(0, 60) };
     } catch { return null; }
   }
   projectFile(iid, v) {
     if (!/^[A-Za-z0-9]+$/.test(iid) || !Number.isInteger(v) || v < 1) return null;
-    return path.join(this.dir, "projects", iid, `v${v}.gisprox`);
+    return path.join(this.dir, "projects", iid, `v${v}.magisx`);
   }
   addVersion(it, u, buf, note = "", meta = {}) {
-    if (!buf?.length || buf[0] !== 0x50 || buf[1] !== 0x4b) throw httpError(400, "Send the project as a .gisprox package.");
+    if (!buf?.length || buf[0] !== 0x50 || buf[1] !== 0x4b) throw httpError(400, "Send the project as a .magisx package.");
     const d = (it.data ||= {});
     const v = (d.versions ||= []);
     const e = d.editing;
@@ -653,7 +653,7 @@ export class Store {
     this.#saveItem(it);
     return v[v.length - 1];
   }
-  startEditing(it, u, { take_over = false, client = "GIS Pro desktop" } = {}) {
+  startEditing(it, u, { take_over = false, client = "Magis desktop" } = {}) {
     const d = (it.data ||= {});
     const e = d.editing;
     if (e && e.uid !== u.id) {

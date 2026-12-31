@@ -1,8 +1,8 @@
-; "Uninstall GIS Pro.exe": shipped beside the setup program in the release bundle.
-; Finds GIS Pro on this computer (installed by the setup .exe or by the .msi) and starts its uninstaller.
+; "Uninstall Magis Desktop.exe": shipped beside the setup program in the release bundle.
+; Finds Magis on this computer (installed by the setup .exe or by the .msi) and starts its uninstaller.
 ; Build: node scripts/make-uninstaller.cjs (run by npm run release).
 Unicode true
-!define NAME "GIS Pro"
+!define NAME "Magis Desktop"
 !define UK "Software\Microsoft\Windows\CurrentVersion\Uninstall"
 
 Name "Uninstall ${NAME}"
@@ -15,7 +15,7 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${NAME}"
 VIAddVersionKey "FileDescription" "Uninstall ${NAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "Copyright (C) 2026 GIS Pro contributors. Apache-2.0."
+VIAddVersionKey "LegalCopyright" "Copyright (C) 2026 Magis contributors. Apache-2.0."
 
 ; an .msi install: look for its entry by name; it is removed with msiexec /x {product code}
 !macro FindMsi ROOT
@@ -48,7 +48,7 @@ Section
   MessageBox MB_OK|MB_ICONINFORMATION "${NAME} isn't installed on this computer, so there's nothing to uninstall."
   Quit
   found:
-  ; the uninstaller asks to confirm, and offers to close GIS Pro if it is running
+  ; the uninstaller asks to confirm, and offers to close Magis if it is running
   ClearErrors
   Exec '$0'
   IfErrors 0 +2

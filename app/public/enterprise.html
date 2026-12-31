@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GIS Pro Enterprise</title>
-<!-- The GIS Pro Enterprise window shows this while the portal on this computer starts, then opens it. -->
+<title>Magis Enterprise</title>
+<!-- The Magis Enterprise window shows this while the portal on this computer starts, then opens it. -->
 <style>
   html,body{margin:0;height:100%;font:14px/1.45 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;color:#eaf6ee;
     background:radial-gradient(130% 100% at 50% 42%,#0f2c20 0%,#0a2018 55%,#071610 100%);overflow:hidden}
-  /* the same static contour lines as the GIS Pro loading screen, in green */
+  /* the same static contour lines as the Magis loading screen, in green */
   .contours{position:fixed;inset:0;background:#9fd8b2;opacity:.18;
     -webkit-mask:url(contours.svg) center/cover no-repeat;mask:url(contours.svg) center/cover no-repeat}
   main{position:relative;height:100%;display:grid;place-items:center;text-align:center}
@@ -28,7 +28,7 @@
 <div class="contours" aria-hidden="true"></div>
 <main><div class="in">
   <img src="enterprise-logo.svg" width="72" height="72" alt="">
-  <h1>GIS Pro Enterprise</h1>
+  <h1>Magis Enterprise</h1>
   <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
   <p id="msg" role="status">Starting the portal on this computer…</p>
   <pre id="log" class="hide"></pre>
@@ -41,20 +41,20 @@
   var STEP = { idle: 10, installing: 30, starting: 65 };
   function step(n) { fill.style.width = n + "%"; bar.setAttribute("aria-valuenow", n); }
   var WORDS = {
-    installing: "Setting up Node.js for GIS Pro Enterprise. The first time takes a minute or two…",
+    installing: "Setting up Node.js for Magis Enterprise. The first time takes a minute or two…",
     starting: "Starting the portal on this computer…",
     idle: "Starting the portal on this computer…",
   };
   function check() {
-    if (!T) { msg.textContent = "Open this page from the GIS Pro Enterprise shortcut."; return; }
+    if (!T) { msg.textContent = "Open this page from the Magis Enterprise shortcut."; return; }
     T.invoke("enterprise_status").then(function (s) {
       if (s.state === "running") { msg.textContent = "Opening…"; step(100); location.replace(s.url); return; }
       if (s.state === "failed" || s.state === "stopped") {
         document.getElementById("bar").classList.add("hide");
         var busy = s.log.some(function (l) { return /EADDRINUSE/.test(l); });
-        msg.textContent = s.state === "failed" ? s.log[0] || "GIS Pro Enterprise couldn't start."
+        msg.textContent = s.state === "failed" ? s.log[0] || "Magis Enterprise couldn't start."
           : busy ? "Another program is using port 8790, so the portal can't start. Close it, then try again."
-          : "GIS Pro Enterprise stopped while it was starting" + (s.exit_code != null ? " (exit code " + s.exit_code + ")" : "") + "." + (s.log.length ? " What it said:" : "");
+          : "Magis Enterprise stopped while it was starting" + (s.exit_code != null ? " (exit code " + s.exit_code + ")" : "") + "." + (s.log.length ? " What it said:" : "");
         if (s.state === "stopped" && s.log.length) { log.textContent = s.log.join("\n"); log.classList.remove("hide"); }
         retry.classList.remove("hide");
         return;

@@ -55,7 +55,7 @@ export default function Home() {
     <main className="home">
       {sections.map((s) => <Section key={s.id} s={s} items={items} />)}
       {!sections.length && <div className="page"><Empty icon="home" title="The home page is empty">{can.admin(user) ? <a href={href("/org/home")}>Add sections</a> : "Nothing to show yet."}</Empty></div>}
-      <footer className="foot">{org.name} · Powered by GIS Pro Enterprise</footer>
+      <footer className="foot">{org.name} · Powered by Magis Enterprise</footer>
     </main>
   );
 }
@@ -131,7 +131,7 @@ export function Section({ s, items }: { s: HomeSection; items: Item[] | null }) 
     case "recent": {
       const list = (items || []).filter((i) => i.type !== "layer" && i.type !== "project").slice(0, s.count || 8);
       return wrap(<>{head(user ? "Recent in your organization" : "Recent public content", "/gallery")}
-        {!items ? <Spinner /> : list.length ? grid(list, s.layout) : <Empty icon="map" title="Nothing shared yet">{can.create(user) ? "Make a web map, story, dashboard or field app, or publish a map from GIS Pro desktop." : isStatic() ? "Nothing has been shared publicly yet." : "Sign in to see your organization's content."}</Empty>}</>);
+        {!items ? <Spinner /> : list.length ? grid(list, s.layout) : <Empty icon="map" title="Nothing shared yet">{can.create(user) ? "Make a web map, story, dashboard or field app, or publish a map from Magis desktop." : isStatic() ? "Nothing has been shared publicly yet." : "Sign in to see your organization's content."}</Empty>}</>);
     }
     case "type": {
       const t = (s.item_type || "dashboard") as ItemType;

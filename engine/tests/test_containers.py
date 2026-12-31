@@ -10,13 +10,13 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import Point
 
-from gispro_engine import project, rpc
-from gispro_engine.registry import ToolError
+from magis_engine import project, rpc
+from magis_engine.registry import ToolError
 
 
 @pytest.fixture(autouse=True)
 def cfg(tmp_path, monkeypatch):
-    monkeypatch.setenv("GISPRO_CONFIG", str(tmp_path / "cfg"))
+    monkeypatch.setenv("MAGIS_CONFIG", str(tmp_path / "cfg"))
     monkeypatch.setattr(project, "CONFIG_DIR", tmp_path / "cfg")
 
 
@@ -30,15 +30,15 @@ def test_safe_name_and_container_path(tmp_path):
     assert project.safe_name('Sacramento, CA: "draft"?') == "Sacramento, CA draft"
     assert project.safe_name("CON") == "_CON"
     assert project.safe_name("  ") == "Untitled project"
-    assert Path(project.container_path(str(tmp_path / "Flood study.gispro"))) == tmp_path / "Flood study" / "Flood study.gispro"
+    assert Path(project.container_path(str(tmp_path / "Flood study.magis"))) == tmp_path / "Flood study" / "Flood study.magis"
     # already in its own folder: no second one
-    assert Path(project.container_path(str(tmp_path / "Flood study" / "Flood study.gispro"))) == tmp_path / "Flood study" / "Flood study.gispro"
+    assert Path(project.container_path(str(tmp_path / "Flood study" / "Flood study.magis"))) == tmp_path / "Flood study" / "Flood study.magis"
 
 
 def test_new_project_gets_its_own_folder(tmp_path):
     st = rpc.METHODS["project.new"](name="Sacramento, CA", folder=str(tmp_path))
     p = Path(st["path"])
-    assert p == tmp_path / "Sacramento, CA" / "Sacramento, CA.gispro" and p.exists()
+    assert p == tmp_path / "Sacramento, CA" / "Sacramento, CA.magis" and p.exists()
     assert st["container"] and Path(st["home"]) == p.parent
     with pytest.raises(ToolError):
         rpc.METHODS["project.new"](name="Sacramento, CA", folder=str(tmp_path))
@@ -58,11 +58,11 @@ def test_collect_package_and_save_as(tmp_path):
     rpc.METHODS["project.save"]()
 
     # the package has the whole folder plus the outside data
-    out = home / "Downtown.gisprox"
+    out = home / "Downtown.magisx"
     r = project.package(ws, str(out))
     names = set(zipfile.ZipFile(out).namelist())
-    assert {"Downtown.gispro", "notes.txt", "docs/brief.pdf", "external/elsewhere/landmarks.gpkg"} <= names
-    assert not any(n.startswith(".cache") or n.endswith(".gisprox") for n in names)
+    assert {"Downtown.magis", "notes.txt", "docs/brief.pdf", "external/elsewhere/landmarks.gpkg"} <= names
+    assert not any(n.startswith(".cache") or n.endswith(".magisx") for n in names)
     assert r["files"] == len(names)
 
     # collect brings outside data into data/ and points the layer there
@@ -70,24 +70,24 @@ def test_collect_package_and_save_as(tmp_path):
     assert c["files"] == 1 and c["layers"] == 1
     assert Path(ws.layers[0].source) == home / "data" / "landmarks.gpkg"
     outside.unlink()
-    rpc.METHODS["project.open"](path=str(home / "Downtown.gispro"))
+    rpc.METHODS["project.open"](path=str(home / "Downtown.magis"))
     assert len(rpc.WS.read(rpc.WS.layers[0].id)) == 2
 
     # save as: a new folder of its own, with everything in the old one
-    st = rpc.METHODS["project.save"](path=str(tmp_path / "copies" / "Downtown v2.gispro"))
+    st = rpc.METHODS["project.save"](path=str(tmp_path / "copies" / "Downtown v2.magis"))
     nb = tmp_path / "copies" / "Downtown v2"
-    assert Path(st["path"]) == nb / "Downtown v2.gispro"
+    assert Path(st["path"]) == nb / "Downtown v2.magis"
     assert (nb / "notes.txt").exists() and (nb / "docs" / "brief.pdf").exists() and (nb / "data" / "landmarks.gpkg").exists()
-    assert not (nb / "Downtown.gispro").exists()
+    assert not (nb / "Downtown.magis").exists()
     assert Path(rpc.WS.layers[0].source) == nb / "data" / "landmarks.gpkg"
     assert Path(rpc.WS.folders[0]) == nb and home not in [Path(f) for f in rpc.WS.folders]
-    con = sqlite3.connect(nb / "Downtown v2.gispro")
+    con = sqlite3.connect(nb / "Downtown v2.magis")
     src = json.loads(con.execute("SELECT json FROM gispro_layers").fetchone()[0])["source"]
     con.close()
     assert src == "data/landmarks.gpkg"
 
     # a package opened elsewhere works offline
-    pkg = project.package(rpc.WS, str(tmp_path / "share" / "Downtown v2.gisprox"))
+    pkg = project.package(rpc.WS, str(tmp_path / "share" / "Downtown v2.magisx"))
     st = rpc.METHODS["project.open"](path=pkg["path"])
     assert st["container"] and len(rpc.WS.read(rpc.WS.layers[0].id)) == 2
     assert (Path(st["home"]) / "docs" / "brief.pdf").exists()
@@ -100,12 +100,12 @@ def test_old_project_without_folder_packages_only_its_data(tmp_path):
     rpc.METHODS["project.new"](name="Tmp", folder=str(tmp_path / "x"))
     ws = rpc.WS
     ws.add_data(str(loose / "used.gpkg"), "pts")
-    project.save(ws, str(loose / "Old.gispro"))
+    project.save(ws, str(loose / "Old.magis"))
     ws.container = False  # saved before project folders, beside other files
     project.save(ws)
-    rpc.METHODS["project.open"](path=str(loose / "Old.gispro"))
+    rpc.METHODS["project.open"](path=str(loose / "Old.magis"))
     assert not rpc.WS.container
-    out = tmp_path / "old.gisprox"
+    out = tmp_path / "old.magisx"
     project.package(rpc.WS, str(out))
     names = set(zipfile.ZipFile(out).namelist())
     assert "used.gpkg" in names and "unrelated.zip" not in names

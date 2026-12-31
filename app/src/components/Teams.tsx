@@ -1,4 +1,4 @@
-// Teams and sharing: work on projects together, in a shared folder or on GIS Pro Enterprise.
+// Teams and sharing: work on projects together, in a shared folder or on Magis Enterprise.
 // One person edits at a time; everyone else opens a read-only copy. Sharing changes makes a new version.
 import { useEffect, useRef, useState } from "react";
 import { I } from "../icons";
@@ -11,7 +11,7 @@ type Editing = { name: string; since?: string; heartbeat?: string; stale?: boole
 type TeamProject = { id: string; title: string; version: number; saved_by?: string; saved?: string; note?: string; layers?: number; editing?: Editing | null; can_edit?: boolean; teams?: string[]; owner?: string ; can_remove?: boolean };
 type Spaces = { folders: Space[]; enterprise: Space | null; portal: { signed_in: boolean; kind: string; url: string }; me: { name: string } };
 
-const KEY = "gispro.team.space";
+const KEY = "magis.team.space";
 const spaceKey = (s: Space) => `${s.kind}:${s.id}`;
 const idOf = (s: Space) => (s.kind === "folder" ? s.id : null);
 
@@ -58,7 +58,7 @@ export function Teams() {
 
   const loadSpaces = () => call<Spaces>("team.spaces").then(setSp).catch((e) => toast(e.message));
   const signedIn = useStore((s) => `${(s as any).portal?.signed_in}:${(s as any).portal?.url}:${(s as any).portal?.user?.id}`);
-  useEffect(() => { loadSpaces(); }, [signedIn]); // signing in or out of GIS Pro Enterprise changes the teams on offer
+  useEffect(() => { loadSpaces(); }, [signedIn]); // signing in or out of Magis Enterprise changes the teams on offer
   async function loadProjects() {
     if (!space || space.ok === false) { setProjects([]); return; }
     try {
@@ -104,7 +104,7 @@ export function Teams() {
           <div className="teamhead">
             <h3>Team projects</h3>
             <select value={space ? spaceKey(space) : ""} onChange={(e) => { if (e.target.value === "+") setAdding(true); else { const s = all.find((x) => spaceKey(x) === e.target.value); if (s) pick(s); } }} aria-label="Team">
-              {all.map((s) => <option key={spaceKey(s)} value={spaceKey(s)}>{s.name}{s.kind === "enterprise" ? " (GIS Pro Enterprise)" : ""}</option>)}
+              {all.map((s) => <option key={spaceKey(s)} value={spaceKey(s)}>{s.name}{s.kind === "enterprise" ? " (Magis Enterprise)" : ""}</option>)}
               <option value="+">Add a team…</option>
             </select>
           </div>
@@ -348,7 +348,7 @@ function SetUp({ sp, onDone, onCancel }: { sp: Spaces; onDone: (s?: Space) => vo
         <div className="topt">
           <span className="pmark" style={{ background: "#5e5ce6" }}><I n="globe" size={16} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <b>GIS Pro Enterprise</b>
+            <b>Magis Enterprise</b>
             <small>Teams with members and roles on your organization's portal, alongside its web maps, stories and dashboards.</small>
             <div className="acts" style={{ justifyContent: "flex-start", marginTop: 8 }}>
               {ent ? <button className="btn sm pri" onClick={() => onDone(ent)}>Use {ent.name}</button>

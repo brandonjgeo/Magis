@@ -111,7 +111,7 @@ export function AddTiles() {
 }
 
 const GEOM_LABEL: Record<string, string> = { point: "Points", line: "Lines", polygon: "Polygons", table: "Table" };
-const REST_KEY = "gispro.rest.recent";
+const REST_KEY = "magis.rest.recent";
 
 export function RestService() {
   const [url, setUrl] = useState("");
@@ -237,10 +237,10 @@ function Share() {
   }
   return (
     <Dlg title="Share">
-      <button className="row big" disabled={busy} onClick={pkg}><I n="box" /><span><b>{busy ? "Packaging…" : "Package the project"}</b><small>Project, data and layouts in one .gisprox file anyone with GIS Pro can open. Send it or put it on a shared drive.</small></span></button>
+      <button className="row big" disabled={busy} onClick={pkg}><I n="box" /><span><b>{busy ? "Packaging…" : "Package the project"}</b><small>Project, data and layouts in one .magisx file anyone with Magis can open. Send it or put it on a shared drive.</small></span></button>
       <button className="row big" onClick={() => { close(); set({ view: "layout", right: "layout" }); }}><I n="mapf" /><span><b>Export a map</b><small>Make a layout and export it as PDF, PNG, SVG or TIFF.</small></span></button>
-      <button className="row big" onClick={() => { close(); set({ right: "team" }); }}><I n="people" /><span><b>Work on it with a team</b><small>Share the project with a team in a shared folder or on GIS Pro Enterprise. One person edits at a time, everyone else sees a read-only copy, and every share is a version.</small></span></button>
-      <button className="row big" onClick={() => set({ modal: { kind: "publish" } })}><I n="globe" /><span><b>Publish to GitHub Pages or GIS Pro Enterprise</b><small>The map as a web map with hosted layers, on a public GitHub Pages site or your organization's portal, ready for stories and dashboards.</small></span></button>
+      <button className="row big" onClick={() => { close(); set({ right: "team" }); }}><I n="people" /><span><b>Work on it with a team</b><small>Share the project with a team in a shared folder or on Magis Enterprise. One person edits at a time, everyone else sees a read-only copy, and every share is a version.</small></span></button>
+      <button className="row big" onClick={() => set({ modal: { kind: "publish" } })}><I n="globe" /><span><b>Publish to GitHub Pages or Magis Enterprise</b><small>The map as a web map with hosted layers, on a public GitHub Pages site or your organization's portal, ready for stories and dashboards.</small></span></button>
       <div className="acts"><button className="btn pri" onClick={close}>Done</button></div>
     </Dlg>
   );
@@ -318,7 +318,7 @@ function Account() {
       <label className="f">Role
         <RoleSelect value={u.role} disabled={!!portalRole} onChange={(role) => setU({ ...u, role, role_from: undefined })} />
       </label>
-      <p className="note">{portalRole ? `Your role comes from your account on ${u.role_from || "the portal"}; an administrator changes it there.` : "Signing in to GIS Pro Enterprise fills in your name, picture and role from your portal account."} Your name goes on History entries and layouts. It stays on this computer.</p>
+      <p className="note">{portalRole ? `Your role comes from your account on ${u.role_from || "the portal"}; an administrator changes it there.` : "Signing in to Magis Enterprise fills in your name, picture and role from your portal account."} Your name goes on History entries and layouts. It stays on this computer.</p>
       <div className="acts"><button className="btn" onClick={close}>Cancel</button><button className="btn pri" onClick={async () => { await saveOrg({ user: u }); close(); }}>Save</button></div>
     </Dlg>
   );

@@ -44,7 +44,7 @@ export function PanelWindow({ panel, layer }: { panel: WindowPanel; layer?: stri
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
-  useEffect(() => { document.title = `${title || NAMES[panel]} · GIS Pro`; }, [title]);
+  useEffect(() => { document.title = `${title || NAMES[panel]} · Magis`; }, [title]);
   if (!ready) return <div className="boot"><div className="card"><p className="note" style={{ margin: 0 }}>Opening {NAMES[panel].toLowerCase()}…</p></div></div>;
   return (
     <>

@@ -1,18 +1,18 @@
-; Extra steps for the GIS Pro setup program (Tauri runs these macros inside its installer).
-; Setup also has a "GIS Pro Enterprise" page, after the files are installed: a box to install the
-; local portal (the "GIS Pro Enterprise" Start menu shortcut, which runs gis-pro.exe --enterprise)
+; Extra steps for the Magis setup program (Tauri runs these macros inside its installer).
+; Setup also has a "Magis Enterprise" page, after the files are installed: a box to install the
+; local portal (the "Magis Enterprise" Start menu shortcut, which runs magis.exe --enterprise)
 ; and a box for its desktop shortcut. Without the first box, the portal's files are removed again.
-; Adds an "Uninstall GIS Pro" shortcut to the Start menu beside the app, and removes it on uninstall.
+; Adds an "Uninstall Magis Desktop" shortcut to the Start menu beside the app, and removes it on uninstall.
 ; Also removes the desktop shortcut: Tauri's own uninstaller only deletes it when the shortcut still
 ; points at the app it is removing, so a moved or re-made shortcut was left behind.
 
 !include nsDialogs.nsh
 
-!define ENT_LINK "GIS Pro Enterprise.lnk"
+!define ENT_LINK "Magis Enterprise.lnk"
 
-; Gives a shortcut GIS Pro Enterprise's own AppUserModelID, the one gis-pro.exe --enterprise sets for itself,
-; so its window gets its own green taskbar button instead of joining GIS Pro's. A copy of Tauri's
-; SetLnkAppUserModelId (shell.nsh), which always uses GIS Pro's id. Uses and clobbers $0-$5.
+; Gives a shortcut Magis Enterprise's own AppUserModelID, the one magis.exe --enterprise sets for itself,
+; so its window gets its own green taskbar button instead of joining Magis's. A copy of Tauri's
+; SetLnkAppUserModelId (shell.nsh), which always uses Magis's id. Uses and clobbers $0-$5.
 !macro EntSetLnkAppId shortcut
   !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r0 ""
   ${If} $0 P<> 0
@@ -22,7 +22,7 @@
       ${IPersistFile::Load} $1 '(s, ${STGM_READWRITE})'
       ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
       ${If} $2 P<> 0
-        System::Call 'Oleaut32::SysAllocString(w "com.gispro.enterprise") p.r3'
+        System::Call 'Oleaut32::SysAllocString(w "com.magis.enterprise") p.r3'
         System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ID})p.r4'
         System::Call '*${SYSSTRUCT_PROPVARIANT}(${VT_BSTR},,&i${NSIS_PTR_SIZE} $3)p.r5'
         ${IPropertyStore::SetValue} $2 '($4,$5)'
@@ -53,21 +53,21 @@
     ${If} $PassiveMode = 1
       Abort
     ${EndIf}
-    !insertmacro MUI_HEADER_TEXT "GIS Pro Enterprise" "Your organization's portal, on this computer"
+    !insertmacro MUI_HEADER_TEXT "Magis Enterprise" "Your organization's portal, on this computer"
     nsDialogs::Create 1018
     Pop $EntDialog
-    ${NSD_CreateLabel} 0 0 100% 30u "GIS Pro Enterprise is the web side of GIS Pro: web maps, stories, dashboards and portfolios, with accounts, roles and teams for working on projects together."
+    ${NSD_CreateLabel} 0 0 100% 30u "Magis Enterprise is the web side of Magis: web maps, stories, dashboards and portfolios, with accounts, roles and teams for working on projects together."
     Pop $0
-    ${NSD_CreateCheckbox} 0 38u 100% 12u "&Install GIS Pro Enterprise on this computer"
+    ${NSD_CreateCheckbox} 0 38u 100% 12u "&Install Magis Enterprise on this computer"
     Pop $EntInstall
-    ${NSD_CreateLabel} 12u 52u 96% 30u "It runs while its window is open and keeps its accounts and content in your user folder, under .gispro\enterprise. It needs Node.js: GIS Pro sets that up the first time if this computer doesn't have it."
+    ${NSD_CreateLabel} 12u 52u 96% 30u "It runs while its window is open and keeps its accounts and content in your user folder, under .magis\enterprise. It needs Node.js: Magis sets that up the first time if this computer doesn't have it."
     Pop $0
-    ${NSD_CreateCheckbox} 12u 86u 96% 12u "Put a GIS Pro Enterprise shortcut on the &desktop"
+    ${NSD_CreateCheckbox} 12u 86u 96% 12u "Put a Magis Enterprise shortcut on the &desktop"
     Pop $EntDesktop
     ${NSD_SetState} $EntDesktop ${BST_CHECKED}
     EnableWindow $EntDesktop 0
     ${NSD_OnClick} $EntInstall EnterpriseToggle
-    ${NSD_CreateLabel} 0 110u 100% 20u "You can add it later by running GIS Pro setup again."
+    ${NSD_CreateLabel} 0 110u 100% 20u "You can add it later by running Magis setup again."
     Pop $0
     nsDialogs::Show
   FunctionEnd
@@ -86,10 +86,10 @@
     ${NSD_GetState} $EntInstall $EntWantInstall
     ${NSD_GetState} $EntDesktop $EntWantDesktop
     ${If} $EntWantInstall == ${BST_CHECKED}
-      CreateShortcut "$SMPROGRAMS\${ENT_LINK}" "$INSTDIR\${MAINBINARYNAME}.exe" "--enterprise" "$INSTDIR\enterprise\gis-pro-enterprise.ico" 0 SW_SHOWNORMAL "" "GIS Pro Enterprise: your organization's portal, on this computer"
+      CreateShortcut "$SMPROGRAMS\${ENT_LINK}" "$INSTDIR\${MAINBINARYNAME}.exe" "--enterprise" "$INSTDIR\enterprise\magis-enterprise.ico" 0 SW_SHOWNORMAL "" "Magis Enterprise: your organization's portal, on this computer"
       !insertmacro EntSetLnkAppId "$SMPROGRAMS\${ENT_LINK}"
       ${If} $EntWantDesktop == ${BST_CHECKED}
-        CreateShortcut "$DESKTOP\${ENT_LINK}" "$INSTDIR\${MAINBINARYNAME}.exe" "--enterprise" "$INSTDIR\enterprise\gis-pro-enterprise.ico" 0 SW_SHOWNORMAL "" "GIS Pro Enterprise: your organization's portal, on this computer"
+        CreateShortcut "$DESKTOP\${ENT_LINK}" "$INSTDIR\${MAINBINARYNAME}.exe" "--enterprise" "$INSTDIR\enterprise\magis-enterprise.ico" 0 SW_SHOWNORMAL "" "Magis Enterprise: your organization's portal, on this computer"
         !insertmacro EntSetLnkAppId "$DESKTOP\${ENT_LINK}"
       ${Else}
         Delete "$DESKTOP\${ENT_LINK}"

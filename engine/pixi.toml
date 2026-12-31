@@ -1,7 +1,7 @@
 [workspace]
-name = "gispro-engine"
+name = "magis-engine"
 version = "0.1.0"
-description = "GIS Pro geoprocessing engine: JSON-RPC sidecar, MCP server and gpropy (GIS Pro in Python)"
+description = "Magis geoprocessing engine: JSON-RPC sidecar, MCP server and magis (Magis in Python)"
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
 
@@ -27,15 +27,15 @@ pytest = "*"
 
 [pypi-dependencies]
 anthropic = ">=1.0"
-gispro-engine = { path = ".", editable = true }
+magis-engine = { path = ".", editable = true }
 
 [tasks]
-rpc = "python -m gispro_engine.rpc"
-http = "python -m gispro_engine.rpc --http 8765"
-demo = "python -m gispro_engine.rpc --http 8765 --project '../samples/Cedar Creek/Cedar Creek floodplain.gispro'"
-mcp = "python -m gispro_engine.mcp_server"
-sample = "python -m gispro_engine.sample_data"
-gpropy = "python -m gpropy"  # pixi run gpropy tools | help buffer | run ... | serve
+rpc = "python -m magis_engine.rpc"
+http = "python -m magis_engine.rpc --http 8765"
+demo = "python -m magis_engine.rpc --http 8765 --project '../samples/Cedar Creek/Cedar Creek floodplain.magis'"
+mcp = "python -m magis_engine.mcp_server"
+sample = "python -m magis_engine.sample_data"
+magis = "python -m magis"  # pixi run magis tools | help buffer | run ... | serve
 test = "pytest -q tests"
 
 # GRASS GIS, optional: installed on first use (Toolbox > GRASS > Install GRASS GIS, or `pixi install -e grass`).
@@ -43,8 +43,8 @@ test = "pytest -q tests"
 [feature.grass.dependencies]
 grass = ">=8.4"
 
-# GIS Pro Enterprise on this computer, optional: Node.js for the portal server, installed the first time
-# the "GIS Pro Enterprise" shortcut runs on a computer without Node.js.
+# Magis Enterprise on this computer, optional: Node.js for the portal server, installed the first time
+# the "Magis Enterprise" shortcut runs on a computer without Node.js.
 [feature.enterprise.dependencies]
 nodejs = ">=20"
 

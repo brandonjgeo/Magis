@@ -95,7 +95,7 @@ export async function itemContext(it: Item): Promise<string> {
     } else if (it.type === "portfolio") {
       parts.push(`Portfolio: ${JSON.stringify(d).replace(/"(thumbnail|image|avatar|cover)":"[^"]*"/g, "").slice(0, 12000)}`);
     } else if (it.type === "project") {
-      parts.push(`A GIS Pro desktop project. ${JSON.stringify(it.project || {}).slice(0, 2000)}`);
+      parts.push(`A Magis desktop project. ${JSON.stringify(it.project || {}).slice(0, 2000)}`);
     }
   } catch { /* suggest from what there is */ }
   return parts.join("\n\n");

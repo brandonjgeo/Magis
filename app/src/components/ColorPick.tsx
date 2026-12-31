@@ -21,7 +21,7 @@ const GRID: string[][] = [
   // map colors: water, vegetation, land, roads, buildings
   ["#a8d3f2", "#73b2ff", "#bee8ff", "#cfeaa8", "#89cd66", "#38a800", "#e6d3a3", "#d7c29e", "#ffaa00", "#828282"],
 ];
-const RECENT = "gispro.colors.recent";
+const RECENT = "magis.colors.recent";
 const recent = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch { return []; } };
 function remember(c: string) {
   const r = [c, ...recent().filter((x) => x.toLowerCase() !== c.toLowerCase())].slice(0, 10);

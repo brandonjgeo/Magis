@@ -66,7 +66,7 @@ type Pending = {
 };
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open("gispro-field", 1);
+    const r = indexedDB.open("magis-field", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("queue", { keyPath: "id" });
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -828,7 +828,7 @@ function Designer({ it, subs, onSaved }: { it: Item; subs: any; onSaved: (it: It
         </section>
         <section className="card pad">
           <h3>Data</h3>
-          <p className="small mute">Submissions go to a hosted layer, one feature each, with photos and documents attached. Use it in web maps, dashboards and GIS Pro desktop.</p>
+          <p className="small mute">Submissions go to a hosted layer, one feature each, with photos and documents attached. Use it in web maps, dashboards and Magis desktop.</p>
           {data.layer && <a className="btn sm" href={href(`/layer/${data.layer}`)}><I n="layer" size={14} />Open the layer ({count})</a>}
         </section>
         <div className="row gap sticky-save">

@@ -1,4 +1,4 @@
-// Draws a GIS Pro project in a MapLibre map: basemap, engine raster tiles, vector layers,
+// Draws a Magis project in a MapLibre map: basemap, engine raster tiles, vector layers,
 // labels, selection and 3D terrain. Used by the main map and the layout map frame.
 import maplibregl from "maplibre-gl";
 import { addBasemap, basemapReady, onStylesLoaded, EARTH, FONTS, GLYPHS, TERRARIUM, type BasemapDef } from "./basemaps";
@@ -18,10 +18,10 @@ const b64ToBuf = (b64: string) => {
 export function addProtocol() {
   if (protocolAdded) return;
   protocolAdded = true;
-  // gispro://tile/<layer>/<z>/<x>/<y>?v=n  and  gispro://terrain/<layer>/<z>/<x>/<y>
-  maplibregl.addProtocol("gispro", async (params) => {
-    const m = params.url.match(/^gispro:\/\/(tile|terrain|planet)\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/);
-    if (!m) throw new Error("bad gispro url");
+  // magis://tile/<layer>/<z>/<x>/<y>?v=n  and  magis://terrain/<layer>/<z>/<x>/<y>
+  maplibregl.addProtocol("magis", async (params) => {
+    const m = params.url.match(/^magis:\/\/(tile|terrain|planet)\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/);
+    if (!m) throw new Error("bad magis url");
     const [, kind, id, z, x, y] = m;
     const b64 = kind === "planet"
       ? await call<string>("world.tile", { source: id, z: +z, x: +x, y: +y })
@@ -47,21 +47,21 @@ const RAW: Record<string, Planet> = {
   "mars-viking": { name: "Viking color", body: "Mars", tiles: ["https://s3-eu-west-1.amazonaws.com/whereonmars.cartodb.net/viking_mdim21_global/{z}/{x}/{y}.png"], attribution: "NASA/USGS Viking MDIM 2.1, OpenPlanetaryMap", bg: "#9a6b4b", thumb: "radial-gradient(circle at 35% 35%,#9a6b4b, #111 140%)", maxzoom: 7 },
   "mars-mola": { name: "Elevation", body: "Mars", tiles: ["https://s3-eu-west-1.amazonaws.com/whereonmars.cartodb.net/mola-color/{z}/{x}/{y}.png"], attribution: "NASA/JPL/GSFC MOLA, OpenPlanetaryMap", bg: "#4a6b9a", thumb: "radial-gradient(circle at 35% 35%,#4a6b9a, #111 140%)", maxzoom: 6 },
   "moon-opm": { name: "Moon", body: "Moon", tiles: ["https://cartocdn-gusc.global.ssl.fastly.net/opmbuilder/api/v1/map/named/opm-moon-basemap-v0-1/all/{z}/{x}/{y}.png"], attribution: "OpenPlanetaryMap, NASA/GSFC/ASU LRO", bg: "#5d5d5d", thumb: "radial-gradient(circle at 35% 35%,#5d5d5d, #111 140%)", maxzoom: 8 },
-  "moon-wac": { name: "LRO mosaic", body: "Moon", tiles: ["gispro://planet/moon-wac/{z}/{x}/{y}"], attribution: "NASA/GSFC/ASU LRO WAC, NASA Trek", bg: "#707070", thumb: "radial-gradient(circle at 35% 35%,#707070, #111 140%)", maxzoom: 9 },
-  "mercury-mdis": { name: "Mercury", body: "Mercury", tiles: ["gispro://planet/mercury-mdis/{z}/{x}/{y}"], attribution: "NASA/JHUAPL/CIW MESSENGER, NASA Trek", bg: "#6f6a64", thumb: "radial-gradient(circle at 35% 35%,#6f6a64, #111 140%)", maxzoom: 7 },
-  "venus-magellan": { name: "Venus radar", body: "Venus", tiles: ["gispro://planet/venus-magellan/{z}/{x}/{y}"], attribution: "NASA/JPL Magellan, NASA Trek", bg: "#a47b3d", thumb: "radial-gradient(circle at 35% 35%,#a47b3d, #111 140%)", maxzoom: 6 },
-  "ceres-dawn": { name: "Ceres", body: "Ceres", tiles: ["gispro://planet/ceres-dawn/{z}/{x}/{y}"], attribution: "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Dawn, NASA Trek", bg: "#555555", thumb: "radial-gradient(circle at 35% 35%,#555555, #111 140%)", maxzoom: 7 },
-  "vesta-dawn": { name: "Vesta", body: "Vesta", tiles: ["gispro://planet/vesta-dawn/{z}/{x}/{y}"], attribution: "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Dawn, NASA Trek", bg: "#555555", thumb: "radial-gradient(circle at 35% 35%,#555555, #111 140%)", maxzoom: 7 },
-  "io-ssi": { name: "Io", body: "Io", tiles: ["gispro://planet/io-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#b9a24c", thumb: "radial-gradient(circle at 35% 35%,#b9a24c, #111 140%)", maxzoom: 7 },
-  "europa-ssi": { name: "Europa", body: "Europa", tiles: ["gispro://planet/europa-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#a89a86", thumb: "radial-gradient(circle at 35% 35%,#a89a86, #111 140%)", maxzoom: 7 },
-  "ganymede-ssi": { name: "Ganymede", body: "Ganymede", tiles: ["gispro://planet/ganymede-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#776f66", thumb: "radial-gradient(circle at 35% 35%,#776f66, #111 140%)", maxzoom: 7 },
-  "callisto-ssi": { name: "Callisto", body: "Callisto", tiles: ["gispro://planet/callisto-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#5b544c", thumb: "radial-gradient(circle at 35% 35%,#5b544c, #111 140%)", maxzoom: 7 },
-  "titan-iss": { name: "Titan", body: "Titan", tiles: ["gispro://planet/titan-iss/{z}/{x}/{y}"], attribution: "NASA/JPL/Space Science Institute Cassini, NASA Trek", bg: "#8b6a3e", thumb: "radial-gradient(circle at 35% 35%,#8b6a3e, #111 140%)", maxzoom: 6 },
-  "enceladus-iss": { name: "Enceladus", body: "Enceladus", tiles: ["gispro://planet/enceladus-iss/{z}/{x}/{y}"], attribution: "NASA/JPL/Space Science Institute Cassini, NASA Trek", bg: "#c9cdd1", thumb: "radial-gradient(circle at 35% 35%,#c9cdd1, #111 140%)", maxzoom: 8 },
-  "pluto-nh": { name: "Pluto", body: "Pluto", tiles: ["gispro://planet/pluto-nh/{z}/{x}/{y}"], attribution: "NASA/JHUAPL/SwRI New Horizons, USGS Astrogeology", bg: "#8a7663", thumb: "radial-gradient(circle at 35% 35%,#8a7663, #111 140%)", maxzoom: 6 },
+  "moon-wac": { name: "LRO mosaic", body: "Moon", tiles: ["magis://planet/moon-wac/{z}/{x}/{y}"], attribution: "NASA/GSFC/ASU LRO WAC, NASA Trek", bg: "#707070", thumb: "radial-gradient(circle at 35% 35%,#707070, #111 140%)", maxzoom: 9 },
+  "mercury-mdis": { name: "Mercury", body: "Mercury", tiles: ["magis://planet/mercury-mdis/{z}/{x}/{y}"], attribution: "NASA/JHUAPL/CIW MESSENGER, NASA Trek", bg: "#6f6a64", thumb: "radial-gradient(circle at 35% 35%,#6f6a64, #111 140%)", maxzoom: 7 },
+  "venus-magellan": { name: "Venus radar", body: "Venus", tiles: ["magis://planet/venus-magellan/{z}/{x}/{y}"], attribution: "NASA/JPL Magellan, NASA Trek", bg: "#a47b3d", thumb: "radial-gradient(circle at 35% 35%,#a47b3d, #111 140%)", maxzoom: 6 },
+  "ceres-dawn": { name: "Ceres", body: "Ceres", tiles: ["magis://planet/ceres-dawn/{z}/{x}/{y}"], attribution: "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Dawn, NASA Trek", bg: "#555555", thumb: "radial-gradient(circle at 35% 35%,#555555, #111 140%)", maxzoom: 7 },
+  "vesta-dawn": { name: "Vesta", body: "Vesta", tiles: ["magis://planet/vesta-dawn/{z}/{x}/{y}"], attribution: "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA Dawn, NASA Trek", bg: "#555555", thumb: "radial-gradient(circle at 35% 35%,#555555, #111 140%)", maxzoom: 7 },
+  "io-ssi": { name: "Io", body: "Io", tiles: ["magis://planet/io-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#b9a24c", thumb: "radial-gradient(circle at 35% 35%,#b9a24c, #111 140%)", maxzoom: 7 },
+  "europa-ssi": { name: "Europa", body: "Europa", tiles: ["magis://planet/europa-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#a89a86", thumb: "radial-gradient(circle at 35% 35%,#a89a86, #111 140%)", maxzoom: 7 },
+  "ganymede-ssi": { name: "Ganymede", body: "Ganymede", tiles: ["magis://planet/ganymede-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#776f66", thumb: "radial-gradient(circle at 35% 35%,#776f66, #111 140%)", maxzoom: 7 },
+  "callisto-ssi": { name: "Callisto", body: "Callisto", tiles: ["magis://planet/callisto-ssi/{z}/{x}/{y}"], attribution: "NASA/JPL Galileo and Voyager, USGS, NASA Trek", bg: "#5b544c", thumb: "radial-gradient(circle at 35% 35%,#5b544c, #111 140%)", maxzoom: 7 },
+  "titan-iss": { name: "Titan", body: "Titan", tiles: ["magis://planet/titan-iss/{z}/{x}/{y}"], attribution: "NASA/JPL/Space Science Institute Cassini, NASA Trek", bg: "#8b6a3e", thumb: "radial-gradient(circle at 35% 35%,#8b6a3e, #111 140%)", maxzoom: 6 },
+  "enceladus-iss": { name: "Enceladus", body: "Enceladus", tiles: ["magis://planet/enceladus-iss/{z}/{x}/{y}"], attribution: "NASA/JPL/Space Science Institute Cassini, NASA Trek", bg: "#c9cdd1", thumb: "radial-gradient(circle at 35% 35%,#c9cdd1, #111 140%)", maxzoom: 8 },
+  "pluto-nh": { name: "Pluto", body: "Pluto", tiles: ["magis://planet/pluto-nh/{z}/{x}/{y}"], attribution: "NASA/JHUAPL/SwRI New Horizons, USGS Astrogeology", bg: "#8a7663", thumb: "radial-gradient(circle at 35% 35%,#8a7663, #111 140%)", maxzoom: 6 },
 };
 export const BASEMAPS: Record<string, BasemapDef> = Object.fromEntries(Object.entries(RAW).map(([k, b]) => [k, b.tiles ? planet(b) : b]));
-/** The bodies GIS Pro has maps of, nearest first. */
+/** The bodies Magis has maps of, nearest first. */
 export const WORLDS = ["Earth", "Moon", "Mars", "Mercury", "Venus", "Ceres", "Vesta", "Io", "Europa", "Ganymede", "Callisto", "Titan", "Enceladus", "Pluto", "Charon"];
 export const basemapsFor = (world: string) => Object.entries(BASEMAPS).filter(([k, b]) => ((b.body || "Earth") === world || k === "none"));
 
@@ -510,7 +510,7 @@ export class MapSync {
           if (l.kind === "tiles") {
             map.addSource(src, { type: "raster", tiles: [l.source], tileSize: 256, maxzoom: 19 });
           } else {
-            map.addSource(src, { type: "raster", tiles: [`gispro://tile/${encodeURIComponent(l.id)}/{z}/{x}/{y}?v=${hash(dataSig)}`], tileSize: 256, maxzoom: 22,
+            map.addSource(src, { type: "raster", tiles: [`magis://tile/${encodeURIComponent(l.id)}/{z}/{x}/{y}?v=${hash(dataSig)}`], tileSize: 256, maxzoom: 22,
               ...(l.style?.bounds ? { bounds: l.style.bounds } : {}) });
           }
         }
@@ -593,7 +593,7 @@ export class MapSync {
     this.terrainId = want;
     if (!want) return;
     const world = want === "@world";
-    const tiles = world ? [TERRARIUM] : [`gispro://terrain/${encodeURIComponent(want)}/{z}/{x}/{y}`];  // "<id>~rel" = relative heights
+    const tiles = world ? [TERRARIUM] : [`magis://terrain/${encodeURIComponent(want)}/{z}/{x}/{y}`];  // "<id>~rel" = relative heights
     const extra = world ? { maxzoom: 15, attribution: "Terrain: Mapzen, AWS Open Data (SRTM, GMTED, ETOPO1 and others)" } : { maxzoom: 17 };
     map.addSource("terrain", { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", ...extra });
     map.addSource("terrain-hs", { type: "raster-dem", tiles, tileSize: 256, encoding: "terrarium", ...extra });

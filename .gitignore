@@ -23,7 +23,7 @@ release/windows/*.msi
 enterprise/data/
 enterprise/pages/
 engine/x/
-*.gisprox
+*.magisx
 *.log
 .DS_Store
 Thumbs.db

@@ -1,6 +1,7 @@
 // Demo content for a new portal: Cedar Creek layers, a web map, a story, a dashboard and a portfolio.
 // npm run seed [-- --data ./data --owner <username> --access public|org|private]
 // Run it after the first administrator is set up. It creates no accounts and no passwords.
+import "./legacy-env.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -99,10 +100,10 @@ mk({
     profile: { name: owner.name, headline: "GIS analyst · floodplain and land use", location: "", bio: "I make maps that help communities plan for water, land and growth.", avatar: owner.avatar || "", email: "", website: "", linkedin: "", github: "" },
     sections: [
       { id: id(), type: "projects", title: "Selected work", layout: "grid", projects: [
-        { id: id(), title: "Cedar Creek floodplain", summary: "Web map of parcels and permits in the 100-year floodplain, published from GIS Pro desktop.", item: map.id, year: "2026", role: "Analysis and cartography", tags: ["Flood", "Web map"] },
+        { id: id(), title: "Cedar Creek floodplain", summary: "Web map of parcels and permits in the 100-year floodplain, published from Magis desktop.", item: map.id, year: "2026", role: "Analysis and cartography", tags: ["Flood", "Web map"] },
         { id: id(), title: "Cedar Creek parcels dashboard", summary: "An operations dashboard that filters parcels by zoning and flood zone.", item: dash.id, year: "2026", role: "Design", tags: ["Dashboard"] },
       ] },
-      { id: id(), type: "skills", title: "Skills", skills: ["Spatial analysis", "Cartography", "Hydrology", "Python", "SQL", "GIS Pro"] },
+      { id: id(), type: "skills", title: "Skills", skills: ["Spatial analysis", "Cartography", "Hydrology", "Python", "SQL", "Magis"] },
       { id: id(), type: "experience", title: "Experience", entries: [{ id: id(), role: "GIS analyst", org: "Planning department", start: "2022", end: "Now", html: "<p>Floodplain mapping, permit review and public maps.</p>" }] },
     ] },
 });

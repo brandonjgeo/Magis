@@ -31,7 +31,7 @@ export async function call<T = any>(method: string, params: Record<string, any> 
   try {
     r = await fetch(`${HTTP}/rpc`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
   } catch {
-    throw new EngineError("The GIS Pro engine is not running. Start it with: pixi run http", -1);
+    throw new EngineError("The Magis engine is not running. Start it with: pixi run http", -1);
   }
   const msg = await r.json();
   if (msg.error) throw new EngineError(msg.error.message, msg.error.code);

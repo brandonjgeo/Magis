@@ -1,4 +1,4 @@
-// A shared GIS Pro project carries its whole folder; the portal lists what's in each version's package.
+// A shared Magis project carries its whole folder; the portal lists what's in each version's package.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import zlib from "node:zlib";
@@ -28,13 +28,13 @@ test("package contents: the project first, then folders, then files", () => {
     "notes.txt": "field notes",
     "data/landmarks.gpkg": "x".repeat(1000),
     "data/roads/roads.shp": "y".repeat(500),
-    "Sacramento, CA.gispro": "z".repeat(200),
+    "Sacramento, CA.magis": "z".repeat(200),
     "results.gpkg": "r".repeat(300),
     "docs/": "",
   }));
   assert.equal(c.files, 5);
   assert.equal(c.unpacked, 11 + 1000 + 500 + 200 + 300);
-  assert.deepEqual(c.top.map((t) => t.name), ["Sacramento, CA.gispro", "data/", "notes.txt", "results.gpkg"]);
+  assert.deepEqual(c.top.map((t) => t.name), ["Sacramento, CA.magis", "data/", "notes.txt", "results.gpkg"]);
   assert.deepEqual(c.top[1], { name: "data/", files: 2, size: 1500, folder: true });
 });
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build GIS Pro for Apple Silicon Macs (M1 and later): GIS Pro.app and a .dmg to install it.
+# Build Magis for Apple Silicon Macs (M1 and later): Magis Desktop.app and a .dmg to install it.
 # Run on an Apple Silicon Mac with macOS 11 or later:  bash app/scripts/build-macos.sh
 #
 # Needs: the Xcode command line tools (xcode-select --install), Rust (https://rustup.rs) and Node.js 20+.
@@ -26,13 +26,13 @@ rustup target add aarch64-apple-darwin >/dev/null
 [[ -d node_modules ]] || npm ci
 [[ -d ../enterprise/node_modules ]] || npm --prefix ../enterprise ci
 # no Python caches in the app
-find ../engine/gispro_engine ../engine/gpropy -name __pycache__ -type d -prune -exec rm -rf {} +
+find ../engine/magis_engine ../engine/magis -name __pycache__ -type d -prune -exec rm -rf {} +
 
 if [[ -z "${APPLE_SIGNING_IDENTITY:-}" ]]; then export APPLE_SIGNING_IDENTITY="-"; fi  # ad-hoc
 npm run release:mac
 
 echo
 echo "The .dmg and the uninstaller are in release/macos (with release/RELEASE_NOTES.md)."
-echo "Install: open the .dmg and drag GIS Pro to Applications. The first start installs the engine (a few minutes)."
-echo "Uninstall: double-click release/macos/Uninstall GIS Pro.command."
-echo "GIS Pro Enterprise on this Mac: open -a \"GIS Pro\" --args --enterprise"
+echo "Install: open the .dmg and drag Magis to Applications. The first start installs the engine (a few minutes)."
+echo "Uninstall: double-click release/macos/Uninstall Magis Desktop.command."
+echo "Magis Enterprise on this Mac: open -a \"Magis\" --args --enterprise"

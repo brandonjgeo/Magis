@@ -267,7 +267,7 @@ export function ItemPicker({ types, title = "Choose an item", onPick, onClose }:
         {get().user && <label className="chk"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />Only mine</label>}
       </div>
       <div className="picklist">
-        {!items ? <Spinner /> : !items.length ? <Empty title="Nothing found">Try another search, or publish content from GIS Pro desktop.</Empty> : items.map((it) => (
+        {!items ? <Spinner /> : !items.length ? <Empty title="Nothing found">Try another search, or publish content from Magis desktop.</Empty> : items.map((it) => (
           <button key={it.id} className="pick" onClick={() => onPick(it)}>
             <Thumb item={it} size="sm" />
             <span><b>{it.title}</b><small>{TYPE_LABEL[it.type]}{it.layer?.geometry ? ` · ${it.layer.geometry}s · ${it.layer.count ?? 0} features` : ""} · {it.owner_name}</small></span>
@@ -311,7 +311,7 @@ export const timeAgo = (iso?: string | null) => {
 
 /**
  * Save a file the page made, asking where with the system's Save As window where the browser can
- * (Chrome, Edge and the GIS Pro Enterprise window), else as an ordinary download. False if cancelled.
+ * (Chrome, Edge and the Magis Enterprise window), else as an ordinary download. False if cancelled.
  */
 export async function saveFile(name: string, data: Blob | string, mime = "application/octet-stream", what = "File"): Promise<boolean> {
   const blob = typeof data === "string" ? new Blob([data], { type: mime }) : data;

@@ -176,7 +176,7 @@ function Editor({ p, running, onRun, onClose, onSaved }: { p: Pipeline; running:
       )}
       {sch.kind !== "off" && <label className="chk"><input type="checkbox" checked={d.enabled !== false} onChange={(e) => setD({ ...d, enabled: e.target.checked })} />Schedule on (untick to pause it)</label>}
       <label className="chk"><input type="checkbox" checked={d.replace !== false} onChange={(e) => setD({ ...d, replace: e.target.checked })} />Each run replaces the layers the last run made</label>
-      {sch.kind !== "off" && <p className="note">Scheduled pipelines run while GIS Pro has this project open. To run one with GIS Pro closed, save the project and add the command below to Windows Task Scheduler, or to cron or launchd on a Mac.</p>}
+      {sch.kind !== "off" && <p className="note">Scheduled pipelines run while Magis has this project open. To run one with Magis closed, save the project and add the command below to Windows Task Scheduler, or to cron or launchd on a Mac.</p>}
 
       <div className="acts">
         <button className="btn pri" disabled={busy || !d.name.trim() || !d.steps.length} onClick={save}>{d.id ? "Save" : "Save pipeline"}</button>

@@ -36,7 +36,7 @@ export default function ItemPage({ id }: { id: string }) {
               <button className="btn sm" disabled={suggesting} onClick={async () => { setSuggesting(true); try { setSug(await suggestDetails(it)); setDlg("details"); } catch (e) { err(e); } finally { setSuggesting(false); } }}>{suggesting ? "Suggesting…" : "Suggest with AI"}</button></div>
           )}
           <div className="row gap wrap">
-            {it.type === "project" ? <button className="btn pri" title="The whole project folder, with its data: open it in GIS Pro desktop, online or off" onClick={() => download(it)}><I n="download" size={16} />Download for offline use{it.project?.version ? ` · v${it.project.version}` : ""}</button>
+            {it.type === "project" ? <button className="btn pri" title="The whole project folder, with its data: open it in Magis desktop, online or off" onClick={() => download(it)}><I n="download" size={16} />Download for offline use{it.project?.version ? ` · v${it.project.version}` : ""}</button>
               : <a className="btn pri" href={href(open)}><I n={it.type === "layer" ? "table" : "play"} size={16} />{it.type === "layer" ? "Open layer" : "Open"}</a>}
             {it.can_edit && it.type !== "layer" && it.type !== "project" && <a className="btn" href={href(openPath(it.type, it.id, true))}><I n="edit" size={16} />Edit</a>}
             {it.type === "layer" && can.create(user) && <button className="btn" onClick={() => newMapFrom(it)}><I n="map" size={16} />Make a web map</button>}
@@ -63,15 +63,15 @@ export default function ItemPage({ id }: { id: string }) {
             <dt>Updated</dt><dd>{timeAgo(it.modified)}</dd>
             <dt>Views</dt><dd>{(it.views || 0).toLocaleString()}</dd>
             {it.tags?.length > 0 && <><dt>Tags</dt><dd className="tags">{it.tags.map((t) => <span key={t} className="tag">{t}</span>)}</dd></>}
-            {it.source?.app === "GIS Pro desktop" && <><dt>Published from</dt><dd><I n="desktop" size={14} /> GIS Pro desktop{it.source.project ? ` · ${it.source.project}` : ""}</dd></>}
+            {it.source?.app === "Magis desktop" && <><dt>Published from</dt><dd><I n="desktop" size={14} /> Magis desktop{it.source.project ? ` · ${it.source.project}` : ""}</dd></>}
             <dt>Item ID</dt><dd><code>{it.id}</code></dd>
           </dl>
           {can.admin(user) && <button className="btn sm ghost" onClick={() => setDlg("owner")}>Change owner</button>}
           {!isStatic() && it.type === "project" && (
-            <div className="note"><I n="desktop" size={15} /><span>Work on it in GIS Pro desktop: Profile, then Share with team. One person edits at a time; everyone else opens it read-only.</span></div>
+            <div className="note"><I n="desktop" size={15} /><span>Work on it in Magis desktop: Profile, then Share with team. One person edits at a time; everyone else opens it read-only.</span></div>
           )}
           {!isStatic() && it.type !== "portfolio" && it.type !== "story" && it.type !== "dashboard" && it.type !== "project" && (
-            <div className="note"><I n="desktop" size={15} /><span>Open this in GIS Pro desktop: Add data, then GIS Pro Enterprise.</span></div>
+            <div className="note"><I n="desktop" size={15} /><span>Open this in Magis desktop: Add data, then Magis Enterprise.</span></div>
           )}
         </aside>
       </div>
@@ -86,7 +86,7 @@ export default function ItemPage({ id }: { id: string }) {
 async function download(it: Item, v?: number) {
   try {
     const b = await api.projectPackage(it.id, v);
-    await saveFile(`${it.title.replace(/[^\w.-]+/g, "_")}-v${v || it.project?.version}.gisprox`, b, "application/octet-stream", "GIS Pro project package");
+    await saveFile(`${it.title.replace(/[^\w.-]+/g, "_")}-v${v || it.project?.version}.magisx`, b, "application/octet-stream", "Magis project package");
   } catch (e) { err(e); }
 }
 
@@ -97,7 +97,7 @@ function ProjectVersions({ it, user, onChange }: { it: Item; user: User | null; 
   return (
     <>
       <h3>Editing</h3>
-      <p className="mute">{e ? `${e.name} is editing it${e.client ? ` in ${e.client}` : ""}. They started ${timeAgo(e.since)}${e.stale ? ". They haven't been active for a while, so a teammate can take over in GIS Pro desktop." : "."}` : "No one is editing it. Anyone on its teams with a Creator account can start editing in GIS Pro desktop."}</p>
+      <p className="mute">{e ? `${e.name} is editing it${e.client ? ` in ${e.client}` : ""}. They started ${timeAgo(e.since)}${e.stale ? ". They haven't been active for a while, so a teammate can take over in Magis desktop." : "."}` : "No one is editing it. Anyone on its teams with a Creator account can start editing in Magis desktop."}</p>
       {e && can.admin(user) && <button className="btn sm" onClick={async () => { try { onChange(await api.stopEditing(it.id)); toast("Editing stopped"); } catch (x) { err(x); } }}>Stop their editing</button>}
       {p.contents && <PackageContents c={p.contents} />}
       <h3>Versions</h3>
@@ -121,11 +121,11 @@ function PackageContents({ c }: { c: NonNullable<NonNullable<Item["project"]>["c
   return (
     <>
       <h3>What's in the download</h3>
-      <p className="mute">The whole project folder: {c.files} file{c.files === 1 ? "" : "s"}, {mb(c.unpacked)} unpacked. Open the .gisprox in GIS Pro desktop and it unpacks into a folder you can use offline.</p>
+      <p className="mute">The whole project folder: {c.files} file{c.files === 1 ? "" : "s"}, {mb(c.unpacked)} unpacked. Open the .magisx in Magis desktop and it unpacks into a folder you can use offline.</p>
       <table className="list compact">
         <tbody>{c.top.map((t) => (
-          <tr key={t.name}><td><I n={t.folder ? "folder" : t.name.endsWith(".gispro") ? "map" : "file"} size={14} /> {t.name}</td>
-            <td className="mute">{t.folder ? `${t.files} file${t.files === 1 ? "" : "s"}` : t.name.endsWith(".gispro") ? "the project" : ""}</td><td className="mute">{mb(t.size)}</td></tr>
+          <tr key={t.name}><td><I n={t.folder ? "folder" : /\.(magis|gispro)$/i.test(t.name) ? "map" : "file"} size={14} /> {t.name}</td>
+            <td className="mute">{t.folder ? `${t.files} file${t.files === 1 ? "" : "s"}` : /\.(magis|gispro)$/i.test(t.name) ? "the project" : ""}</td><td className="mute">{mb(t.size)}</td></tr>
         ))}</tbody>
       </table>
     </>
@@ -133,7 +133,7 @@ function PackageContents({ c }: { c: NonNullable<NonNullable<Item["project"]>["c
 }
 
 export async function newMapFrom(layer: Item) {
-  sessionStorage.setItem("gispro.newmap.layer", layer.id);
+  sessionStorage.setItem("magis.newmap.layer", layer.id);
   go("/new/map");
 }
 
@@ -142,7 +142,7 @@ function LayerFields({ it }: { it: Item }) {
   return (
     <>
       <h3>Data</h3>
-      <p className="mute">{d.kind === "image" ? "Image layer (a raster rendered by GIS Pro desktop)." : `${(d.count ?? 0).toLocaleString()} ${d.geometry || ""} features`}</p>
+      <p className="mute">{d.kind === "image" ? "Image layer (a raster rendered by Magis desktop)." : `${(d.count ?? 0).toLocaleString()} ${d.geometry || ""} features`}</p>
       {d.fields?.length > 0 && <table className="list compact"><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody>{d.fields.map((f: any) => <tr key={f.name}><td>{f.name}</td><td>{f.type}</td></tr>)}</tbody></table>}
       {d.kind !== "image" && <button className="btn sm" onClick={async () => {
         try {

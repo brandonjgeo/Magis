@@ -47,7 +47,7 @@ export function sketchMenu(x: number, y: number) {
   if (!s) return;
   const cur = getEdit().seg;
   const items: any[] = segmented(s) ? SEG_TOOLS.map(([k, label, hint]) => ({ label: `${cur === k ? "✓ " : ""}${label}`, hint, disabled: (k === "right" || k === "tangent") && s.pts.length < 2, fn: () => setEdit({ seg: k, sketch: { ...getEdit().sketch!, through: null, ghost: null } }) })) : [];
-  if (segmented(s)) items.push({ label: "Direction and distance…", hint: "Type a bearing and distance for the next vertex (D)", disabled: !s.pts.length, fn: () => document.dispatchEvent(new CustomEvent("gispro:typed-segment")) }, { label: "", sep: true });
+  if (segmented(s)) items.push({ label: "Direction and distance…", hint: "Type a bearing and distance for the next vertex (D)", disabled: !s.pts.length, fn: () => document.dispatchEvent(new CustomEvent("magis:typed-segment")) }, { label: "", sep: true });
   items.push(
     { label: "Undo the last segment", hint: "Backspace", disabled: !s.pts.length, fn: undoSegment },
     { label: "Finish", hint: "Double-click, Enter or F2", disabled: !canFinish({ ...s, pts: dedupe(s.pts) }), fn: finishSketch },
@@ -376,7 +376,7 @@ export function installEditing(map: maplibregl.Map) {
       } else if (segmented(s.sketch) && !e.ctrlKey && !e.metaKey && !e.altKey && k.length === 1 && "lrat".includes(k.toLowerCase())) {
         const m: Record<string, SegKind> = { l: "line", r: "right", a: "arc", t: "tangent" };
         setEdit({ seg: m[k.toLowerCase()], sketch: { ...s.sketch, through: null, ghost: null } });
-      } else if (segmented(s.sketch) && k.toLowerCase() === "d" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.dispatchEvent(new CustomEvent("gispro:typed-segment")); }
+      } else if (segmented(s.sketch) && k.toLowerCase() === "d" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.dispatchEvent(new CustomEvent("magis:typed-segment")); }
     } else if (s.mod === "vertices" && s.vertices) {
       if (k === "Enter") { e.preventDefault(); e.stopPropagation(); saveVertices(); }
       else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); stopModify(); }

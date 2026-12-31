@@ -1,4 +1,4 @@
-// Builds "Uninstall GIS Pro.exe" into the release bundle, beside the setup program.
+// Builds "Uninstall Magis Desktop.exe" into the release bundle, beside the setup program.
 // Uses the NSIS compiler that the Tauri build downloads (%LOCALAPPDATA%\tauri\NSIS-*).
 const fs = require("fs");
 const path = require("path");

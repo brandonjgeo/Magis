@@ -7,7 +7,7 @@ import { get, set, watch, type PanelId, type State } from "./store";
 export type BusMsg = { t: string; [k: string]: any };
 export type WindowPanel = "sheet" | "left" | "right";
 const ME = Math.random().toString(36).slice(2);
-const CH = "gispro-bus";
+const CH = "magis-bus";
 let sendRaw: ((m: any) => void) | null = null;
 let remote = false;
 const handlers = new Set<(m: BusMsg) => void>();
@@ -96,10 +96,10 @@ export async function popOut(panel: WindowPanel) {
     const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
     const open = await WebviewWindow.getByLabel(panel);
     if (open) { await open.setFocus(); return; }
-    const w = new WebviewWindow(panel, { url: `index.html${hash}`, title: `${TITLES[panel]} · GIS Pro`, width, height, minWidth: 300, minHeight: 240 });
+    const w = new WebviewWindow(panel, { url: `index.html${hash}`, title: `${TITLES[panel]} · Magis`, width, height, minWidth: 300, minHeight: 240 });
     w.once("tauri://error", (e: any) => { setDock(panel, "docked"); console.error(e); });
   } else {
-    const w = window.open(`${location.pathname}${hash}`, `gispro-${panel}`, `popup,width=${width},height=${height}`);
+    const w = window.open(`${location.pathname}${hash}`, `magis-${panel}`, `popup,width=${width},height=${height}`);
     if (!w) { setDock(panel, "docked"); const { toast } = await import("./store"); toast("The browser blocked the new window"); }
   }
 }

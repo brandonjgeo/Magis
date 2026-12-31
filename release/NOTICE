@@ -1,12 +1,12 @@
-GIS Pro
-Copyright 2026 GIS Pro contributors
+Magis
+Copyright 2026 Magis contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Exception: engine/gispro_engine/grass_session.py runs inside GRASS GIS and imports
+Exception: engine/magis_engine/grass_session.py runs inside GRASS GIS and imports
 GRASS's own Python library (grass.script), so that one file is licensed under the
 GNU General Public License, version 2 or (at your option) any later version, like
-GRASS GIS. It runs as a separate program and is not linked into GIS Pro.
+GRASS GIS. It runs as a separate program and is not linked into Magis.
 
-GIS Pro is built on open source components, each under its own license. Their
+Magis is built on open source components, each under its own license. Their
 names, licenses and notices are listed in THIRD_PARTY_NOTICES.md.

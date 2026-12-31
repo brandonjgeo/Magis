@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from gispro_engine import crs_catalog, data_access as da, project, rpc, runner, secrets_store
-from gispro_engine.registry import TOOLS, ToolError, load_all
-from gispro_engine.sample_data import build
-from gispro_engine.workspace import Workspace
+from magis_engine import crs_catalog, data_access as da, project, rpc, runner, secrets_store
+from magis_engine.registry import TOOLS, ToolError, load_all
+from magis_engine.sample_data import build
+from magis_engine.workspace import Workspace
 
 
 @pytest.fixture(scope="module")
 def sample(tmp_path_factory):
-    os.environ["GISPRO_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
-    project.CONFIG_DIR = Path(os.environ["GISPRO_CONFIG"])
+    os.environ["MAGIS_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
+    project.CONFIG_DIR = Path(os.environ["MAGIS_CONFIG"])
     return build(tmp_path_factory.mktemp("Cedar Creek"))
 
 
@@ -135,7 +135,7 @@ def test_crs_lists(ws):
 
 
 def test_agent_connect_keeps_key_out_of_settings(ws, monkeypatch):
-    from gispro_engine import providers
+    from magis_engine import providers
     rpc.WS = ws
     seen = {}
 
@@ -161,7 +161,7 @@ def test_agent_connect_keeps_key_out_of_settings(ws, monkeypatch):
 def test_extensions(ws, tmp_path):
     import json
     import zipfile
-    from gispro_engine import extensions, registry
+    from magis_engine import extensions, registry
     names = lambda: {c["name"] for c in registry.by_category()}
     assert "GRASS" in names()
     extensions.set_enabled("grass", False)
@@ -170,7 +170,7 @@ def test_extensions(ws, tmp_path):
     src = tmp_path / "ext"
     src.mkdir()
     (src / "extension.json").write_text(json.dumps({"name": "Sample tools", "version": "1.0", "permissions": ["network", "bogus"]}))
-    (src / "tools.py").write_text('from gispro_engine.registry import P, tool\n\n@tool("sample_hello", "Hello", "Sample tools", "Says hello.", [P("input", "vector", "Input")])\ndef hello(ctx, input):\n    return {"summary": "hello"}\n')
+    (src / "tools.py").write_text('from magis_engine.registry import P, tool\n\n@tool("sample_hello", "Hello", "Sample tools", "Says hello.", [P("input", "vector", "Input")])\ndef hello(ctx, input):\n    return {"summary": "hello"}\n')
     z = tmp_path / "sample.zip"
     with zipfile.ZipFile(z, "w") as f:
         for p in src.iterdir():
@@ -190,8 +190,8 @@ def test_extensions(ws, tmp_path):
 
 
 def test_world_round_trip_keeps_earth_crs():
-    from gispro_engine import rpc
-    from gispro_engine.rpc import WS
+    from magis_engine import rpc
+    from magis_engine.rpc import WS
     old = (WS.world, WS.crs, WS.basemap)
     try:
         WS.world, WS.crs, WS.basemap = "Earth", "EPSG:2277", "imagery"

@@ -56,7 +56,7 @@ export default function Browse({ scope }: { scope: "gallery" | "content" }) {
   return (
     <main className="page">
       <div className="pagehead">
-        <div><h1>{scope === "content" ? "My content" : "Gallery"}</h1><p className="mute">{scope === "content" ? "Everything you've made or published from GIS Pro desktop." : "Maps, stories, dashboards and portfolios shared with you."}</p></div>
+        <div><h1>{scope === "content" ? "My content" : "Gallery"}</h1><p className="mute">{scope === "content" ? "Everything you've made or published from Magis desktop." : "Maps, stories, dashboards and portfolios shared with you."}</p></div>
         {scope === "content" && can.create(user) && type !== "project" && <button className="btn pri" onClick={() => createNew(type || "webmap")}><I n="plus" size={16} />New {type ? TYPE_LABEL[type].toLowerCase() : "web map"}</button>}
       </div>
       <div className="toolbar">
@@ -80,7 +80,7 @@ export default function Browse({ scope }: { scope: "gallery" | "content" }) {
         </div>
       </div>
       {items && <p className="mute small resultcount">{items.length.toLocaleString()} item{items.length === 1 ? "" : "s"}{filtered && all ? ` of ${all.length.toLocaleString()}` : ""}</p>}
-      {!items ? <Spinner /> : !items.length ? <Empty icon={type ? TYPE_ICON[type] : "layer"} title={filtered ? "Nothing matches these filters" : "Nothing here yet"}>{type === "project" ? "Projects you share from GIS Pro desktop show here. Ones teammates share are on the Teams page." : scope === "content" ? "Create something with the button above, or publish from GIS Pro desktop." : "Try another filter or search."}</Empty>
+      {!items ? <Spinner /> : !items.length ? <Empty icon={type ? TYPE_ICON[type] : "layer"} title={filtered ? "Nothing matches these filters" : "Nothing here yet"}>{type === "project" ? "Projects you share from Magis desktop show here. Ones teammates share are on the Teams page." : scope === "content" ? "Create something with the button above, or publish from Magis desktop." : "Try another filter or search."}</Empty>
         : view === "grid" ? <div className="grid">{items.map((i) => <ItemCard key={i.id} item={i} />)}</div>
         : (
           <table className="list">

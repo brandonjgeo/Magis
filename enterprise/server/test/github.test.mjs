@@ -39,7 +39,7 @@ test("set up a site in an empty repository, then publish a layer and a web map",
   const user = await g.user();
   const site = new GitHubSite(g, { ...user, role: "admin" });
   await site.installApp([{ path: "index.html", content: "<!doctype html><html><head><title>t</title></head></html>" }, { path: "assets/app.js", content: "1" }], "Example GIS");
-  assert.ok(mock.file("index.html").includes('name="gispro-mode" content="static"'));
+  assert.ok(mock.file("index.html").includes('name="magis-mode" content="static"'));
   assert.equal(mock.file("404.html"), mock.file("index.html"));
   assert.equal(mock.file(".nojekyll"), "");
   assert.equal(JSON.parse(mock.file("site/site.json")).org.name, "Example GIS");
@@ -107,7 +107,7 @@ test("the portal server publishes its public content to a repository, and remove
   const m2 = createMockGitHub({ name: "portal-site" });
   await new Promise((r) => m2.server.listen(0, "127.0.0.1", r));
   const ghApi = `http://127.0.0.1:${m2.server.address().port}`;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-gh-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-gh-"));
   const dist = path.join(dir, "dist");
   fs.mkdirSync(path.join(dist, "assets"), { recursive: true });
   fs.writeFileSync(path.join(dist, "index.html"), "<!doctype html><html><head><title>t</title></head></html>");
@@ -128,7 +128,7 @@ test("the portal server publishes its public content to a repository, and remove
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.items, 1);
     assert.ok(r.body.pages_on);
-    assert.ok(m2.file("index.html").includes("gispro-mode") && m2.file("assets/a.js") === "x");
+    assert.ok(m2.file("index.html").includes("magis-mode") && m2.file("assets/a.js") === "x");
     const site = JSON.parse(m2.file("site/site.json"));
     assert.deepEqual(site.items.map((i) => i.title), ["Public pts"]);
     assert.equal(site.github.repo, "example-org/portal-site");

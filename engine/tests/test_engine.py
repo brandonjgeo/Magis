@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from gispro_engine import assistant, project, rpc, runner
-from gispro_engine.registry import TOOLS, ToolError, load_all
-from gispro_engine.sample_data import build
-from gispro_engine.workspace import Workspace
+from magis_engine import assistant, project, rpc, runner
+from magis_engine.registry import TOOLS, ToolError, load_all
+from magis_engine.sample_data import build
+from magis_engine.workspace import Workspace
 
 
 @pytest.fixture(scope="session")
 def sample(tmp_path_factory):
-    os.environ["GISPRO_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
-    project.CONFIG_DIR = Path(os.environ["GISPRO_CONFIG"])
+    os.environ["MAGIS_CONFIG"] = str(tmp_path_factory.mktemp("cfg"))
+    project.CONFIG_DIR = Path(os.environ["MAGIS_CONFIG"])
     home = tmp_path_factory.mktemp("Cedar Creek")
     return build(home)
 
@@ -45,7 +45,7 @@ def center(ws):
 def test_project_roundtrip(ws, sample, tmp_path):
     assert [l.name for l in ws.layers][:2] == ["Parcels", "Cedar Creek"]
     assert ws.find("Parcels").count > 40
-    out = tmp_path / "copy.gispro"
+    out = tmp_path / "copy.magis"
     project.save(ws, str(out))
     w2 = Workspace(tmp_path)
     project.open_project(w2, str(out))
@@ -207,7 +207,7 @@ def test_cut_fill_and_composite(ws):
 
 def test_georeference(ws, sample):
     truth = json.loads((sample.parent / "rasters" / "plat_1962_scan.gcps.json").read_text())["gcps"]
-    from gispro_engine.tools.raster import fit_gcps
+    from magis_engine.tools.raster import fit_gcps
     fit = fit_gcps(truth, "1st order polynomial")
     assert fit["ok"] and fit["rms"] < 15  # feet; the scan is blurred and rotated
     ws.add_data(str(sample.parent / "rasters" / "plat_1962_scan.tif"))
@@ -296,7 +296,7 @@ def test_rules_assistant(ws):
 
 
 def test_mcp_server(ws):
-    from gispro_engine.mcp_server import Server
+    from magis_engine.mcp_server import Server
     s = Server(ws)
     init = s.handle({"method": "initialize", "id": 1, "params": {"protocolVersion": "2025-06-18"}})
     assert init["protocolVersion"] == "2025-06-18"
@@ -321,7 +321,7 @@ def test_layout_export(ws, tmp_path):
 
 
 def test_package(ws, tmp_path):
-    r = project.package(ws, str(tmp_path / "pkg.gisprox"))
+    r = project.package(ws, str(tmp_path / "pkg.magisx"))
     assert r["files"] > 3
 
 
@@ -393,11 +393,11 @@ def test_agent_openai_compatible(ws):
 
 
 def test_agent_mcp_connection(ws, sample):
-    """Connect GIS Pro's own MCP server as an external MCP connection and call one of its tools."""
+    """Connect Magis's own MCP server as an external MCP connection and call one of its tools."""
     import sys
-    from gispro_engine import mcp_client
-    cfg = {"id": "self", "name": "GIS Pro MCP", "transport": "stdio", "command": sys.executable,
-           "args": ["-m", "gispro_engine.mcp_server", "--project", str(sample)], "enabled": True}
+    from magis_engine import mcp_client
+    cfg = {"id": "self", "name": "Magis MCP", "transport": "stdio", "command": sys.executable,
+           "args": ["-m", "magis_engine.mcp_server", "--project", str(sample)], "enabled": True}
     t = mcp_client.test(cfg)
     names = [x["name"] for x in t["tools"]]
     assert "list_layers" in names and "buffer" in names
@@ -496,7 +496,7 @@ def test_agent_bedrock_converse(ws, monkeypatch):
 def test_sigv4_known_vector():
     """The signer builds a well-formed SigV4 header with the right date and credential scope."""
     import datetime as dt
-    from gispro_engine import providers
+    from magis_engine import providers
     h = providers.sigv4_headers("GET", "https://iam.amazonaws.com/?Action=ListUsers&Version=2010-05-08", b"", "us-east-1", "iam",
                                 ("AKIDEXAMPLE", "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY", ""),
                                 now=dt.datetime(2015, 8, 30, 12, 36, 0, tzinfo=dt.timezone.utc))
@@ -508,7 +508,7 @@ def test_sigv4_known_vector():
 def test_agent_azure_and_command_sign_in(ws, monkeypatch):
     """Azure-style api-key headers, and a sign-in command (gcloud, az) that prints a token."""
     import sys
-    from gispro_engine import providers
+    from magis_engine import providers
     srv, seen = _fake_server(lambda path, body: {"data": [{"id": "gpt-deploy"}]} if body is None else
                              {"model": body["model"], "choices": [{"message": {"content": json.dumps(
                                  {"reply": "Hi.", "steps": [], "app_action": "none", "action_layer": "", "continue": False})}}]})
@@ -548,7 +548,7 @@ def test_rules_planner_runs_named_tools_and_respects_limits(ws):
 def test_class_breaks_and_classified_raster(ws):
     """Graduated symbols: quantile, equal, natural, standard deviation and pretty breaks; classified raster colors."""
     import numpy as np
-    from gispro_engine import data_access as da
+    from magis_engine import data_access as da
     v = np.concatenate([np.full(50, 1.0), np.full(50, 10.0), np.full(50, 100.0), np.arange(0, 5.0)])
     for m in ("quantile", "equal", "natural", "stddev", "pretty"):
         b = da.class_breaks(v, m, 3)
@@ -574,7 +574,7 @@ def test_raster_class_breaks_rpc(ws):
 
 
 def test_rest_helpers_offline():
-    from gispro_engine import rest
+    from magis_engine import rest
     assert rest._clean("example.com/arcgis/rest/services/USA/MapServer/?f=json") == "https://example.com/arcgis/rest/services/USA/MapServer"
     assert rest._kind_of("https://x/rest/services", {"folders": [], "services": []}) == "directory"
     assert rest._kind_of("https://x/rest/services/A/MapServer", {"layers": []}) == "service"
@@ -677,7 +677,7 @@ def test_catalog_operations(ws, tmp_path):
 
 
 def test_database_connection_strings(monkeypatch):
-    from gispro_engine import catalog_ops as c, data_access as da
+    from magis_engine import catalog_ops as c, data_access as da
     s = c.connection_string("postgis", {"host": "db.local", "port": 5433, "database": "gis", "user": "analyst", "schemas": "public, roads"})
     assert s == "PG:host=db.local port=5433 dbname=gis user=analyst schemas=public,roads"
     assert c.connection_string("postgis", {"service": "county"}) == "PG:service=county"
@@ -694,9 +694,9 @@ def test_database_connection_strings(monkeypatch):
         c.test_connection("PG:host=127.0.0.1 port=1 dbname=nothing connect_timeout=2")
 
 
-@pytest.mark.skipif(not __import__("gispro_engine.grass", fromlist=["x"]).command(), reason="GRASS GIS is not installed")
+@pytest.mark.skipif(not __import__("magis_engine.grass", fromlist=["x"]).command(), reason="GRASS GIS is not installed")
 def test_grass_tools(ws):
-    from gispro_engine import grass
+    from magis_engine import grass
     assert grass.status()["installed"]
     dem = L(ws, "Lidar DEM, 1 m")
     r = runner.run_tool(ws, "grass_slope_aspect", {"input": dem})
@@ -790,7 +790,7 @@ def test_cogo_fields_and_per_course_features(ws, tmp_path):
 
 def test_pipelines_run_replace_schedule_and_save(ws, tmp_path):
     from datetime import datetime
-    from gispro_engine import pipelines
+    from magis_engine import pipelines
     creek = L(ws, "Cedar Creek")
     p = pipelines.save(ws, {"name": "Creek buffer", "steps": [
         {"tool": "buffer", "params": {"input": creek, "distance": 300, "unit": "feet"}},
@@ -821,7 +821,7 @@ def test_pipelines_run_replace_schedule_and_save(ws, tmp_path):
     assert pi["schedule"]["minutes"] == 5 and pipelines.next_run(pi) == datetime(2026, 12, 1, 8, 5)
     assert pipelines.next_run({"schedule": {"kind": "daily", "at": "07:30"}, "enabled": False}) is None
     # pipelines are saved with the project
-    out = tmp_path / "pipes.gispro"
+    out = tmp_path / "pipes.magis"
     project.save(ws, str(out))
     w2 = Workspace(tmp_path)
     project.open_project(w2, str(out))
@@ -831,7 +831,7 @@ def test_pipelines_run_replace_schedule_and_save(ws, tmp_path):
 
 
 def test_agent_lookups_and_pipeline_offer(ws):
-    from gispro_engine import assistant
+    from magis_engine import assistant
     pid = L(ws, "Parcels")
     out = assistant.run_looks(ws, [{"layer": pid, "what": "fields", "field": ""}, {"layer": pid, "what": "values", "field": "zoning"},
                                    {"layer": pid, "what": "stats", "field": "nope"}, {"layer": pid, "what": "sample", "field": ""}, {"layer": "x", "what": "count", "field": ""}], {"share_rows": False})
@@ -848,7 +848,7 @@ def test_surface_terrain_is_relative(ws):
     import io
     import numpy as np
     from PIL import Image
-    from gispro_engine import data_access as da, rpc
+    from magis_engine import data_access as da, rpc
     rpc.WS = ws
     dem = ws.find("Lidar DEM, 1 m")
     z, x, y = 15, *_tile_of(ws)
@@ -859,12 +859,12 @@ def test_surface_terrain_is_relative(ws):
     zf = 0.3048006096 if "ft" in str(dem.crs).lower() or "2277" in str(dem.crs) else 1.0
     on = relative > 0.05  # where the raster has data, the two differ by its lowest value
     assert on.any() and abs(np.median((absolute - relative)[on]) - da.raster_min(dem.source) * zf) < 0.05
-    el = __import__("gispro_engine.portal", fromlist=["x"]).render_elevation(dem.source, {})
+    el = __import__("magis_engine.portal", fromlist=["x"]).render_elevation(dem.source, {})
     assert el and el[2] > 50 and len(el[1]) == 4  # the published surface keeps real heights; the web map makes them relative
 
 
 def test_cartography_tools_style_label_order_and_layout(ws):
-    from gispro_engine import runner
+    from magis_engine import runner
     pid = L(ws, "Parcels")
     l = ws.get(pid)
     before = dict(l.style)
@@ -874,7 +874,7 @@ def test_cartography_tools_style_label_order_and_layout(ws):
     assert "4 classes" in r["summary"]
     runner.run_tool(ws, "symbolize", {"input": pid, "method": "unique", "field": "zoning", "colors": "Colorblind safe"}, "Agent")
     st = ws.get(pid).style
-    assert st["type"] == "categorized" and st["colors"] and set(st["colors"].values()) <= set(__import__("gispro_engine.tools.mapping", fromlist=["x"]).PALETTES["Colorblind safe"])
+    assert st["type"] == "categorized" and st["colors"] and set(st["colors"].values()) <= set(__import__("magis_engine.tools.mapping", fromlist=["x"]).PALETTES["Colorblind safe"])
     with pytest.raises(ToolError, match="no field named nope"):
         runner.run_tool(ws, "symbolize", {"input": pid, "method": "graduated", "field": "nope"}, "Agent")
     runner.run_tool(ws, "label_features", {"input": pid, "field": "parcel_id", "size": 10, "color": "blue"}, "Agent")
@@ -893,7 +893,7 @@ def test_cartography_tools_style_label_order_and_layout(ws):
 
 
 def test_agent_checks_plans_repairs_them_and_recovers_from_failures(ws, monkeypatch):
-    from gispro_engine import assistant, providers
+    from magis_engine import assistant, providers
     pid = L(ws, "Parcels")
     step = lambda field: {"title": "Color", "tool": "symbolize", "params_json": json.dumps({"input": pid, "method": "graduated", "field": field})}
     base = {"app_action": "none", "action_layer": "", "continue": False, "look": [], "pipeline": {"save": False, "name": "", "description": "", "schedule": "off", "at": ""}}
@@ -927,7 +927,7 @@ def test_agent_checks_plans_repairs_them_and_recovers_from_failures(ws, monkeypa
 
 
 def test_builtin_planner_makes_maps(ws):
-    from gispro_engine import assistant
+    from magis_engine import assistant
     pid = L(ws, "Parcels")
     raw, _ = assistant._rules_plan(ws, "Color the parcels by zoning", [], {}, {})
     assert raw["steps"][0]["tool"] == "symbolize" and raw["steps"][0]["params"] == {"input": pid, "method": "unique", "field": "zoning"}
@@ -946,8 +946,8 @@ def test_builtin_planner_makes_maps(ws):
 def test_data_management_checks_and_cleans_to_a_standard(ws, tmp_path):
     import geopandas as gpd
     from shapely.geometry import Point, Polygon
-    from gispro_engine import runner
-    from gispro_engine.tools.datamgmt import convert
+    from magis_engine import runner
+    from magis_engine.tools.datamgmt import convert
     assert [convert("ParcelID", "snake_case"), convert("Land Use", "snake_case"), convert("zone_code", "camelCase"), convert("2020 Pop", "snake_case")] == ["parcel_id", "land_use", "zoneCode", "f_2020_pop"]
     assert convert("a_really_long_field_name", "snake_case", 10) == "a_really_l"
     bow = Polygon([(0, 0), (1, 1), (1, 0), (0, 1)])
@@ -991,7 +991,7 @@ def test_data_management_checks_and_cleans_to_a_standard(ws, tmp_path):
 
 
 def test_agent_plans_data_management(ws):
-    from gispro_engine import assistant
+    from magis_engine import assistant
     pid = L(ws, "Parcels")
     raw, _ = assistant._rules_plan(ws, "Clean up the parcels", [], {}, {})
     assert [s["tool"] for s in raw["steps"]] == ["check_standards", "clean_data", "check_standards"] and raw["steps"][2]["params"]["input"] == "$step2"

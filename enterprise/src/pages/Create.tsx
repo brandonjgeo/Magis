@@ -48,7 +48,7 @@ export async function createNew(type: ItemType) {
   if (type === "webmap") return go("/new/map");
   if (type === "layer") return openModal("newlayer");
   if (type === "field" && (isStatic() || isGitHub())) return toast("Field apps collect data on the portal server, so they can't be made on a GitHub Pages site.");
-  if (type === "project") return toast("Share GIS Pro projects from GIS Pro desktop: Profile, then Share with team.");
+  if (type === "project") return toast("Share Magis projects from Magis desktop: Profile, then Share with team.");
   try {
     const it = await api.createItem({ type, title: type === "portfolio" ? `${get().user!.name} · Portfolio` : TITLES[type], data: STARTERS[type]() });
     go(openPath(type, it.id, true));
@@ -81,7 +81,7 @@ export function CreateMenu() {
             </button>
           ))}
           <div className="msep" />
-          <div className="mnote"><I n="desktop" size={15} />From GIS Pro desktop: Share, then Publish to GIS Pro Enterprise.</div>
+          <div className="mnote"><I n="desktop" size={15} />From Magis desktop: Share, then Publish to Magis Enterprise.</div>
         </div>
       )}
     </div>
@@ -176,7 +176,7 @@ export function NewLayerDialog() {
         <label className="drop">
           <I n="upload" size={26} />
           <b>{fc ? `${fc.features.length.toLocaleString()} ${geomOf(fc) || ""} features ready` : "Choose a GeoJSON or CSV file"}</b>
-          <small>GeoJSON in longitude and latitude (WGS 84), or CSV with lat and lon columns. For shapefiles, geodatabases and everything else, publish from GIS Pro desktop.</small>
+          <small>GeoJSON in longitude and latitude (WGS 84), or CSV with lat and lon columns. For shapefiles, geodatabases and everything else, publish from Magis desktop.</small>
           <input type="file" accept=".geojson,.json,.csv,application/geo+json,text/csv" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
         </label>
       ) : (

@@ -1,4 +1,4 @@
-# GIS Pro desktop: roadmap
+# Magis desktop: roadmap
 
 Phases are in order of dependency, not dates. Each phase ends with something a user can try.
 
@@ -12,7 +12,7 @@ Phases are in order of dependency, not dates. Each phase ends with something a u
 
 - Python package in `engine/` with the tool registry, job runner and history log.
 - First tools: open and inspect data, reproject, buffer, clip, intersect, union, dissolve, spatial join, select by attribute and by location, summary statistics, zonal statistics, raster clip and reproject.
-- MCP server exposing those tools, usable from Claude Desktop and Claude Code with the GIS Pro skill.
+- MCP server exposing those tools, usable from Claude Desktop and Claude Code with the Magis skill.
 - Tests on small sample datasets in CI, on Windows, macOS and Linux.
 
 **A user can:** ask Claude to run real GIS analysis on files on their own computer.
@@ -23,7 +23,7 @@ Phases are in order of dependency, not dates. Each phase ends with something a u
 - Map view with basemaps, add data by drag and drop, layer list, simple symbology.
 - Attribute table linked to the map selection.
 - Tool dialogs generated from the tool registry.
-- `.gispro` project files: save, open, recent projects.
+- `.magis` project files: save, open, recent projects.
 - Installers for Windows, macOS and Linux.
 
 **A user can:** open data, map it, run tools and save a project, without the assistant.

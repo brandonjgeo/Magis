@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "enterprise",
-  "description": "The GIS Pro Enterprise window's loading page may ask whether the local portal is up and restart it. Pages served by the portal itself get no access to the app.",
+  "description": "The Magis Enterprise window's loading page may ask whether the local portal is up and restart it. Pages served by the portal itself get no access to the app.",
   "windows": ["enterprise"],
   "permissions": ["core:default"]
 }

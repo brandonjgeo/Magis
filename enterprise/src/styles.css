@@ -1,4 +1,4 @@
-/* GIS Pro Enterprise. Colors come from the organization theme (theme.ts) as CSS variables. */
+/* Magis Enterprise. Colors come from the organization theme (theme.ts) as CSS variables. */
 :root {
   --brand: #0a6cff; --brand-on: #fff; --brand-soft: rgba(10,108,255,.1); --accent: #00a37a; --accent-on: #fff;
   --header: #0f1b2d; --header-text: #fff; --bg: #f5f6f8; --surface: #fff; --text: #1c1f24;

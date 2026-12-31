@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// GIS Pro Enterprise portal server. Node 20+, no packages to install.
+// Magis Enterprise portal server. Node 20+, no packages to install.
 //   node server/server.mjs [--port 8790] [--data ./data] [--dist ./dist] [--host 127.0.0.1]
 // Serves the built web app from dist/ and the REST API under /api.
+import "./legacy-env.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +19,7 @@ const VERSION = "0.1.0";
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
-  return i > 0 ? process.argv[i + 1] : process.env[`GISPRO_${name.toUpperCase()}`] ?? fallback;
+  return i > 0 ? process.argv[i + 1] : process.env[`MAGIS_${name.toUpperCase()}`] ?? fallback;
 }
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
@@ -34,8 +35,8 @@ function tempPassword() {
   return Array.from(crypto.getRandomValues(new Uint32Array(14)), (x) => a[x % a.length]).join("");
 }
 
-export function createServer({ dataDir = path.join(ROOT, "data"), distDir = path.join(ROOT, "dist"), maxBody = 80 * 1024 * 1024, maxProject = 2 * 1024 * 1024 * 1024, githubApi = process.env.GISPRO_GITHUB_API || undefined, cloudfrontApi = undefined,
-  trustProxy = ["1", "true", "yes"].includes(String(process.env.GISPRO_TRUST_PROXY || "").toLowerCase()), aiClient = null, aiFetch = null, aiKeyStore = null, aiSecretDir = null, env = process.env } = {}) {
+export function createServer({ dataDir = path.join(ROOT, "data"), distDir = path.join(ROOT, "dist"), maxBody = 80 * 1024 * 1024, maxProject = 2 * 1024 * 1024 * 1024, githubApi = process.env.MAGIS_GITHUB_API || undefined, cloudfrontApi = undefined,
+  trustProxy = ["1", "true", "yes"].includes(String(process.env.MAGIS_TRUST_PROXY || "").toLowerCase()), aiClient = null, aiFetch = null, aiKeyStore = null, aiSecretDir = null, env = process.env } = {}) {
   // behind a reverse proxy (IIS, nginx, a cloud load balancer) the visitor's address is in X-Forwarded-For
   const clientIp = (req) => (trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
   const store = new Store(dataDir);
@@ -129,7 +130,7 @@ export function createServer({ dataDir = path.join(ROOT, "data"), distDir = path
       throw httpError(403, "Choose a new password first: an administrator set a temporary one for this account.");
 
     // ---------------------------------------------------------- status and setup
-    if (p === "/api/health") return send(res, 200, { ok: true, product: "GIS Pro Enterprise", version: VERSION, mode: "server", setup: store.needsSetup(), org: store.org.name });
+    if (p === "/api/health") return send(res, 200, { ok: true, product: "Magis Enterprise", version: VERSION, mode: "server", setup: store.needsSetup(), org: store.org.name });
     if (p === "/api/setup" && m === "POST") {
       if (!store.needsSetup()) throw httpError(409, "This portal already has an administrator.");
       const b = await readBody(req);
@@ -429,24 +430,24 @@ export function createServer({ dataDir = path.join(ROOT, "data"), distDir = path
       if (seg[2] === "copy" && m === "POST") {
         need(u, "creator");
         const src = viewable(iid, u);
-        if (src.type === "project") throw httpError(400, "Open the project in GIS Pro desktop and share it again to copy it.");
+        if (src.type === "project") throw httpError(400, "Open the project in Magis desktop and share it again to copy it.");
         const b = await readBody(req);
         const it = store.createItem(u, { ...src, title: b.title || `${src.title} (copy)`, access: "private", data: structuredClone(src.data) });
         if (src.type === "layer" && fs.existsSync(store.layerPath(src.id))) fs.copyFileSync(store.layerPath(src.id), store.layerPath(it.id));
         store.log(u, "item-copied", { item: it.id, from: src.id });
         return send(res, 200, it);
       }
-      // GIS Pro projects: one editor at a time, every share a version
+      // Magis projects: one editor at a time, every share a version
       if (seg[2] && ["package", "edit", "heartbeat", "release"].includes(seg[2])) {
         const it = viewable(iid, u);
-        if (it.type !== "project") throw httpError(400, "Only GIS Pro projects have packages.");
+        if (it.type !== "project") throw httpError(400, "Only Magis projects have packages.");
         if (seg[2] === "package" && m === "GET") {
           const vs = it.data?.versions || [];
           const v = q.v ? Number(q.v) : vs[vs.length - 1]?.v;
           const f = v && vs.some((x) => x.v === v) ? store.projectFile(it.id, v) : null;
           if (!f || !fs.existsSync(f)) throw httpError(404, "That version isn't on the portal.");
           res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(f).size, "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
-            "Content-Disposition": `attachment; filename="${it.title.replace(/[^\w.-]+/g, "_")}-v${v}.gisprox"` });
+            "Content-Disposition": `attachment; filename="${it.title.replace(/[^\w.-]+/g, "_")}-v${v}.magisx"` });
           return fs.createReadStream(f).pipe(res);
         }
         if (!store.canEdit(it, u)) throw httpError(403, "You can open this project, but changing it needs a Creator account in one of its teams.");
@@ -600,7 +601,7 @@ if (isMain(process.argv[1], import.meta.url)) {
   const host = arg("host", "127.0.0.1");
   const server = createServer({ dataDir: arg("data", path.join(ROOT, "data")), distDir: arg("dist", path.join(ROOT, "dist")), ...(process.argv.includes("--trust-proxy") ? { trustProxy: true } : {}) });
   server.listen(port, host, () => {
-    console.log(`GIS Pro Enterprise ${VERSION} is running at http://${host === "0.0.0.0" ? "localhost" : host}:${port}`);
+    console.log(`Magis Enterprise ${VERSION} is running at http://${host === "0.0.0.0" ? "localhost" : host}:${port}`);
     console.log(`Content is stored in ${server.store.dir}`);
     if (server.store.needsSetup()) console.log("Open it in a browser to create the administrator account.");
   });

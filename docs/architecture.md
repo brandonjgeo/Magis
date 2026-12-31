@@ -1,4 +1,4 @@
-# GIS Pro desktop: architecture
+# Magis desktop: architecture
 
 Status: proposal. Nothing here is built yet. Items marked **Decision** are open and listed in [decisions.md](decisions.md).
 
@@ -72,7 +72,7 @@ Alternatives considered:
 
 ### Project file
 
-**Decision:** project format. The proposal is a single `.gispro` file that is a GeoPackage (SQLite) holding layer references, styles, layouts and the history log. GeoPackage is an open OGC standard, it is one file that is easy to share, and any GIS can still read the data tables inside it.
+**Decision:** project format. The proposal is a single `.magis` file that is a GeoPackage (SQLite) holding layer references, styles, layouts and the history log. GeoPackage is an open OGC standard, it is one file that is easy to share, and any GIS can still read the data tables inside it.
 
 ## How the AI assistant fits in
 
@@ -93,7 +93,7 @@ Rules the assistant works under:
 
 The two share one brain and differ in where they run:
 
-- **The Skill** (`skills/gis-pro/SKILL.md`) is the GIS knowledge and working style: how to think about a GIS problem, which tool fits, how to write good ArcPy, PyQGIS and GDAL code. It runs anywhere a chat assistant runs.
+- **The Skill** (`skills/magis/SKILL.md`) is the GIS knowledge and working style: how to think about a GIS problem, which tool fits, how to write good ArcPy, PyQGIS and GDAL code. It runs anywhere a chat assistant runs.
 - **The engine's MCP server** gives an assistant hands: real tools that open data and run analysis on the user's machine.
 - **The desktop app** adds eyes: a map, a table and a place to review and approve what the assistant does.
 
@@ -101,4 +101,4 @@ In practice the app loads the Skill as the assistant's GIS instructions, and the
 
 ## Licensing of dependencies
 
-GIS Pro is licensed under Apache-2.0. The libraries above use permissive or weak copyleft licenses (MIT, BSD, Apache 2.0, and LGPL for GEOS through Shapely), which an Apache-2.0 application can use. QGIS code is GPL and can't be copied into GIS Pro, so GIS Pro reads QGIS project files instead. GRASS GIS (GPL) runs as a separate program. See [decisions.md](decisions.md#contributions-under-apache-20).
+Magis is licensed under Apache-2.0. The libraries above use permissive or weak copyleft licenses (MIT, BSD, Apache 2.0, and LGPL for GEOS through Shapely), which an Apache-2.0 application can use. QGIS code is GPL and can't be copied into Magis, so Magis reads QGIS project files instead. GRASS GIS (GPL) runs as a separate program. See [decisions.md](decisions.md#contributions-under-apache-20).

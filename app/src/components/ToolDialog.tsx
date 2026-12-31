@@ -237,7 +237,7 @@ export function ToolDialog() {
           <p className="desc">{t.description}</p>
           {t.writes && <div className="warn">This tool changes existing data. Undo can take it back.</div>}
           {t.params.map(field)}
-          <p className="note">{t.background ? "Runs in the background in the GIS Pro engine. Progress shows under History." : "Runs locally in the GIS Pro engine. Results arrive as new layers. The agent calls this same tool."}</p>
+          <p className="note">{t.background ? "Runs in the background in the Magis engine. Progress shows under History." : "Runs locally in the Magis engine. Results arrive as new layers. The agent calls this same tool."}</p>
           <div className="acts">
             <button type="button" className="btn" onClick={close}>Cancel</button>
             <button className="btn pri" type="submit" disabled={busy}>{busy ? "Running…" : "Run"}</button>

@@ -1,14 +1,14 @@
-# GIS Pro 0.1.0: release notes
+# Magis 0.1.0: release notes
 
-GIS Pro is an open source desktop GIS for making maps and doing spatial analysis, with GIS Pro Enterprise for sharing
+Magis is an open source desktop GIS for making maps and doing spatial analysis, with Magis Enterprise for sharing
 with your team or publishing to the web. Apache-2.0: free to use, with no licences or seats.
 
 ## Download and install
 
 | System | Install | Uninstall | Status |
 |---|---|---|---|
-| Windows 10 and 11 (64-bit) | `windows/GIS Pro_0.1.0_x64-setup.exe` (recommended), or `windows/GIS Pro_0.1.0_x64_en-US.msi` | `windows/Uninstall GIS Pro.exe`, the **Uninstall GIS Pro** Start menu shortcut, or Settings › Apps | Tested |
-| macOS 11 or later, Apple Silicon (M1 and later) | `macos/GIS Pro_0.1.0_aarch64.dmg`: open it and drag GIS Pro to Applications | `macos/Uninstall GIS Pro.command`: double-click it. Everything goes to the Trash. | **Untested**: see below |
+| Windows 10 and 11 (64-bit) | `windows/Magis Desktop_0.1.0_x64-setup.exe` (recommended), or `windows/Magis Desktop_0.1.0_x64_en-US.msi` | `windows/Uninstall Magis Desktop.exe`, the **Uninstall Magis Desktop** Start menu shortcut, or Settings › Apps | Tested |
+| macOS 11 or later, Apple Silicon (M1 and later) | `macos/Magis Desktop_0.1.0_aarch64.dmg`: open it and drag Magis to Applications | `macos/Uninstall Magis Desktop.command`: double-click it. Everything goes to the Trash. | **Untested**: see below |
 
 Both need [pixi](https://pixi.sh) on the computer. The first start installs the engine (Python, GDAL and the rest, from
 conda-forge), which takes a few minutes. That environment isn't in the installer, so the installer stays small and
@@ -23,11 +23,11 @@ The macOS build is new in this release and **has not been built or tested on a M
 What to expect:
 
 * It is built on an Apple Silicon Mac with `bash app/scripts/build-macos.sh`. Intel Macs aren't supported.
-* Unless it was signed with a Developer ID and notarized, macOS blocks it the first time: right-click GIS Pro in
+* Unless it was signed with a Developer ID and notarized, macOS blocks it the first time: right-click Magis in
   Applications and choose **Open**, or allow it in System Settings › Privacy & Security.
-* The engine is copied to `~/Library/Application Support/com.gispro.desktop/engine` on first start, and pixi installs
+* The engine is copied to `~/Library/Application Support/com.magis.desktop/engine` on first start, and pixi installs
   its environment there.
-* GIS Pro Enterprise on a Mac starts from Terminal: `open -a "GIS Pro" --args --enterprise`. It needs Node.js, or gets
+* Magis Enterprise on a Mac starts from Terminal: `open -a "Magis" --args --enterprise`. It needs Node.js, or gets
   it through pixi.
 * Saved API keys go in the login Keychain.
 
@@ -49,9 +49,9 @@ Please report what works and what doesn't. Until it has been tested, use Windows
   distance, or from a traverse file.
 * Catalog: **Refresh** reloads everything that's open, including a GeoPackage after layers are deleted from it, and
   lists folders and GeoPackages faster.
-* About GIS Pro says what GIS Pro is.
+* About Magis says what Magis is.
 
-**GIS Pro Enterprise**
+**Magis Enterprise**
 * AI with any provider: Anthropic, OpenAI, Azure, Gemini, Bedrock, Mistral, Groq, Ollama, LM Studio and more. Paste the
   key for any provider and Save. It's kept encrypted on the server: DPAPI on Windows, the Keychain on macOS, and an
   AES-256-GCM file elsewhere, with its master key outside the data folder.
@@ -59,13 +59,13 @@ Please report what works and what doesn't. Until it has been tested, use Windows
 * Organization menu grouped: Overview, People, Look and feel, Publishing, Features.
 
 **Publishing safety**
-* Tokens and keys are never saved, and GIS Pro never creates GitHub Actions secrets or environments.
+* Tokens and keys are never saved, and Magis never creates GitHub Actions secrets or environments.
 * Every file is checked before it's published to GitHub Pages, Amazon S3, Azure Storage or a folder. If one holds a
   token or anything shaped like a key, nothing is published, and the message names the file, never the secret.
 
 **License**
-* GIS Pro is now Apache-2.0. GRASS GIS is optional, downloaded only if you install it from the Toolbox, and runs as a
-  separate program; GIS Pro's small GRASS session script stays GPL-2.0-or-later, like GRASS.
+* Magis is now Apache-2.0. GRASS GIS is optional, downloaded only if you install it from the Toolbox, and runs as a
+  separate program; Magis's small GRASS session script stays GPL-2.0-or-later, like GRASS.
 
 ## Known limitations
 

@@ -1,4 +1,4 @@
-// Symbols shared with GIS Pro desktop: the same style description draws the same way on the web.
+// Symbols shared with Magis desktop: the same style description draws the same way on the web.
 // (Adapted from app/src/symbols.ts so a map published from the desktop keeps its look.)
 export const ZERO = "#9aa0a6";
 export const MARKERS = ["circle", "square", "triangle", "diamond", "pentagon", "hexagon", "star", "cross", "x", "pin"] as const;

@@ -242,7 +242,7 @@ export function Agent() {
     if (!get().chat.length && p) {
       const name = org?.user?.name?.split(" ")[0];
       set({
-        chat: [{ kind: "assistant", text: `Hi${name ? " " + name : ""}. I'm the GIS Pro agent. I can see the ${p.layers.length} layer${p.layers.length === 1 ? "" : "s"} in ${p.name}. Tell me what you need and I'll plan the steps and run them for you.` }],
+        chat: [{ kind: "assistant", text: `Hi${name ? " " + name : ""}. I'm the Magis agent. I can see the ${p.layers.length} layer${p.layers.length === 1 ? "" : "s"} in ${p.name}. Tell me what you need and I'll plan the steps and run them for you.` }],
         chips: p.layers.some((l) => /parcel/i.test(l.name)) && p.layers.some((l) => /creek|river|stream/i.test(l.name))
           ? ["Find parcels within 500 ft of the creek and total acres by zoning"]
           : ["What layers do I have?", "Summarize the first layer"],
@@ -383,7 +383,7 @@ function Connect({ ai, onDone, onAdvanced }: { ai: any; onDone: (org: any) => vo
             {pr?.key_url ? <button className="lnk" onClick={() => openUrl(pr.key_url)}>Get a key ↗</button> : <span />}
             <button className="btn pri" disabled={busy || !key.trim()} onClick={() => connect()}>{busy ? "Connecting…" : "Connect"}</button>
           </div>
-          <p className="note">The key is checked with {e.by}, then kept {remember && det?.can_remember !== false ? "in your system's credential store" : "only until GIS Pro closes"}. It is never written to GIS Pro's settings or projects.</p>
+          <p className="note">The key is checked with {e.by}, then kept {remember && det?.can_remember !== false ? "in your system's credential store" : "only until Magis closes"}. It is never written to Magis's settings or projects.</p>
         </>
       ) : (
         <>
@@ -549,7 +549,7 @@ function AgentSettings() {
     up({ provider: x.id, [x.id]: { ...(x.defaults || {}), ...(ai[x.id] || {}) } });
   }
   const list = models[prov] || [];
-  const selfCmd = `pixi run --manifest-path <GIS Pro folder>\\engine\\pixi.toml mcp`;
+  const selfCmd = `pixi run --manifest-path <Magis folder>\\engine\\pixi.toml mcp`;
 
   return (
     <div className="pb agentset">
@@ -575,7 +575,7 @@ function AgentSettings() {
             ))}
             <details className="ext" style={{ marginTop: 8 }}>
               <summary>Microsoft 365 Copilot and GitHub Copilot</summary>
-              <p className="note" style={{ margin: "6px 0 0" }}>Copilot doesn't let other apps use its models directly. For Microsoft-hosted models, connect <b>Azure OpenAI and AI Foundry</b> with your organization's Azure resource; with a GitHub account, use <b>GitHub Models</b>. To work with Microsoft 365, AWS, Azure or GitHub data, add their MCP servers below. To use GIS Pro from Copilot, add GIS Pro's MCP server to GitHub Copilot in VS Code (agent mode).</p>
+              <p className="note" style={{ margin: "6px 0 0" }}>Copilot doesn't let other apps use its models directly. For Microsoft-hosted models, connect <b>Azure OpenAI and AI Foundry</b> with your organization's Azure resource; with a GitHub account, use <b>GitHub Models</b>. To work with Microsoft 365, AWS, Azure or GitHub data, add their MCP servers below. To use Magis from Copilot, add Magis's MCP server to GitHub Copilot in VS Code (agent mode).</p>
             </details>
           </>
         )}
@@ -588,7 +588,7 @@ function AgentSettings() {
               <label className="fl">Effort<select value={cfg.effort || "medium"} onChange={(e) => upP(prov, { effort: e.target.value })}>{["low", "medium", "high", "xhigh", "max"].map((x) => <option key={x}>{x}</option>)}</select></label>
             </div>
             <p className={P?.claude_ready || org?.claude_ready ? "note" : "warn"} style={{ marginTop: 8 }}>
-              {P?.claude_ready || org?.claude_ready ? "Claude credentials found on this computer." : <>No Claude sign-in found. In a terminal run <code>ant auth login</code> (or set <code>ANTHROPIC_API_KEY</code>), then restart GIS Pro.</>}
+              {P?.claude_ready || org?.claude_ready ? "Claude credentials found on this computer." : <>No Claude sign-in found. In a terminal run <code>ant auth login</code> (or set <code>ANTHROPIC_API_KEY</code>), then restart Magis.</>}
             </p>
           </>
         )}
@@ -606,7 +606,7 @@ function AgentSettings() {
                 <label className="chk"><input type="checkbox" checked={advRemember} onChange={(e) => setAdvRemember(e.target.checked)} />Remember the key on this computer</label>
               </>
             )}
-            <p className="note">Keys are never written to GIS Pro's settings. A pasted key stays in memory or in your system's credential store; a key variable is read from the environment.</p>
+            <p className="note">Keys are never written to Magis's settings. A pasted key stays in memory or in your system's credential store; a key variable is read from the environment.</p>
             <div className="acts" style={{ justifyContent: "flex-start" }}>
               <button className="btn pri sm" disabled={advBusy} onClick={advConnect}>{advBusy ? "Connecting…" : "Connect"}</button>
               {(pr as any).key_url && <button className="lnk" onClick={() => openUrl((pr as any).key_url)}>Get a key ↗</button>}
@@ -636,7 +636,7 @@ function AgentSettings() {
       </div>
 
       <div className="card">
-        <h3>GIS Pro tools the agent can use</h3>
+        <h3>Magis tools the agent can use</h3>
         <p className="note" style={{ marginTop: 0 }}>The agent runs the same toolbox tools you do, with the same dialogs, History and Undo.</p>
         {[["all", "All toolbox tools"], ["safe", "Tools that only make new layers (none that change existing data)"], ["custom", "Only the categories I choose"], ["none", "None (MCP tools only)"]].map(([k, t]) => (
           <label key={k} className="chk"><input type="radio" name="toolmode" checked={(tools.mode || "all") === k} onChange={() => upTools({ mode: k })} />{t}</label>
@@ -699,7 +699,7 @@ function AgentSettings() {
                 <label className="fl">Token variable<input value={editing.token_env} onChange={(e) => setEditing({ ...editing, token_env: e.target.value.trim() })} placeholder="optional, e.g. MY_MCP_TOKEN" /></label>
               </div>
             )}
-            <p className="note">Only connect servers you trust: the agent sends them the parameters of its steps. Tokens stay in environment variables, never in GIS Pro's settings.</p>
+            <p className="note">Only connect servers you trust: the agent sends them the parameters of its steps. Tokens stay in environment variables, never in Magis's settings.</p>
             <div className="acts"><button className="btn" onClick={() => setEditing(null)}>Cancel</button><button className="btn pri" onClick={saveServer}>Save and test</button></div>
           </div>
         ) : (
@@ -708,8 +708,8 @@ function AgentSettings() {
       </div>
 
       <div className="card">
-        <h3>Use GIS Pro from other agents</h3>
-        <p className="note" style={{ marginTop: 0 }}>GIS Pro is also an MCP server. Add it to Claude Code, Claude Desktop, or any MCP client with this command:</p>
+        <h3>Use Magis from other agents</h3>
+        <p className="note" style={{ marginTop: 0 }}>Magis is also an MCP server. Add it to Claude Code, Claude Desktop, or any MCP client with this command:</p>
         <pre className="code">{selfCmd}</pre>
         <div className="acts" style={{ justifyContent: "flex-start" }}><button className="btn sm" onClick={() => copyText(selfCmd, "Command copied")}>Copy</button></div>
       </div>

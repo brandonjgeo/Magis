@@ -28,7 +28,7 @@ async function call(method, p, { token, body } = {}) {
   return { status: r.status, body: j };
 }
 before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-aip-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-aip-"));
   fs.mkdirSync(path.join(dir, "dist"));
   fs.writeFileSync(path.join(dir, "dist", "index.html"), "<!doctype html><title>t</title>");
   const env = { AWS_ACCESS_KEY_ID: "AKIDEXAMPLE", AWS_SECRET_ACCESS_KEY: "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY" };
@@ -116,7 +116,7 @@ test("reading JSON out of a model's answer", () => {
 
 test("keys kept for any provider: encrypted outside the data folder, loaded again, and used before an environment variable", async () => {
   const { AI } = await import("../ai.mjs");
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-keys-"));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "magis-keys-"));
   const secret = path.join(d, "secret"), data = path.join(d, "data");
   fs.mkdirSync(data);
   const k = "gsk_" + "z".repeat(30);
@@ -134,7 +134,7 @@ test("keys kept for any provider: encrypted outside the data folder, loaded agai
   assert.equal(c.key("groq"), "", "a copy of the data folder alone has no usable key");
   b.clearKey("groq");
   assert.ok(!fs.existsSync(path.join(data, "ai-key-groq.enc")));
-  assert.equal(new AI({ dataDir: data, env: { GISPRO_SECRET_KEY: "s3cret" }, keyStore: "file" }).vault.describe(), "encrypted with the GISPRO_SECRET_KEY master key");
+  assert.equal(new AI({ dataDir: data, env: { MAGIS_SECRET_KEY: "s3cret" }, keyStore: "file" }).vault.describe(), "encrypted with the MAGIS_SECRET_KEY master key");
   fs.rmSync(d, { recursive: true, force: true });
 });
 

@@ -50,7 +50,7 @@ function DashBody({ d }: { d: any }) {
     <>
       <div className="kpis">
         {kpi("Active members", `${m.active} of ${m.total}`, `${pct(m.active, m.total)}% signed in during the period`, "users", "", "/org/members")}
-        {kpi("Sign-ins", si.total, `${si.desktop} from GIS Pro desktop`, "logout")}
+        {kpi("Sign-ins", si.total, `${si.desktop} from Magis desktop`, "logout")}
         {kpi("Failed sign-ins", si.failed, si.failed ? "Check for guessing below" : "None", "shield", si.failed ? "warn" : "")}
         {kpi("Views", d.views.total, `${d.views.all_time.toLocaleString()} all time`, "eye")}
         {kpi("New content", d.content.created, `${d.content.total} items · ${d.content.deleted} deleted`, "plus", "", "/gallery")}
@@ -151,7 +151,7 @@ function AuditLog() {
   const [kind, setKind] = useState("");
   const [open, setOpen] = useState(false);
   useEffect(() => { if (open && !a) api.activity().then(setA).catch(err); }, [open]);
-  const text = (x: any) => `${x.user || "someone"} ${WORDS[x.action] || x.action} ${x.title ? `"${x.title}"` : ""}${x.target ? ` @${x.target}` : ""}${x.role ? ` (now ${x.role})` : ""}${x.access ? ` (now ${x.access})` : ""}${x.added != null ? ` (${x.added} added, ${x.failed} not)` : ""}${x.client === "gispro-desktop" ? " from GIS Pro desktop" : ""}`;
+  const text = (x: any) => `${x.user || "someone"} ${WORDS[x.action] || x.action} ${x.title ? `"${x.title}"` : ""}${x.target ? ` @${x.target}` : ""}${x.role ? ` (now ${x.role})` : ""}${x.access ? ` (now ${x.access})` : ""}${x.added != null ? ` (${x.added} added, ${x.failed} not)` : ""}${x.client === "magis-desktop" ? " from Magis desktop" : ""}`;
   const shown = (a || []).filter((x) => (!kind || x.action === kind) && (!q || text(x).toLowerCase().includes(q.toLowerCase())));
   const csv = () => {
     const rows = [["time", "user", "action", "item", "title", "target", "details"], ...shown.map((x) => [x.at, x.user || "", x.action, x.item || "", x.title || "", x.target || "", JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k]) => !["at", "user", "action", "item", "title", "target"].includes(k))))])];

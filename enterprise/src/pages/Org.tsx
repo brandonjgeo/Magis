@@ -486,10 +486,10 @@ function RunOnServer({ proxy }: { proxy: boolean }) {
       <p>For a portal everyone in the organization signs in to, like a traditional GIS portal, run this portal on a server instead of a desktop: an on-premises Windows or Linux server, an Azure or AWS virtual machine, or a container service (Azure Container Apps, Amazon ECS, Kubernetes). It needs Node.js 20 or newer and one folder for its data; the <code>enterprise/deploy</code> folder has ready-made files.</p>
       <ol className="steps">
         <li><b>Copy</b> the <code>enterprise</code> folder to the server and build it once: <code>npm ci && npm run build</code>.</li>
-        <li><b>Start it</b> with a data folder on storage that's backed up: <code>node server/server.mjs --host 0.0.0.0 --port 8790 --data /srv/gispro-data</code>. To keep it running, use the systemd service (Linux), the Windows service script, or the Dockerfile and docker-compose file in <code>enterprise/deploy</code>.</li>
-        <li><b>Put HTTPS in front</b>: IIS with URL Rewrite and ARR, nginx, Caddy, an Azure Application Gateway or an AWS load balancer, forwarding to port 8790. Samples for IIS and nginx are in <code>enterprise/deploy</code>. Start the portal with <code>--trust-proxy</code> (or <code>GISPRO_TRUST_PROXY=1</code>) so sign-in limits see each visitor's address{proxy ? <b> (on for this portal)</b> : ""}.</li>
-        <li><b>Move content</b> from a desktop portal by copying its data folder (by default <code>%USERPROFILE%\.gispro\enterprise</code>) to the server's data folder while both portals are stopped.</li>
-        <li><b>Connect</b> GIS Pro desktop with <b>Sign in to GIS Pro Enterprise</b> and the server's address (for example <code>https://gis.example.org</code>); members sign in there and in their browsers.</li>
+        <li><b>Start it</b> with a data folder on storage that's backed up: <code>node server/server.mjs --host 0.0.0.0 --port 8790 --data /srv/magis-data</code>. To keep it running, use the systemd service (Linux), the Windows service script, or the Dockerfile and docker-compose file in <code>enterprise/deploy</code>.</li>
+        <li><b>Put HTTPS in front</b>: IIS with URL Rewrite and ARR, nginx, Caddy, an Azure Application Gateway or an AWS load balancer, forwarding to port 8790. Samples for IIS and nginx are in <code>enterprise/deploy</code>. Start the portal with <code>--trust-proxy</code> (or <code>MAGIS_TRUST_PROXY=1</code>) so sign-in limits see each visitor's address{proxy ? <b> (on for this portal)</b> : ""}.</li>
+        <li><b>Move content</b> from a desktop portal by copying its data folder (by default <code>%USERPROFILE%\.magis\enterprise</code>) to the server's data folder while both portals are stopped.</li>
+        <li><b>Connect</b> Magis desktop with <b>Sign in to Magis Enterprise</b> and the server's address (for example <code>https://gis.example.org</code>); members sign in there and in their browsers.</li>
       </ol>
       <p className="mute small">The public site options above still work from a server portal, and can be run on a schedule with <code>node server/export.mjs</code>.</p>
     </section>
@@ -529,7 +529,7 @@ function AISettingsPage() {
   const pick = (id: string) => { const p = providers[id]; setModels(null); setTest(null); up({ provider: id, model: id === s.provider ? s.model : p?.model || "", base_url: id === s.provider ? s.base_url : "", region: id === s.provider ? s.region : "" }); };
   // where the chosen provider's key comes from (each provider has its own)
   const keyState = (s.keys?.[d.provider] || (d.provider === s.provider ? s.key : "none")) as string;
-  const envName = pr?.key_env || "GISPRO_AI_KEY";
+  const envName = pr?.key_env || "MAGIS_AI_KEY";
   const keyText: Record<string, string> = {
     env: `From the ${envName} environment variable on the portal's server.`, saved: `Kept on this server, ${s.kept_as || "encrypted"}.`,
     memory: "In the portal's memory until it restarts. Enter it again after a restart, or save it.", none: "Not set up yet.", test: "A test stand-in.",
@@ -595,7 +595,7 @@ function AISettingsPage() {
         <details className="steps" open><summary>How keys are kept</summary><ol>
           <li>Create a key in the provider's console (<b>Get a key</b> opens it). A key for its own project or workspace, with a spending limit, keeps the portal's use separate. Cloud providers bill the key's account by use.</li>
           <li>Paste the key above and Save. Each provider keeps its own key. With <b>Keep it</b> on, the portal keeps it {s.kept_as || "encrypted"}; off, it's in memory until the portal restarts. A key entered here is used before an environment variable.</li>
-          <li>Or set the environment variable for the portal's service: <code>{envName}</code> for {pr?.label || "this provider"} (or <code>GISPRO_AI_KEY</code> for any provider), in the systemd unit, the container's settings or a secret store. The key is then never kept by the portal at all.</li>
+          <li>Or set the environment variable for the portal's service: <code>{envName}</code> for {pr?.label || "this provider"} (or <code>MAGIS_AI_KEY</code> for any provider), in the systemd unit, the container's settings or a secret store. The key is then never kept by the portal at all.</li>
           <li>A model on your own servers (Ollama, LM Studio, llama.cpp, vLLM, or any OpenAI-compatible server or gateway) keeps every request inside your network.</li>
           <li>Each request is logged in the activity log as "used AI", with the kind of help, never the text.</li>
         </ol></details>

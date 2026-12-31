@@ -23,7 +23,7 @@ async function call(method, p, { token, body, raw, type } = {}) {
 }
 
 before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "gispro-ent-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "magis-ent-"));
   dist = path.join(dir, "dist");
   fs.mkdirSync(dist);
   fs.writeFileSync(path.join(dist, "index.html"), "<!doctype html><title>t</title>");

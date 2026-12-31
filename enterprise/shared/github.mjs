@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A small GitHub client for publishing a GIS Pro site to a repository served by GitHub Pages.
+// A small GitHub client for publishing a Magis site to a repository served by GitHub Pages.
 // Runs in the browser and in Node 18+ (both have fetch). Every change is one commit, made with the
 // Git Data API so a web map and its layers land together. The token is only ever held in memory
 // by the caller; this module never stores it.
@@ -141,8 +141,8 @@ export class GitHub {
   /** The Git Data API can't write to an empty repository, so start it with a README. */
   async #firstCommit() {
     await this.request("PUT", `/repos/${this.repo}/contents/README.md`, {
-      message: "Start the GIS Pro site", branch: this.branch,
-      content: toBase64("# GIS Pro site\n\nMaps, stories and dashboards published with GIS Pro, served by GitHub Pages.\n"),
+      message: "Start the Magis site", branch: this.branch,
+      content: toBase64("# Magis site\n\nMaps, stories and dashboards published with Magis, served by GitHub Pages.\n"),
     });
   }
 
