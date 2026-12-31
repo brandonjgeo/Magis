@@ -18,7 +18,6 @@ A working prototype of the GIS Pro Desktop mockup, built to `docs/architecture.m
 | Engine | `engine/gispro_engine` | Python 3.12 sidecar on GDAL 3.13, GeoPandas, rasterio and shapely. Speaks newline-delimited JSON-RPC 2.0 on stdio (or HTTP for browser development). 130 geoprocessing tools. |
 | MCP server | `engine/gispro_engine/mcp_server.py` | The same tool registry, offered to Claude Code, Claude Desktop or any MCP client. |
 | Enterprise | `enterprise` | GIS Pro Enterprise: web maps, stories, dashboards, portfolios and field apps. Runs as a public GitHub Pages site or a Node portal server with Viewer, Creator and Administrator accounts. See [enterprise/README.md](enterprise/README.md). |
-| Sample | `samples/Cedar Creek` | A small floodplain project in NAD83 / Texas Central (ftUS): parcels, creek, floodplain, contours, lidar DEM, ortho, a 1962 plat scan with control points, a file geodatabase, shapefiles, a CSV, a locator and a toolbox. |
 
 ## Where it started
 
