@@ -23,7 +23,6 @@ export default function App() {
   const view = useStore((s) => s.view);
   const pop = useStore((s) => s.popover);
   const t = useStore((s) => s.toast);
-  const [info, setInfo] = useState<any>(null);
   const [boot, setBoot] = useState<[number, string]>([0.02, "Starting…"]);
   // after loading, the splash asks which project to work on (unless that's turned off)
   const [started, setStarted] = useState(() => localStorage.getItem(SKIP_START) === "1");
@@ -82,8 +81,7 @@ export default function App() {
       await startEvents();
       for (let i = 0; alive; i++) {
         try {
-          const inf = await call("engine.info");
-          setInfo(inf);
+          await call("engine.info");
           break;
         } catch (e: any) {
           // the engine is starting (GDAL and Python take a few seconds): creep towards 45%

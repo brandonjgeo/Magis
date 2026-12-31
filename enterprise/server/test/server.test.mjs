@@ -178,3 +178,19 @@ test("the static export holds public items only, with what they use", async () =
   assert.ok(fs.existsSync(path.join(out, ".nojekyll")) && fs.existsSync(path.join(out, "404.html")));
   assert.ok(!JSON.stringify(site).includes("hash") && !JSON.stringify(site).includes("email"));
 });
+
+test("the web app's files: nothing outside its folder, and no framing by other sites", async () => {
+  const root = `http://127.0.0.1:${srv.address().port}`;
+  // a sibling folder whose name starts like the app's (dist-old next to dist)
+  fs.mkdirSync(path.join(dir, "dist-old"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "dist-old", "secret.txt"), "secret");
+  const r = await fetch(root + "/x%2F..%2F..%2Fdist-old%2Fsecret.txt");
+  assert.equal(r.status, 403);
+  assert.ok(!(await r.text()).includes("secret"));
+  const bad = await fetch(root + "/%E0%A4%A.html");  // a broken % sequence
+  assert.ok(bad.status === 400 || bad.status === 404, `status ${bad.status}`);
+  const page = await fetch(root + "/");
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.match(page.headers.get("content-security-policy") || "", /frame-ancestors 'self'/);
+});

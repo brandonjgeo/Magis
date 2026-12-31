@@ -57,28 +57,42 @@ const styles = new Map<VectorStyle, any>();
 const waiting = new Set<() => void>();
 const CACHE = "basemap.style.";
 
-/** Fetch the OpenFreeMap styles once (kept for offline starts); calls back when they arrive. */
+/**
+ * Get the OpenFreeMap styles. A copy saved by an earlier start is used at once (so maps draw without
+ * waiting, and offline) and refreshed in the background for next time; the first start waits for the
+ * network, up to timeoutMs. Maps already drawn without a style are told when it arrives.
+ */
 export function loadStyles(names: VectorStyle[] = ["positron", "liberty", "dark"], timeoutMs = 4000): Promise<void> {
-  const one = async (n: VectorStyle) => {
-    if (styles.has(n)) return;
+  const fetchOne = async (n: VectorStyle) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), timeoutMs);
       const r = await fetch(OFM_STYLE + n, { signal: ctl.signal });
-      clearTimeout(t);
       if (!r.ok) throw new Error(String(r.status));
       const j = await r.json();
-      styles.set(n, j);
+      if (!Array.isArray(j?.layers) || typeof j?.sources !== "object") throw new Error("not a map style");
       try { localStorage.setItem(CACHE + n, JSON.stringify(j)); } catch { /* storage full or unavailable */ }
-    } catch {
-      try { const c = localStorage.getItem(CACHE + n); if (c) styles.set(n, JSON.parse(c)); } catch { /* no cache */ }
+      return j;
+    } finally {
+      clearTimeout(t);
     }
+  };
+  const one = async (n: VectorStyle) => {
+    if (styles.has(n)) return;
+    let saved: any = null;
+    try { const c = localStorage.getItem(CACHE + n); saved = c && JSON.parse(c); } catch { /* no saved copy */ }
+    if (saved) {
+      styles.set(n, saved);
+      fetchOne(n).catch(() => { /* offline: the saved copy stays */ });
+      return;
+    }
+    try { styles.set(n, await fetchOne(n)); } catch { /* offline on a first start: the basemap draws without its streets */ }
   };
   return Promise.all(names.map(one)).then(() => { for (const f of [...waiting]) f(); });
 }
 /** Whether a basemap can be drawn now (its vector style has arrived). */
 export const basemapReady = (b: BasemapDef) => [b.vector, b.labels].every((s) => !s || styles.has(s));
-/** Run once when the styles arrive; returns an unsubscribe function. */
+/** Call f each time styles arrive; returns a function that stops it. */
 export function onStylesLoaded(f: () => void) { waiting.add(f); return () => { waiting.delete(f); }; }
 
 const LABEL_PAINT = { "text-color": "#ffffff", "text-halo-color": "rgba(0,0,0,0.8)", "text-halo-width": 1.3 };

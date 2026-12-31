@@ -6,11 +6,10 @@ import { dockBack, popOut } from "../bus";
 import { I } from "../icons";
 import { call } from "../engine";
 import { DASHES, MARKERS, PALETTE, PATTERNS, classSymbol, classes, layerPatchSVG, patchSVG, rampN } from "../symbols";
-import { ctl, fitBounds, mapBounds, zoomToLayer } from "../mapctl";
+import { fitBounds, mapBounds, zoomToLayer } from "../mapctl";
 import { addData, openProject, startGeoref } from "../actions";
 import { applyState, get, layerById, set, toast, useStore, type Group, type Layer, type Project } from "../store";
 import { groupLayers, groupMenu, renameGroup, reorder, updateGroup } from "./Groups";
-import { pickCrs } from "./CrsPicker";
 import { openToolByName } from "./ToolDialog";
 
 const GEOM: Record<string, string> = { polygon: "Polygons", line: "Lines", point: "Points" };

@@ -9,7 +9,7 @@ import { api, fileUrl, isGitHub, isStatic, ApiError, type Attachment, type Item 
 import { err, toast, useApp } from "../state";
 import { go, href } from "../router";
 import { I, Spinner, Empty, AccessBadge, AccessPicker, Segmented, shrink, Views, timeAgo, saveFile } from "../ui";
-import { BASEMAPS, buildStyle, boundsOf } from "../map/style";
+import { buildStyle, boundsOf } from "../map/style";
 import { bid } from "../pages/Create";
 import { RichView } from "../rich";
 

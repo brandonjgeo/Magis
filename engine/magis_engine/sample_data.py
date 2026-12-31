@@ -44,8 +44,7 @@ def build(home: str | Path) -> Path:
     from rasterio.features import rasterize
     from rasterio.transform import from_origin
     from scipy import ndimage as nd
-    from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
-    from shapely.ops import unary_union
+    from shapely.geometry import LineString, Point, Polygon, box
 
     home = Path(home)
     (home / "data" / "shapefiles").mkdir(parents=True, exist_ok=True)
@@ -150,7 +149,7 @@ def build(home: str | Path) -> Path:
                           "min_lot_sqft": [7500, 6000, 10000, 217800, 0]})
     pyogrio.write_dataframe(gpd.GeoDataFrame(codes), gpkg, layer="zoning_codes", driver="GPKG")
     # contours from the DEM
-    from osgeo import gdal, ogr, osr
+    from osgeo import gdal, ogr
     gdal.UseExceptions()
     ds = gdal.Open(str(dem_path))
     srs = ds.GetSpatialRef()
@@ -374,7 +373,6 @@ def parcel_report(ctx, parcels, zone_field):
     # ---------------------------------------------------------------- project file
     from .project import save
     from .workspace import Workspace
-    from . import data_access as da
     ws = Workspace(home)
     ws.name = "Cedar Creek floodplain"
     zcolors = {"R-1": "#ffe7a8", "R-2": "#ffd08a", "C-1": "#ffb3c7", "AG": "#cfeaa8", "PUD": "#c7d7f5"}

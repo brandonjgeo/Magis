@@ -1004,3 +1004,20 @@ def test_agent_plans_data_management(ws):
     assert not assistant.normalize_steps(ws, raw["steps"])[1]
     sp = assistant.system_prompt(ws)
     assert "Data management" in sp and "check_standards(" in sp and "compact_database(" in sp
+
+
+def test_results_inherit_data_credits(ws, tmp_path):
+    """A result made from credited data (OpenStreetMap, say) carries the same credit, and keeps it when saved."""
+    creek, parcels = ws.find("Cedar Creek"), ws.find("Parcels")
+    creek.attribution = "© OpenStreetMap contributors (ODbL)"
+    parcels.attribution = "County GIS · © OpenStreetMap contributors (ODbL)"
+    r = runner.run_tool(ws, "buffer", {"input": creek.id, "distance": 100, "unit": "feet", "output": "credited"})
+    out = ws.get(r["outputs"][0]["id"])
+    assert out.attribution == "© OpenStreetMap contributors (ODbL)"
+    r = runner.run_tool(ws, "select_by_location", {"input": parcels.id, "relation": "intersects", "select_features": out.id, "add_layer": True})
+    both = ws.get(r["outputs"][0]["id"])
+    assert both.attribution == "County GIS · © OpenStreetMap contributors (ODbL)"  # no credit twice
+    path = project.save_as(ws, str(tmp_path / "Credits" / "Credits.magis"))
+    again = Workspace(str(tmp_path / "Credits"))
+    project.open_project(again, path)
+    assert again.find("credited").attribution == "© OpenStreetMap contributors (ODbL)"

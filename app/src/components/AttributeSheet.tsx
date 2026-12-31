@@ -3,7 +3,7 @@ import { I } from "../icons";
 import { call } from "../engine";
 import { fitBounds } from "../mapctl";
 import { boundsOf } from "../geo";
-import { bump, get, layerById, refreshState, set, toast, useStore } from "../store";
+import { bump, refreshState, set, toast, useStore } from "../store";
 import { insets, panelStyle, setDock, startPanelDrag, startPanelResize, startSheetHeight } from "../dock";
 import { dockBack, popOut, post } from "../bus";
 import { selectFeature } from "./MapView";

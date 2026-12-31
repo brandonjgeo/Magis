@@ -105,7 +105,6 @@ export default function WebMapApp({ id, edit }: { id: string; edit: boolean }) {
   const editing = edit && !!item.can_edit;
   const change = (p: Partial<WebMap>) => { setWm({ ...wm, ...p }); setDirty(true); };
   const setLayer = (l: WebLayer) => change({ layers: wm.layers.map((x) => (x.id === l.id ? l : x)) });
-  const selected = wm.layers.find((l) => l.id === sel) || null;
 
   async function save(asCopy = false) {
     const thumb = captureThumb(mapRef.current);

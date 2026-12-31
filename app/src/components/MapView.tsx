@@ -6,7 +6,7 @@ import { addProtocol, baseStyle, BASEMAPS, MapSync } from "../mapsync";
 import { TERRAIN_CREDIT } from "../basemaps";
 import { ctl, fitBounds, pushView, showUS48, zoomAll } from "../mapctl";
 import { post } from "../bus";
-import { projectXY, pathLength, ringArea, UNITS, unitOf, fmt, fmtLonLat, bearingDeg, quadrantBearing, circleRing, haversine } from "../geo";
+import { projectXY, pathLength, ringArea, unitOf, fmt, fmtLonLat, bearingDeg, quadrantBearing, circleRing, haversine } from "../geo";
 import { get, isShown, MEASURES, openRight, refreshState, set, toast, useStore, type MeasureMode } from "../store";
 import { editClick, editSelected, installEditing, snapped } from "../editmap";
 import { cogoHand } from "../cogohand";

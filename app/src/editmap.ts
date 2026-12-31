@@ -56,7 +56,6 @@ export function sketchMenu(x: number, y: number) {
   set({ popover: null, ctxMenu: { x, y, items } });
 }
 
-const EMPTY: any = { type: "FeatureCollection", features: [] };
 const feat = (geometry: any, properties: any = {}) => ({ type: "Feature", geometry, properties });
 let markers: maplibregl.Marker[] = [];
 let markerKey: any = null;

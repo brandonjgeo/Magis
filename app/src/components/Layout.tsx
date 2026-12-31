@@ -11,7 +11,7 @@ import { BASEMAPS, baseStyle, MapSync } from "../mapsync";
 import { FONTS as MAP_FONTS } from "../basemaps";
 import { classSymbol, classes, patchSVG, rasterGradient } from "../symbols";
 import { ctl } from "../mapctl";
-import { boundsOf, metersPerPixel, UNITS } from "../geo";
+import { boundsOf, metersPerPixel } from "../geo";
 import { applyState, get, isShown, set, toast, useStore, type Layer } from "../store";
 import { I } from "../icons";
 
@@ -129,7 +129,6 @@ export function layoutUndo(redo = false) {
 }
 const setEls = (els: El[], key = "") => commit({ elements: els }, key);
 const updEl = (id: string, patch: Partial<El>, key = "") => setEls(model().elements.map((e) => (e.id === id ? { ...e, ...patch } : e)), key);
-const updSel = (patch: Partial<El>, key = "") => setEls(model().elements.map((e) => (ui.sel.includes(e.id) ? { ...e, ...patch } : e)), key);
 const nid = () => Math.random().toString(36).slice(2, 9);
 
 // ------------------------------------------------------------ element groups

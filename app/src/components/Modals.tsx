@@ -7,7 +7,7 @@ import { I } from "../icons";
 import { SymbologyDialog } from "./Symbology";
 import { About, DbConnection, ExportDlg, NewFeatureClass } from "./CatalogMenus";
 import { CrsField } from "./CrsPicker";
-import { PortalAdd, PortalSignIn, PublishDialog } from "./Portal";
+import { PortalSignIn, PublishDialog } from "./Portal";
 
 export function Dlg({ title, children, wide, onClose }: { title: string; children: any; wide?: boolean; onClose?: () => void }) {
   const close = onClose || (() => set({ modal: null }));

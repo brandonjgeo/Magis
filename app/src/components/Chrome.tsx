@@ -73,7 +73,6 @@ export function ZoomControls() {
   const globe = useStore((s) => s.globe);
   const [sceneOpts, setSceneOpts] = useState(false);
   const view = useStore((s) => s.view);
-  const right = useStore((s) => !!s.right);
   const [v, setV] = useState<any>(null);
   useEffect(() => onView(setV), []);
   if (view === "layout") return null;

@@ -619,7 +619,7 @@ def node_for_file(p: Path) -> dict | None:
 
 
 def _node_for_file(p: Path, size: int) -> dict | None:
-    from .workspace import RASTER_EXT, VECTOR_EXT
+    from .workspace import RASTER_EXT
     ext = p.suffix.lower()
     if p.is_dir():
         if ext == ".gdb":

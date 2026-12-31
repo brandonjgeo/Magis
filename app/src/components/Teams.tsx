@@ -116,7 +116,6 @@ export function Teams() {
             {projects?.map((pr) => {
               const mineOpen = p?.team?.id === pr.id;
               const e = pr.editing;
-              const free = !e || e.you || e.stale;
               return (
                 <div key={pr.id} className={`tproj${mineOpen ? " on" : ""}`}>
                   <span className={`tdot${e ? (e.you ? " you" : e.stale ? " stale" : " busy") : ""}`} aria-hidden="true" />

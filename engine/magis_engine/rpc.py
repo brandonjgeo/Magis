@@ -10,7 +10,6 @@ import argparse
 import base64
 import json
 import os
-import queue
 import re
 import shutil
 import sys
@@ -959,7 +958,10 @@ def _ogr_from_lonlat(lyr, geometry: dict):
     """A GeoJSON geometry in lon/lat to an OGR geometry in the layer's coordinate system and type."""
     from osgeo import ogr
     from shapely.geometry import shape
-    from shapely.ops import transform
+    from shapely import transform as _shp_tf
+
+    def transform(tf, g):
+        return _shp_tf(g, tf, interleaved=False)
     g = shape(geometry)
     if g.is_empty:
         raise ToolError("The shape is empty")
@@ -1231,7 +1233,11 @@ def edit_split(layer, fids, line):
     """Split lines or polygons where a drawn line (lon/lat) crosses them. Each piece keeps the attributes."""
     from osgeo import ogr
     from shapely.geometry import LineString
-    from shapely.ops import split, transform
+    from shapely import transform as _shp_tf
+    from shapely.ops import split
+
+    def transform(tf, g):
+        return _shp_tf(g, tf, interleaved=False)
     l = WS.get(layer)
     fids = [int(f) for f in fids]
     if len(line) < 2:
@@ -1860,10 +1866,8 @@ def org_get():
     o["audit_entries"] = 0
     f = project.CONFIG_DIR / "audit.log"
     if f.exists():
-        o["audit_entries"] = sum(1 for _ in open(f, encoding="utf-8"))
-    import os as _os
-    o["claude_ready"] = bool(_os.environ.get("ANTHROPIC_API_KEY") or _os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                             or (Path.home() / ".config" / "anthropic").exists())
+        with open(f, encoding="utf-8") as fh:
+            o["audit_entries"] = sum(1 for _ in fh)
     return o
 
 
@@ -2274,9 +2278,28 @@ def serve_http(port: int) -> None:
             cond.notify_all()
     WS.notify = notify
 
+    import re as _re
+    # Only pages on this computer may use the engine: the app's dev server, or tools with no Origin at all
+    # (curl, tests). Any other website open in a browser is refused, and so is a request whose Host isn't
+    # this computer (DNS rebinding).
+    local = _re.compile(r"^(https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?|tauri://localhost|https?://tauri\.localhost)$")
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+
     class H(BaseHTTPRequestHandler):
+        def _allowed(self) -> bool:
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host", "") not in hosts or (origin is not None and not local.match(origin)):
+                self.send_response(403)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return False
+            return True
+
         def _cors(self):
-            self.send_header("Access-Control-Allow-Origin", "*")
+            origin = self.headers.get("Origin")
+            if origin:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
 
@@ -2284,11 +2307,15 @@ def serve_http(port: int) -> None:
             pass
 
         def do_OPTIONS(self):
+            if not self._allowed():
+                return
             self.send_response(204)
             self._cors()
             self.end_headers()
 
         def do_GET(self):
+            if not self._allowed():
+                return
             if self.path.startswith("/events"):
                 since = int(self.path.split("since=")[-1]) if "since=" in self.path else 0
                 with cond:
@@ -2301,8 +2328,22 @@ def serve_http(port: int) -> None:
             self.end_headers()
 
         def do_POST(self):
+            if not self._allowed():
+                return
+            # JSON only: a browser can't send that cross-site without asking first, and the answer is no
+            if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                self.send_response(415)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             n = int(self.headers.get("Content-Length", 0))
-            msg = json.loads(self.rfile.read(n) or b"{}")
+            try:
+                msg = json.loads(self.rfile.read(n) or b"{}")
+            except ValueError:
+                self.send_response(400)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self._json(handle(msg))
 
         def _json(self, obj):

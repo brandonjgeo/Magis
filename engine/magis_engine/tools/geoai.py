@@ -331,7 +331,7 @@ def classify_features(ctx, input, to_predict, explanatory, method, use_location,
     X, used = _design(g, [f for f in _fields(explanatory) if f != to_predict], bool(use_location))
     X = X.drop(columns=[c for c in X.columns if c == to_predict], errors="ignore").astype(float)
     y = g[to_predict]
-    known = y.notna() & X.notna().all(1)
+    known = y.notna() & X.notna().all(axis=1)
     if known.sum() < 10:
         raise ToolError(f"Only {int(known.sum())} features have '{to_predict}' and every explanatory field; at least 10 are needed")
     regression = pd.api.types.is_numeric_dtype(y) and y[known].nunique() > 10
@@ -349,7 +349,7 @@ def classify_features(ctx, input, to_predict, explanatory, method, use_location,
     score = float(model.score(Xb, yb))
     imp = permutation_importance(model, Xb, yb, n_repeats=5, random_state=0)
     model.fit(Xk, yk)
-    ok = X.notna().all(1)
+    ok = X.notna().all(axis=1)
     out = g.copy()
     pred = pd.Series([None] * len(g), index=g.index, dtype=object)
     pred[ok] = model.predict(X[ok])
@@ -394,7 +394,7 @@ def cluster_features(ctx, input, fields, method, clusters, use_location, output)
     from sklearn.preprocessing import StandardScaler
     g = projected(ctx.ws.read(input), ctx.ws)
     X, _ = _design(g, _fields(fields), bool(use_location))
-    ok = X.notna().all(1)
+    ok = X.notna().all(axis=1)
     if ok.sum() < 4:
         raise ToolError("Clustering needs at least 4 features with every analysis field filled in")
     Z = StandardScaler().fit_transform(X[ok].astype(float))
@@ -466,7 +466,7 @@ def detect_outliers(ctx, input, fields, share, use_location, output):
     from sklearn.ensemble import IsolationForest
     g = projected(ctx.ws.read(input), ctx.ws)
     X, _ = _design(g, _fields(fields), bool(use_location))
-    ok = X.notna().all(1)
+    ok = X.notna().all(axis=1)
     if ok.sum() < 10:
         raise ToolError("Outlier detection needs at least 10 features with every field filled in")
     f = IsolationForest(contamination=min(0.5, max(0.001, float(share))), random_state=0).fit(X[ok].astype(float))

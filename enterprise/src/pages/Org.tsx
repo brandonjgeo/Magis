@@ -1,10 +1,10 @@
 // Organization administration: members and roles, theme and branding, home page, sharing rules,
 // the public GitHub Pages site and the activity dashboard (OrgAdmin.tsx).
 import { useEffect, useMemo, useState } from "react";
-import { api, ROLE_INFO, ROLE_LABEL, TYPE_LABEL, type Item, type Org as OrgT, type Role, type Team, type User } from "../api";
+import { api, ROLE_INFO, ROLE_LABEL, type Org as OrgT, type Role, type Team, type User } from "../api";
 import { err, set, toast, useApp } from "../state";
-import { go, href } from "../router";
-import { I, Modal, ColorField, ImageField, ItemPicker, Spinner, Segmented, timeAgo } from "../ui";
+import { href } from "../router";
+import { I, Modal, ColorField, ImageField, Spinner, Segmented, timeAgo } from "../ui";
 import { FONTS, PRESETS, themeVars } from "../theme";
 import { initials } from "../App";
 import { fileUrl, isGitHub, type AISettings, type AIFeature, type Hosting as HostingT } from "../api";

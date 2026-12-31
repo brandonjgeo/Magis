@@ -11,10 +11,8 @@ import json
 import math
 import os
 import re
-import shutil
 import threading
 import time
-import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -336,7 +334,6 @@ class Workspace:
 
     def write_table(self, df, name: str, ctx=None) -> Layer:
         """Write a non-spatial table to the results GeoPackage and add it."""
-        import geopandas as gpd
         from . import data_access as da
         lyr = self._unique_gpkg_layer(slug(name))
         da.write_table(df, self.results_gpkg, lyr)

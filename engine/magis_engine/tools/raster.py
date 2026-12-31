@@ -10,7 +10,6 @@ import re
 import numpy as np
 
 from ..registry import P, ToolError, tool
-from ..workspace import distance_in_crs
 
 RESAMPLING = ["nearest", "bilinear", "cubic", "average", "mode"]
 
@@ -468,7 +467,7 @@ def contour(ctx, input, interval, base, output):
     l = ctx.ws.resolve(input)
     src = gdal.Open(l.source)
     band = src.GetRasterBand(1)
-    drv = ogr.GetDriverByName("Memory")
+    drv = ogr.GetDriverByName("MEM") or ogr.GetDriverByName("Memory")  # "Memory" before GDAL 3.11
     mem = drv.CreateDataSource("c")
     srs = src.GetSpatialRef()
     lyr = mem.CreateLayer("contour", srs, ogr.wkbLineString)

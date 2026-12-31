@@ -556,16 +556,19 @@ export function createServer({ dataDir = path.join(ROOT, "data"), distDir = path
   }
 
   function staticFile(req, res, url) {
-    let rel = decodeURIComponent(url.pathname);
+    let rel;
+    try { rel = decodeURIComponent(url.pathname); } catch { return send(res, 400, "Bad address"); }
     if (rel === "/" || !path.extname(rel)) rel = "/index.html";
-    const f = path.resolve(distDir, "." + rel);
-    if (!f.startsWith(path.resolve(distDir))) return send(res, 403, "Forbidden");
+    const root = path.resolve(distDir), f = path.resolve(root, "." + rel);
+    if (!f.startsWith(root + path.sep)) return send(res, 403, "Forbidden"); // inside the app's folder, not a sibling like dist-old
     if (!fs.existsSync(f)) {
       if (!fs.existsSync(path.join(distDir, "index.html"))) return send(res, 503, "The web app isn't built yet. Run: npm run build");
       return send(res, 404, "Not found");
     }
     res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream", "X-Content-Type-Options": "nosniff",
-      "Cache-Control": rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache", "Referrer-Policy": "strict-origin-when-cross-origin" });
+      "Cache-Control": rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache", "Referrer-Policy": "strict-origin-when-cross-origin",
+      // other sites can't show the portal in a frame (clickjacking)
+      ...(path.extname(f) === ".html" ? { "X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'" } : {}) });
     fs.createReadStream(f).pipe(res);
   }
 

@@ -96,19 +96,20 @@ def _stream(ctx, cmd: list[str], what: str, timeout: float, cwd: str | None = No
     t = threading.Thread(target=pump, daemon=True)
     t.start()
     pct = 5.0
-    while p.poll() is None:
-        if time.time() - start > timeout:
-            p.kill()
-            raise ToolError(f"{what} took too long and was stopped")
-        try:
+    try:
+        while p.poll() is None:
+            if time.time() - start > timeout:
+                raise ToolError(f"{what} took too long and was stopped")
             step = next((ln.split(" ", 1)[1].strip() for ln in reversed(out) if ln.startswith("MAGIS_STEP ")), "")
-            ctx.progress(min(95.0, pct), f"{what}{' · ' + step if step else ''}")
-        except Exception:
+            ctx.progress(min(95.0, pct), f"{what}{' · ' + step if step else ''}")  # raises when the job is cancelled
+            pct += (95 - pct) * 0.03
+            time.sleep(0.4)
+    finally:
+        if p.poll() is None:  # stopped, cancelled or failed: end GRASS too
             p.kill()
-            raise
-        pct += (95 - pct) * 0.03
-        time.sleep(0.4)
-    t.join(2)
+            p.wait(10)
+        t.join(2)
+        p.stdout.close()  # type: ignore[union-attr]
     text = "".join(out)
     if p.returncode != 0:
         lines = [ln for ln in text.splitlines() if ln.strip() and "Concurrent mapset locking" not in ln]

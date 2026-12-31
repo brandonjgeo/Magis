@@ -428,7 +428,7 @@ def overture_fetch(ws, bbox, theme: str = "buildings", ctx=None):
     ds = gdal.OpenEx(path, gdal.OF_VECTOR)
     lyr = ds.GetLayer(0)
     lyr.SetSpatialFilterRect(w, s, e, n)
-    drv = ogr.GetDriverByName("Memory") or ogr.GetDriverByName("MEM")
+    drv = ogr.GetDriverByName("MEM") or ogr.GetDriverByName("Memory")
     mem = drv.CreateDataSource("ov")
     mem.CopyLayer(lyr, "ov")
     ml = mem.GetLayer(0)

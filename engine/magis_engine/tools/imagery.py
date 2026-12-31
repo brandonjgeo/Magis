@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..registry import P, ToolError, tool
-from .raster import align_to, mosaic as _mosaic, stretch_style, write
+from .raster import align_to, mosaic as _mosaic, write
 
 
 def _bands(ctx, ref):

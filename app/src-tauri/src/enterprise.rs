@@ -10,7 +10,7 @@
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -61,7 +61,7 @@ pub fn enterprise_dir(app: &AppHandle) -> Option<PathBuf> {
     res.join("server").join("server.mjs").exists().then_some(res)
 }
 
-fn dist_dir(app: &AppHandle, dir: &PathBuf) -> PathBuf {
+fn dist_dir(app: &AppHandle, dir: &Path) -> PathBuf {
     if dir.join("dist").join("index.html").exists() {
         return dir.join("dist");
     }
@@ -120,7 +120,7 @@ fn quiet(cmd: &mut Command) {
     let _ = cmd;
 }
 
-fn node_command(engine_dir: &PathBuf) -> (Command, &'static str) {
+fn node_command(engine_dir: &Path) -> (Command, &'static str) {
     if let Ok(n) = std::env::var("MAGIS_NODE") {
         return (Command::new(n), "node");
     }

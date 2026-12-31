@@ -33,7 +33,7 @@ def buffer(ctx, input, distance, unit, dissolve, output):
     d = distance_in_crs(distance, unit, g.crs)
     ctx.progress(30, "Buffering")
     out = g.copy()
-    out.geometry = g.geometry.buffer(d, resolution=16)
+    out.geometry = g.geometry.buffer(d, quad_segs=16)
     if dissolve:
         import geopandas as gpd
         out = gpd.GeoDataFrame({"distance": [float(distance)], "unit": [unit]}, geometry=[out.union_all()], crs=g.crs)
