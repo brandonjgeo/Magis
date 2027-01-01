@@ -7,7 +7,6 @@
 <p align="center">
   <a href="https://brandonjgeo.github.io/Magis/">Website</a> ·
   <a href="https://github.com/brandonjgeo/Magis/releases/latest">Download</a> ·
-  <a href="https://www.youtube.com/watch?v=i4nx0WQwNMk">Launch video</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
   <a href="docs/developer-guide.md">Developer guide</a>
 </p>
