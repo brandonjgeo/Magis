@@ -63,6 +63,12 @@ section.alt{background:var(--bg2)}
 .eyebrow.g{color:var(--green2)}
 h2{font-size:clamp(30px,4.4vw,46px);line-height:1.1;font-weight:720}
 .sub{color:var(--mute);font-size:17.5px;max-width:640px;margin-top:14px}
+/* screenshots */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:36px 0 8px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line2);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.shots figcaption{color:var(--dim);font-size:13px;margin-top:10px;text-align:center}
+@media (max-width:760px){.shots{grid-template-columns:1fr}}
 
 /* desktop showcase */
 .show{margin-top:40px;display:grid;grid-template-columns:1fr;gap:18px}
@@ -224,6 +230,10 @@ footer a{color:var(--mute)}
       <div class="eyebrow">Magis Desktop</div>
       <h2>A fully featured GIS,<br><span class="grad">built for this era.</span></h2>
       <p class="sub">Everything you expect from a desktop GIS, in a fast, modern window.</p>
+      <div class="shots">
+        <figure><a href="assets/screens/desktop-map.webp"><img src="assets/screens/desktop-map.webp" alt="Magis Desktop: a parcel map by zoning along Cedar Creek, with the Contents pane and the Toolbox" width="1600" height="1000" loading="lazy"></a><figcaption>Map, symbology and the Toolbox</figcaption></figure>
+        <figure><a href="assets/screens/desktop-layout.webp"><img src="assets/screens/desktop-layout.webp" alt="Magis Desktop: a print layout with a title, map, legend, scale bar and north arrow" width="1600" height="1000" loading="lazy"></a><figcaption>Print layouts</figcaption></figure>
+      </div>
       <div class="grid" aria-label="Desktop features">
         <div class="f">
           <h3><span class="ic"><svg><use href="#i-tools"/></svg></span>130 tools</h3>
@@ -287,6 +297,10 @@ footer a{color:var(--mute)}
       <div class="eyebrow g">Magis Enterprise</div>
       <h2>Wait, there's more.<br><span class="grad">Share it with everyone.</span></h2>
       <p class="sub">Publish from the desktop to your own portal, or to a free GitHub Pages site. Build apps in the browser, no code needed.</p>
+      <div class="shots">
+        <figure><a href="assets/screens/enterprise-dashboard.webp"><img src="assets/screens/enterprise-dashboard.webp" alt="Magis Enterprise: a dashboard with parcel counts, a map, charts and a table" width="1600" height="1000" loading="lazy"></a><figcaption>Dashboards</figcaption></figure>
+        <figure><a href="assets/screens/enterprise-story.webp"><img src="assets/screens/enterprise-story.webp" alt="Magis Enterprise: the opening of a map story called Living with Cedar Creek" width="1600" height="1000" loading="lazy"></a><figcaption>Stories</figcaption></figure>
+      </div>
       <div class="ent">
         <div class="card"><div class="t"><h3><span class="ic"><svg><use href="#i-map"/></svg></span>Web maps</h3><p>Styled layers, pop-ups, legends, search, bookmarks and charts, on imagery or street maps.</p></div></div>
         <div class="card"><div class="t"><h3><span class="ic"><svg><use href="#i-story"/></svg></span>Stories</h3><p>Words, photos, maps and swipes in a scrolling story. Sidecars, galleries, quotes and video.</p></div></div>
@@ -366,8 +380,8 @@ footer a{color:var(--mute)}
       <div class="eyebrow g">Where it started</div>
       <h2>From a chat assistant to a full GIS.</h2>
       <div class="timeline">
-        <div class="tl"><div class="when">January 2024</div><h3>A custom GPT</h3><p>Magis began as GIS Pro, a GIS expert assistant for ArcGIS, QGIS, Python, GDAL and PostGIS. It's still in the <a href="https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro">GPT Store</a>.</p></div>
-        <div class="tl"><div class="when">December 2026</div><h3>An open Agent Skill</h3><p>The same expertise as a <code>SKILL.md</code> for Claude, Claude Code, Gemini and other tools, and a plan for a desktop app.</p></div>
+        <div class="tl"><div class="when">January 2024</div><h3>A custom GPT</h3><p>Magis began as GIS Pro, an AI skill: a GIS expert assistant for ArcGIS, QGIS, Python, GDAL and PostGIS. It's still in the <a href="https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro">GPT Store</a>.</p></div>
+        <div class="tl"><div class="when">December 2026</div><h3>An open Agent Skill + Plugin</h3><p>The same expertise as a plugin and skill for ChatGPT, Claude, Gemini and other tools, and a plan for a desktop app.</p></div>
         <div class="tl"><div class="when">Now</div><h3>Desktop and Enterprise</h3><p>A full GIS and a web portal. The original skill lives on as the desktop agent's GIS know-how.</p></div>
       </div>
     </div>

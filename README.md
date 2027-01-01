@@ -18,6 +18,29 @@ Magis has two parts:
 
 It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. This is version 1.0.0: see [LIMITATIONS.md](LIMITATIONS.md) for what it doesn't do yet.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><a href="docs/assets/screens/desktop-map.webp"><img src="docs/assets/screens/desktop-map.webp" alt="Magis Desktop: a parcel map by zoning, with the Contents pane and the Toolbox"></a></td>
+    <td><a href="docs/assets/screens/desktop-layout.webp"><img src="docs/assets/screens/desktop-layout.webp" alt="Magis Desktop: a print layout with a map, legend, scale bar and north arrow"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Magis Desktop</b>: map, symbology and the Toolbox</td>
+    <td align="center"><b>Magis Desktop</b>: print layouts</td>
+  </tr>
+  <tr>
+    <td><a href="docs/assets/screens/enterprise-dashboard.webp"><img src="docs/assets/screens/enterprise-dashboard.webp" alt="Magis Enterprise: a dashboard with counts, a map, charts and a table"></a></td>
+    <td><a href="docs/assets/screens/enterprise-story.webp"><img src="docs/assets/screens/enterprise-story.webp" alt="Magis Enterprise: the opening of a map story"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Magis Enterprise</b>: dashboards</td>
+    <td align="center"><b>Magis Enterprise</b>: stories</td>
+  </tr>
+</table>
+
+The screenshots use the built-in Cedar Creek sample, made-up data placed in Austin, Texas. Basemap © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.
+
 ## What it does
 
 **Desktop**
@@ -85,9 +108,9 @@ What's new in each version is in [CHANGELOG.md](CHANGELOG.md). To report a bug, 
 
 ## Where it started
 
-Magis began in January 2024 as a **custom GPT** called GIS Pro: a GIS expert assistant for ArcGIS, QGIS, Python, GDAL, PostGIS and spatial analysis. It's still in the GPT Store as [GIS Pro](https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro). Through 2024 it grew with each release: more GIS libraries, better error handling, friendlier conversation starters, shorter answers when people asked for them, and an easter egg.
+Magis began in January 2024 as GIS Pro, an AI skill: a **custom GPT** that works as a GIS expert assistant for ArcGIS, QGIS, Python, GDAL, PostGIS and spatial analysis. It's still in the GPT Store as [GIS Pro](https://chat.openai.com/g/g-rBNN9ZZSy-gis-pro). Through 2024 it grew with each release: more GIS libraries, better error handling, friendlier conversation starters, shorter answers when people asked for them, and an easter egg.
 
-In December 2026 it became an open **Agent Skill** (`SKILL.md`) for Claude, Claude Code, the Gemini app and other tools that read the skill format, and this repository started planning a desktop app.
+In December 2026 it became an open **Agent Skill and plugin** (`SKILL.md`) with the same expertise, for ChatGPT, Claude, Claude Code, Gemini and other tools, and this repository started planning a desktop app.
 
 That plan is what's here now: **Magis Desktop** and **Magis Enterprise**. The original skill lives on as the desktop agent's GIS expertise, in [`engine/magis_engine/skill/SKILL.md`](engine/magis_engine/skill/SKILL.md).
 
