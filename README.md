@@ -2,7 +2,7 @@
 
 <h1 align="center">Magis</h1>
 
-<p align="center"><b>Map the World You Want.</b><br>A free, open source GIS for your desktop and the web.</p>
+<p align="center"><b>There's more to every place.</b><br>A free, open source GIS for your desktop and the web.</p>
 
 <p align="center">
   <a href="https://brandonjgeo.github.io/Magis/">Website</a> ·
