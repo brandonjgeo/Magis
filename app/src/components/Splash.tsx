@@ -73,7 +73,7 @@ export function Splash({ progress, status, error, done, hint, start }: Props) {
         )}
       </div>
       {about && <div className="splash-about"><About onClose={() => setAbout(false)} /></div>}
-      <p className="splash-quote">Map the Future You Want</p>
+      <p className="splash-quote">There's more to every place.</p>
       <footer className="splash-foot">
         Developed with <span className="heart" aria-label="love">❤️</span> in Sacramento, California by Brandon George
       </footer>
