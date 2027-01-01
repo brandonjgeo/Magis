@@ -5,8 +5,8 @@
 <p align="center"><b>Map the World You Want.</b><br>A free, open source GIS for your desktop and the web.</p>
 
 <p align="center">
-  <a href="https://brandonjgeo.github.io/GIS-Pro/">Website</a> ·
-  <a href="https://github.com/brandonjgeo/GIS-Pro/releases/latest">Download</a> ·
+  <a href="https://brandonjgeo.github.io/Magis/">Website</a> ·
+  <a href="https://github.com/brandonjgeo/Magis/releases/latest">Download</a> ·
   <a href="https://www.youtube.com/watch?v=i4nx0WQwNMk">Launch video</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
   <a href="docs/developer-guide.md">Developer guide</a>
@@ -47,7 +47,7 @@ The [user guide](docs/user-guide.md) covers every feature in detail.
    powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
    ```
 
-2. **Download and run** `Magis Desktop_1.0.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/GIS-Pro/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
+2. **Download and run** `Magis Desktop_1.0.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/Magis/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
 3. **Open Magis.** The first start downloads the engine (Python, GDAL and the rest), which takes a few minutes.
 
 It needs Windows 10 or 11 (64-bit). The release also has an `.msi` for managed installs. A macOS build for Apple Silicon is in preview and untested. The [release notes](release/RELEASE_NOTES.md) have the details.
