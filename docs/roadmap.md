@@ -1,6 +1,6 @@
 # Magis desktop: roadmap
 
-Phases are in order of dependency, not dates. Each phase ends with something a user can try.
+The plan Magis 1.0 was built from. Phases are in order of dependency, not dates. Each phase ends with something a user can try. For what comes next, see [ROADMAP.md](../ROADMAP.md).
 
 ## Phase 0: foundation (this change)
 
@@ -56,9 +56,7 @@ Phases are in order of dependency, not dates. Each phase ends with something a u
 
 ## Later
 
-- **Draw maps in the chosen projection.** Today the map is always drawn in Web Mercator or on the globe, because MapLibre draws only those two; the map's coordinate system affects coordinates, measurements and tools, not the picture. Two steps, in order:
-  1. Draw layouts and exported maps (PNG, PDF, SVG) in the map's coordinate system with GDAL and PROJ in the engine, so a printed Albers map has Albers shapes and curved graticules. About a day or two.
-  2. Optionally, draw the live map in any projection: reproject layers as you pan and warp image basemaps. Vector-tile basemaps can't be reprojected this way, so a projected view would use an image basemap or none. Several weeks, and it means replacing or working around MapLibre for that view.
+What may come next, including drawing maps in the chosen projection, is in [ROADMAP.md](../ROADMAP.md).
 
 ## Risks to watch
 

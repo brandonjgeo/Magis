@@ -17,7 +17,7 @@ Magis has two parts:
 * **Magis Desktop** is a full desktop GIS. Analyse, edit and design maps, with an AI agent that plans and runs the work for you.
 * **Magis Enterprise** shares that work as web maps, stories, dashboards and field apps, from your own server or a free GitHub Pages site.
 
-It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. This is version 1.0.0: see [Limitations](#limitations) for what it doesn't do yet.
+It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. This is version 1.0.0: see [LIMITATIONS.md](LIMITATIONS.md) for what it doesn't do yet.
 
 ## What it does
 
@@ -74,17 +74,15 @@ That starts the app, the web interface and the engine together. `npm run release
 | Enterprise | `enterprise` | The portal: a Node server and a React web app. |
 | Website | `docs` | This project's GitHub Pages site, and the guides. |
 
-[docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md) and [docs/decisions.md](docs/decisions.md) explain the design.
+[docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md) (the plan Magis was built from) and [docs/decisions.md](docs/decisions.md) explain the design.
 
-## Limitations
+## Limitations and roadmap
 
-* The installer needs pixi, and the first start downloads the engine. Bundling it is on the roadmap.
-* The installer isn't code-signed yet.
-* The macOS build hasn't been built or tested on a Mac.
-* Team projects have one editor at a time, with no simultaneous editing or merging.
-* PDF and SVG layout exports carry the page as an image, not as vector paths.
-* Network analysis and geocoding work on local data, not online services.
-* The map is always drawn in Web Mercator (or on the globe). Choosing another coordinate system, such as Albers, changes coordinates, measurements and tool outputs, not how the map looks.
+Magis doesn't yet bundle its engine, sign its installers, draw the map in projections other than Web Mercator or let two people edit a team project at once. The full list is in [LIMITATIONS.md](LIMITATIONS.md), and what may come next is in [ROADMAP.md](ROADMAP.md).
+
+## Changes and contributing
+
+What's new in each version is in [CHANGELOG.md](CHANGELOG.md). To report a bug, suggest an idea or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Where it started
 

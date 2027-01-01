@@ -15,7 +15,7 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${NAME}"
 VIAddVersionKey "FileDescription" "Uninstall ${NAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "Copyright (C) 2026 Magis contributors. MIT License."
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2027 Brandon George. MIT License."
 
 ; an .msi install: look for its entry by name; it is removed with msiexec /x {product code}
 !macro FindMsi ROOT
