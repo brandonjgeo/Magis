@@ -54,6 +54,12 @@ Phases are in order of dependency, not dates. Each phase ends with something a u
 - Signed installers and automatic updates.
 - Accessibility and localization.
 
+## Later
+
+- **Draw maps in the chosen projection.** Today the map is always drawn in Web Mercator or on the globe, because MapLibre draws only those two; the map's coordinate system affects coordinates, measurements and tools, not the picture. Two steps, in order:
+  1. Draw layouts and exported maps (PNG, PDF, SVG) in the map's coordinate system with GDAL and PROJ in the engine, so a printed Albers map has Albers shapes and curved graticules. About a day or two.
+  2. Optionally, draw the live map in any projection: reproject layers as you pan and warp image basemaps. Vector-tile basemaps can't be reprojected this way, so a projected view would use an image basemap or none. Several weeks, and it means replacing or working around MapLibre for that view.
+
 ## Risks to watch
 
 - **Packaging GDAL on all three platforms** is the hardest engineering problem early on. Phase 1 should prove the installer pipeline, not only the code.

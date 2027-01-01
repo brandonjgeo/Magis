@@ -10,7 +10,7 @@ import { LAND } from "../worldpath";
 // add a vertical datum, and choose the datum transformation when data moves between systems.
 
 export type CrsChoice = { code: string; name: string; transformation?: string; transformation_name?: string };
-type Req = { value?: string; title?: string; source?: string | null; vertical?: boolean; resolve: (c: CrsChoice | null) => void };
+type Req = { value?: string; title?: string; note?: string; source?: string | null; vertical?: boolean; resolve: (c: CrsChoice | null) => void };
 let current: Req | null = null;
 const subs = new Set<() => void>();
 const setReq = (r: Req | null) => { current = r; subs.forEach((f) => f()); };
@@ -125,6 +125,7 @@ function Picker({ req }: { req: Req }) {
       <div className="dlg crsdlg" role="dialog" aria-label={req.title || "Coordinate system"}>
         <div className="crshead">
           <h3>{req.title || "Coordinate system"}</h3>
+          {req.note && <p className="note" style={{ margin: 0 }}>{req.note}</p>}
           <div className="crssearch">
             <I n="search" size={14} />
             <input ref={qRef} value={q} onChange={(e) => { setQ(e.target.value); if (tab === "mine") setTab("projected"); }} placeholder="Search by name, code, place or projection: Texas Central, 2277, UTM 14N, Albers" aria-label="Search coordinate systems" />

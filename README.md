@@ -84,6 +84,7 @@ That starts the app, the web interface and the engine together. `npm run release
 * Team projects have one editor at a time, with no simultaneous editing or merging.
 * PDF and SVG layout exports carry the page as an image, not as vector paths.
 * Network analysis and geocoding work on local data, not online services.
+* The map is always drawn in Web Mercator (or on the globe). Choosing another coordinate system, such as Albers, changes coordinates, measurements and tool outputs, not how the map looks.
 
 ## Where it started
 

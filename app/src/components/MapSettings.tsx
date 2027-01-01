@@ -10,8 +10,11 @@ import { openToolByName } from "./ToolDialog";
 
 const KIND: Record<string, string> = { projected: "Projected", geographic: "Geographic", compound: "Compound (horizontal + vertical)", vertical: "Vertical", other: "Other" };
 
+/** MapLibre draws only Web Mercator and the globe: say so wherever the map's system is chosen. */
+export const MAP_DRAWN = "The map is drawn in Web Mercator, or on the globe when zoomed out, whatever system you choose. The map's system is used for coordinates, measurements, tools, new layers and layout text.";
+
 export async function changeMapCrs(current?: string) {
-  const c = await pickCrs({ value: current, title: "Map coordinate reference system" });
+  const c = await pickCrs({ value: current, title: "Map coordinate reference system", note: MAP_DRAWN });
   if (!c) return;
   try {
     applyState(await call("project.set", { crs: c.code }));
@@ -54,6 +57,7 @@ export function MapSettings() {
           <button className="btn pri sm" onClick={() => changeMapCrs(p.crs)}>Change…</button>
         </div>
         {wkt && d?.wkt && <pre className="wkt">{d.wkt}</pre>}
+        <p className="note" style={{ margin: "8px 0 0" }}>{MAP_DRAWN}</p>
       </section>
 
       <section className="card">
