@@ -28,7 +28,7 @@ import urllib.request
 from .registry import ToolError
 
 PROTOCOL = "2025-06-18"
-CLIENT_INFO = {"name": "magis", "title": "Magis", "version": "0.1.0"}
+CLIENT_INFO = {"name": "magis", "title": "Magis", "version": "1.0.0"}
 _ids = itertools.count(1)
 
 

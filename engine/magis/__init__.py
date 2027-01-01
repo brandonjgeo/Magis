@@ -37,7 +37,7 @@ from ._core import GproError, Layer, Project, Result, current, new_project, open
 from ._tools import CATEGORIES, ToolGroup, function, tool_help, tools
 from .enterprise import Enterprise, EnterpriseError
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 analysis = ToolGroup("Analysis")
 raster = ToolGroup("Raster")

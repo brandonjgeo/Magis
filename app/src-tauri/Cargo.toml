@@ -1,6 +1,6 @@
 [package]
 name = "magis"
-version = "0.1.0"
+version = "1.0.0"
 license = "MIT"
 description = "Magis desktop shell: hosts the React UI and the Python GDAL engine sidecar"
 edition = "2021"

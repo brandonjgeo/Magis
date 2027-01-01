@@ -1,4 +1,4 @@
-# Magis 0.1.0: release notes
+# Magis 1.0.0: release notes
 
 Magis is an open source desktop GIS for making maps and doing spatial analysis, with Magis Enterprise for sharing
 with your team or publishing to the web. MIT License: free to use, with no licences or seats.
@@ -7,8 +7,8 @@ with your team or publishing to the web. MIT License: free to use, with no licen
 
 | System | Install | Uninstall | Status |
 |---|---|---|---|
-| Windows 10 and 11 (64-bit) | `windows/Magis Desktop_0.1.0_x64-setup.exe` (recommended), or `windows/Magis Desktop_0.1.0_x64_en-US.msi` | `windows/Uninstall Magis Desktop.exe`, the **Uninstall Magis Desktop** Start menu shortcut, or Settings › Apps | Tested |
-| macOS 11 or later, Apple Silicon (M1 and later) | `macos/Magis Desktop_0.1.0_aarch64.dmg`: open it and drag Magis to Applications | `macos/Uninstall Magis Desktop.command`: double-click it. Everything goes to the Trash. | **Untested**: see below |
+| Windows 10 and 11 (64-bit) | `windows/Magis Desktop_1.0.0_x64-setup.exe` (recommended), or `windows/Magis Desktop_1.0.0_x64_en-US.msi` | `windows/Uninstall Magis Desktop.exe`, the **Uninstall Magis Desktop** Start menu shortcut, or Settings › Apps | Tested |
+| macOS 11 or later, Apple Silicon (M1 and later) | `macos/Magis Desktop_1.0.0_aarch64.dmg`: open it and drag Magis to Applications | `macos/Uninstall Magis Desktop.command`: double-click it. Everything goes to the Trash. | **Untested**: see below |
 
 Both need [pixi](https://pixi.sh) on the computer. The first start installs the engine (Python, GDAL and the rest, from
 conda-forge), which takes a few minutes. That environment isn't in the installer, so the installer stays small and

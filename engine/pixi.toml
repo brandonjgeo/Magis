@@ -1,6 +1,6 @@
 [workspace]
 name = "magis-engine"
-version = "0.1.0"
+version = "1.0.0"
 description = "Magis geoprocessing engine: JSON-RPC sidecar, MCP server and magis (Magis in Python)"
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]

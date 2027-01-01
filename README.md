@@ -17,7 +17,7 @@ Magis has two parts:
 * **Magis Desktop** is a full desktop GIS. Analyse, edit and design maps, with an AI agent that plans and runs the work for you.
 * **Magis Enterprise** shares that work as web maps, stories, dashboards and field apps, from your own server or a free GitHub Pages site.
 
-It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. Version 0.1.0 is an early release: see [Limitations](#limitations).
+It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. This is version 1.0.0: see [Limitations](#limitations) for what it doesn't do yet.
 
 ## What it does
 
@@ -47,7 +47,7 @@ The [user guide](docs/user-guide.md) covers every feature in detail.
    powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
    ```
 
-2. **Download and run** `Magis Desktop_0.1.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/GIS-Pro/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
+2. **Download and run** `Magis Desktop_1.0.0_x64-setup.exe` from the [latest release](https://github.com/brandonjgeo/GIS-Pro/releases/latest). The installer isn't code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
 3. **Open Magis.** The first start downloads the engine (Python, GDAL and the rest), which takes a few minutes.
 
 It needs Windows 10 or 11 (64-bit). The release also has an `.msi` for managed installs. A macOS build for Apple Silicon is in preview and untested. The [release notes](release/RELEASE_NOTES.md) have the details.

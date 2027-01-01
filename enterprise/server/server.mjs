@@ -14,7 +14,7 @@ import { AI, AI_FEATURES, AI_MODELS, AI_PROVIDERS, DEFAULT_AI, TASKS, cleanSetti
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const VERSION = "0.1.0";
+const VERSION = "1.0.0";
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
