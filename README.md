@@ -22,24 +22,40 @@ It maps Earth and 14 other worlds, from the Moon and Mars to Titan and Pluto. Th
 
 <table>
   <tr>
-    <td><a href="docs/assets/screens/desktop-map.webp"><img src="docs/assets/screens/desktop-map.webp" alt="Magis Desktop: a parcel map by zoning, with the Contents pane and the Toolbox"></a></td>
-    <td><a href="docs/assets/screens/desktop-layout.webp"><img src="docs/assets/screens/desktop-layout.webp" alt="Magis Desktop: a print layout with a map, legend, scale bar and north arrow"></a></td>
+    <td><a href="docs/assets/screens/desktop-map.webp"><img src="docs/assets/screens/desktop-map.webp" alt="Magis Desktop: a parcel map by zoning along Cedar Creek, with the Contents pane and the Toolbox"></a></td>
+    <td><a href="docs/assets/screens/desktop-layout.webp"><img src="docs/assets/screens/desktop-layout.webp" alt="Magis Desktop: a print layout with a title, map, legend, scale bar and north arrow"></a></td>
   </tr>
   <tr>
     <td align="center"><b>Magis Desktop</b>: map, symbology and the Toolbox</td>
     <td align="center"><b>Magis Desktop</b>: print layouts</td>
   </tr>
   <tr>
-    <td><a href="docs/assets/screens/enterprise-dashboard.webp"><img src="docs/assets/screens/enterprise-dashboard.webp" alt="Magis Enterprise: a dashboard with counts, a map, charts and a table"></a></td>
-    <td><a href="docs/assets/screens/enterprise-story.webp"><img src="docs/assets/screens/enterprise-story.webp" alt="Magis Enterprise: the opening of a map story"></a></td>
+    <td><a href="docs/assets/screens/desktop-3d.webp"><img src="docs/assets/screens/desktop-3d.webp" alt="Magis Desktop: the parcels and creek in 3D on terrain"></a></td>
+    <td><a href="docs/assets/screens/desktop-data.webp"><img src="docs/assets/screens/desktop-data.webp" alt="Magis Desktop: the Catalog, an attribute table and the agent pane"></a></td>
   </tr>
   <tr>
+    <td align="center"><b>Magis Desktop</b>: 3D on terrain</td>
+    <td align="center"><b>Magis Desktop</b>: catalog, tables and the agent</td>
+  </tr>
+  <tr>
+    <td><a href="docs/assets/screens/enterprise-webmap.webp"><img src="docs/assets/screens/enterprise-webmap.webp" alt="Magis Enterprise: a web map with a layer list, search and 2D, 3D and globe views"></a></td>
+    <td><a href="docs/assets/screens/enterprise-dashboard.webp"><img src="docs/assets/screens/enterprise-dashboard.webp" alt="Magis Enterprise: a dashboard with counts, a map, charts and a table"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Magis Enterprise</b>: web maps</td>
     <td align="center"><b>Magis Enterprise</b>: dashboards</td>
+  </tr>
+  <tr>
+    <td><a href="docs/assets/screens/enterprise-story.webp"><img src="docs/assets/screens/enterprise-story.webp" alt="Magis Enterprise: the opening of a map story called Living with Cedar Creek"></a></td>
+    <td><a href="docs/assets/screens/enterprise-portfolio.webp"><img src="docs/assets/screens/enterprise-portfolio.webp" alt="Magis Enterprise: a portfolio page with selected work and skills"></a></td>
+  </tr>
+  <tr>
     <td align="center"><b>Magis Enterprise</b>: stories</td>
+    <td align="center"><b>Magis Enterprise</b>: portfolios</td>
   </tr>
 </table>
 
-The screenshots use the built-in Cedar Creek sample, made-up data placed in Austin, Texas. Basemap © OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.
+The screenshots use the built-in Cedar Creek sample, made-up data placed in Austin, Texas, with the basemap turned off.
 
 ## What it does
 
